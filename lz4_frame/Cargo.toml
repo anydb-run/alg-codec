@@ -1,0 +1,37 @@
+
+[package]
+name = "lz4_frame"
+homepage = "https://atomgit.com/anydb/alg-codec/blob/main/lz4_frame/README.md"
+description = "Adaptive LZ4 compression frame codec with CRC32 integrity"
+keywords = ["compression", "lz4", "frame", "crc32", "zerocopy"]
+categories = ["compression", "encoding"]
+version = "0.1.1"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+include = ["/src/", "/examples/", "/tests/", "/benches/", "/README.md"]
+
+[features]
+default = []
+
+[[bench]]
+name = "main"
+harness = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+rustc-args = ["-C", "target-feature=+aes"]
+
+[dependencies]
+crc32fast = "1.5.6"
+lz4_flex = "0.14.2"
+thiserror = "2"
+zerocopy = { version = "0.8.66", features = ["derive"] }
+
+[dev-dependencies]
+aok = "0.1"
+ctor = "1"
+log = "0.4"
+log_init = "0.1"

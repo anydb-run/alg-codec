@@ -1,0 +1,295 @@
+use core::cmp::Ordering;
+
+use ordkey::{
+  Error, KeyCursor, KeyEncoder, bytes_prefix_bounds, decode_bytes, decode_bytes_desc,
+  decode_f64_arr, decode_f64_desc_arr, decode_i64_arr, decode_i64_desc_arr, encode_bytes,
+  encode_bytes_desc, encode_f64_arr, encode_f64_desc_arr, encode_i64_arr, encode_i64_desc_arr,
+  first_byte, first_byte_scalar, invert_copy, invert_copy_scalar, last_non_byte,
+  last_non_byte_scalar, next_key, prefix_end, prefix_end_in_place, prefix_end_into,
+};
+
+struct Rng(u64);
+
+impl Rng {
+  fn next_u64(&mut self) -> u64 {
+    let mut x = self.0;
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    self.0 = x;
+    x
+  }
+
+  fn next_bytes(&mut self, max_len: usize) -> Vec<u8> {
+    let len = (self.next_u64() as usize) % (max_len + 1);
+    let mut out = Vec::with_capacity(len);
+    for _ in 0..len {
+      let r = self.next_u64() & 0xFF;
+      let b = match r {
+        0..=40 => 0x00,
+        41..=70 => 0xFF,
+        71..=90 => 0x01,
+        91..=110 => 0xFE,
+        _ => r as u8,
+      };
+      out.push(b);
+    }
+    out
+  }
+}
+
+#[test]
+fn primitive_roundtrip_and_order() {
+  let u64_li = [0u64, 1, 255, 256, u32::MAX as u64, u64::MAX - 1, u64::MAX];
+  let enc_u64: Vec<_> = u64_li
+    .iter()
+    .map(|&v| KeyEncoder::new().u64(v).finish())
+    .collect();
+  for w in enc_u64.windows(2) {
+    assert!(w[0] < w[1]);
+  }
+
+  let i64_li = [i64::MIN, i64::MIN + 1, -1, 0, 1, i64::MAX - 1, i64::MAX];
+  let enc_i64: Vec<_> = i64_li
+    .iter()
+    .map(|&v| KeyEncoder::new().i64(v).finish())
+    .collect();
+  let enc_i64_desc: Vec<_> = i64_li
+    .iter()
+    .map(|&v| KeyEncoder::new().i64_desc(v).finish())
+    .collect();
+  for i in 0..i64_li.len() {
+    let mut c = KeyCursor::new(&enc_i64[i]);
+    assert_eq!(c.i64().unwrap(), i64_li[i]);
+    c.finish().unwrap();
+    let mut cd = KeyCursor::new(&enc_i64_desc[i]);
+    assert_eq!(cd.i64_desc().unwrap(), i64_li[i]);
+    cd.finish().unwrap();
+    if i > 0 {
+      assert!(enc_i64[i - 1] < enc_i64[i]);
+      assert!(enc_i64_desc[i - 1] > enc_i64_desc[i]);
+    }
+  }
+
+  let f64_li = [
+    f64::from_bits(0xFFF8_0000_0000_0001),
+    f64::NEG_INFINITY,
+    -1.0e100,
+    -1.0,
+    -f64::MIN_POSITIVE,
+    -0.0,
+    0.0,
+    f64::MIN_POSITIVE,
+    1.0,
+    1.0e100,
+    f64::INFINITY,
+    f64::from_bits(0x7FF8_0000_0000_0001),
+  ];
+  let enc_f64: Vec<_> = f64_li
+    .iter()
+    .map(|&v| KeyEncoder::new().f64(v).finish())
+    .collect();
+  for i in 0..f64_li.len() {
+    let mut c = KeyCursor::new(&enc_f64[i]);
+    assert_eq!(c.f64().unwrap().to_bits(), f64_li[i].to_bits());
+    c.finish().unwrap();
+    if i > 0 {
+      assert_eq!(f64_li[i - 1].total_cmp(&f64_li[i]), Ordering::Less);
+      assert!(enc_f64[i - 1] < enc_f64[i]);
+    }
+  }
+
+  let f32_li = [f32::NEG_INFINITY, -1.0, -0.0, 0.0, 1.0, f32::INFINITY];
+  let enc_f32: Vec<_> = f32_li
+    .iter()
+    .map(|&v| KeyEncoder::new().f32(v).finish())
+    .collect();
+  for i in 0..f32_li.len() {
+    let mut c = KeyCursor::new(&enc_f32[i]);
+    assert_eq!(c.f32().unwrap().to_bits(), f32_li[i].to_bits());
+    c.finish().unwrap();
+    if i > 0 {
+      assert!(enc_f32[i - 1] < enc_f32[i]);
+    }
+  }
+}
+
+#[test]
+fn bytes_bijection_order_and_prefix_free() {
+  let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
+  let mut a_enc = Vec::new();
+  let mut b_enc = Vec::new();
+  let mut a_desc = Vec::new();
+  let mut b_desc = Vec::new();
+
+  for _ in 0..20_000 {
+    let a = rng.next_bytes(96);
+    let b = rng.next_bytes(96);
+
+    a_enc.clear();
+    b_enc.clear();
+    encode_bytes(&a, &mut a_enc);
+    encode_bytes(&b, &mut b_enc);
+
+    assert_eq!(a.cmp(&b), a_enc.cmp(&b_enc));
+    let (da, ca) = decode_bytes(&a_enc).unwrap();
+    assert_eq!(da, a);
+    assert_eq!(ca, a_enc.len());
+
+    if a != b {
+      assert!(!a_enc.starts_with(&b_enc));
+      assert!(!b_enc.starts_with(&a_enc));
+    }
+
+    a_desc.clear();
+    b_desc.clear();
+    encode_bytes_desc(&a, &mut a_desc);
+    encode_bytes_desc(&b, &mut b_desc);
+    assert_eq!(a.cmp(&b).reverse(), a_desc.cmp(&b_desc));
+    let (dad, cad) = decode_bytes_desc(&a_desc).unwrap();
+    assert_eq!(dad, a);
+    assert_eq!(cad, a_desc.len());
+  }
+}
+
+#[test]
+fn composite_tuple_roundtrip_and_prefix_bounds() {
+  let mut rng = Rng(0xD1B5_4A32_D192_ED03);
+  let head = KeyEncoder::new().u8(0x10).u64(777).finish();
+  let prefix_li = [
+    &b""[..],
+    &b"photos/"[..],
+    &b"a\x00b/"[..],
+    &b"\x00\x00"[..],
+    &b"\xFF\xFF"[..],
+    &b"\xFF\x00\xFF"[..],
+  ];
+
+  for &pfx in &prefix_li {
+    let (lo, hi) = bytes_prefix_bounds(&head, pfx).unwrap();
+    assert!(lo < hi);
+    for _ in 0..2_000 {
+      let key = rng.next_bytes(48);
+      let full = KeyEncoder::new()
+        .raw_fixed(&head)
+        .bytes(&key)
+        .u64_desc(123)
+        .finish();
+      let inside = lo.as_slice() <= full.as_slice() && full.as_slice() < hi.as_slice();
+      assert_eq!(inside, key.starts_with(pfx), "pfx={pfx:?} key={key:?}");
+
+      let mut cur = KeyCursor::new(&full);
+      assert_eq!(cur.u8().unwrap(), 0x10);
+      assert_eq!(cur.u64().unwrap(), 777);
+      assert_eq!(cur.bytes().unwrap(), key);
+      assert_eq!(cur.u64_desc().unwrap(), 123);
+      cur.finish().unwrap();
+    }
+  }
+}
+
+#[test]
+fn prefix_end_exact_boundaries() {
+  assert_eq!(prefix_end(&[]), None);
+  assert_eq!(prefix_end(&[0xFF]), None);
+  assert_eq!(prefix_end(&[0xFF, 0xFF, 0xFF]), None);
+  assert_eq!(prefix_end(&[0x00]), Some(vec![0x01]));
+  assert_eq!(prefix_end(&[0x01, 0xFF, 0xFF]), Some(vec![0x02]));
+  assert_eq!(
+    prefix_end(&[b'a', b'b', 0xFE]),
+    Some(vec![b'a', b'b', 0xFF])
+  );
+
+  let mut buf = vec![9, 9];
+  assert!(!prefix_end_into(&[0xFF, 0xFF], &mut buf));
+  assert!(buf.is_empty());
+
+  let mut in_place = vec![0x01, 0xFF, 0xFF];
+  assert!(prefix_end_in_place(&mut in_place));
+  assert_eq!(in_place, vec![0x02]);
+  let mut all_ff = vec![0xFF, 0xFF];
+  assert!(!prefix_end_in_place(&mut all_ff));
+  assert_eq!(all_ff, vec![0xFF, 0xFF]);
+
+  assert_eq!(next_key(b"abc"), b"abc\x00");
+  assert_eq!(next_key(&[0xFF, 0xFF]), vec![0xFF, 0xFF, 0x00]);
+  assert!(next_key(&[0xFF]).as_slice() > [0xFF].as_slice());
+
+  assert_eq!(decode_i64_arr(encode_i64_arr(-42)), -42);
+  assert_eq!(decode_i64_desc_arr(encode_i64_desc_arr(-42)), -42);
+  assert!(encode_i64_arr(-42) < encode_i64_arr(42));
+  assert!(encode_i64_desc_arr(-42) > encode_i64_desc_arr(42));
+  assert_eq!(
+    decode_f64_arr(encode_f64_arr(-0.0)).to_bits(),
+    (-0.0f64).to_bits()
+  );
+  assert_eq!(
+    decode_f64_desc_arr(encode_f64_desc_arr(3.5)).to_bits(),
+    3.5f64.to_bits()
+  );
+  assert!(encode_f64_arr(-0.0) < encode_f64_arr(0.0));
+}
+
+#[test]
+fn strict_decode_rejects_malformed() {
+  assert_eq!(decode_bytes(&[]), Err(Error::Truncated));
+  assert_eq!(decode_bytes(&[b'a', 0x00]), Err(Error::Truncated));
+  assert_eq!(decode_bytes(&[b'a', 0x00, 0x01]), Err(Error::InvalidEscape));
+  assert_eq!(decode_bytes(b"ab"), Err(Error::Truncated));
+
+  assert_eq!(decode_bytes_desc(&[]), Err(Error::Truncated));
+  assert_eq!(decode_bytes_desc(&[0xFF]), Err(Error::Truncated));
+  assert_eq!(decode_bytes_desc(&[0xFF, 0x7F]), Err(Error::InvalidEscape));
+
+  assert_eq!(KeyCursor::new(&[0x02]).bool(), Err(Error::InvalidBool));
+  assert_eq!(KeyCursor::new(&[0xFD]).bool_desc(), Err(Error::InvalidBool));
+  assert_eq!(
+    KeyCursor::new(&[0x01, 0x00]).finish(),
+    Err(Error::TrailingBytes)
+  );
+  assert_eq!(KeyCursor::new(&[1, 2, 3]).u64(), Err(Error::Truncated));
+}
+
+#[test]
+fn simd_matches_scalar() {
+  for len in 0..130 {
+    let mut data: Vec<u8> = (0..len).map(|i| ((i * 37) % 251 + 1) as u8).collect();
+    for needle in [0u8, 0xFF, 42] {
+      assert_eq!(first_byte(&data, needle), first_byte_scalar(&data, needle));
+    }
+    if len > 0 {
+      data[len - 1] = 0;
+      assert_eq!(first_byte(&data, 0), first_byte_scalar(&data, 0));
+      data[len / 2] = 0;
+      assert_eq!(first_byte(&data, 0), first_byte_scalar(&data, 0));
+    }
+    let mut s_out = vec![0u8; len];
+    let mut v_out = vec![0u8; len];
+    invert_copy_scalar(&data, &mut s_out);
+    invert_copy(&data, &mut v_out);
+    assert_eq!(s_out, v_out);
+
+    let mut ff_buf = vec![0xFFu8; len];
+    assert_eq!(
+      last_non_byte(&ff_buf, 0xFF),
+      last_non_byte_scalar(&ff_buf, 0xFF)
+    );
+    if len > 0 {
+      ff_buf[0] = 0x12;
+      assert_eq!(
+        last_non_byte(&ff_buf, 0xFF),
+        last_non_byte_scalar(&ff_buf, 0xFF)
+      );
+      ff_buf[len / 2] = 0x34;
+      assert_eq!(
+        last_non_byte(&ff_buf, 0xFF),
+        last_non_byte_scalar(&ff_buf, 0xFF)
+      );
+      ff_buf[len - 1] = 0x56;
+      assert_eq!(
+        last_non_byte(&ff_buf, 0xFF),
+        last_non_byte_scalar(&ff_buf, 0xFF)
+      );
+    }
+  }
+}

@@ -1,0 +1,154 @@
+$B5zRYLYfxmJw4d_9PrGXkw
+NxUjzt6wEXU-NUiaesVDuw # fsst_str
+XGuA65gHiuPVqv_cx5xikA 基于 FSST 静态符号表算法的短字符串压缩库，支持单条独立解压与无标准库环境。
+UyLJ5hsRfR7_9xM5qaX69A 适合 URL、文件路径、租户键与日志字段等重复度高的短文本。
+_Us0V4t9j_MTBJWuf7RnxQ 借助 [fearless_simd](https://crates.io/crates/fearless_simd) 扫描转义字节，在无转义数据块上走无分支符号拷贝路径。
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # 特性
+uHaL-1j5AcASMBThlpJKAw 单条短字符串随机解压，无需解压整块数据
+Y75bh49iJ3NI2ASLjZJObw 多轮迭代训练静态符号表，按收益筛选高频短串
+KqocZ7ls-H_lIbyTaSuYuQ 确定性紧凑符号表序列化与严格格式校验，损坏输入返回错误而不触发崩溃
+Ivplq2CubIS2_ZU5nvf4fg 转义扫描采用可移植安全 SIMD，默认启用运行期指令集探测，关闭默认特性后可在无标准库环境下使用
+FlbNmhIU5qH3BSa43Xa72Q 零不安全代码，零额外运行期依赖
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+-g7E4nulUICBrwECgFn4Qw use fsst_str::{Compressor, Decompressor};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+LiSjm8l70QZzVyZM-q_HPQ let sample_li = [
+Ii46t16Bgnm5wbTAAdQpSQ "https://api.example.com/v1/tenants/acme/users/1001/profile",
+SRjEiEhJ3k1VdK4Q-RU12w "https://api.example.com/v1/tenants/acme/users/1002/settings",
+Tb805ewOrCDFwmMOhHOfWQ "https://api.example.com/v1/tenants/globex/orders/2048/items",
+tCn0_x3bQOwfqaEx0ai8xQ "https://api.example.com/v1/tenants/globex/invoices/8096/pdf",
+qd5X6_wpI-KzYpI8X6BtMw "tenant:acme:region:us-east-1:table:user_events:shard:0001",
+87uNymoerMiYI85NVn18Jw "tenant:globex:region:eu-west-1:table:user_events:shard:0002",
+1unwBYjEcf8hg3UiOUb_6g // 从样本训练静态符号表
+u9iOlHmFhqDjS6Q-F6ypRQ let compressor = Compressor::train(&sample_li);
+lpH0P2G3qvFAM6WAJAtCKA // 序列化符号表并严格校验反序列化
+VovdpF56bsqPFakTOyLg1A let table_bytes = compressor.decompressor().to_bytes();
+joFydsRclgCrqjyX3pGiVg let decompressor = Decompressor::from_bytes(&table_bytes).expect("valid table");
+1QWJN7ggwXmuJcFrIvqoVA let mut encoded = Vec::new();
+3fZnrYlbSRf9P59XbIPbaQ let mut decoded = Vec::new();
+jqE3M6YJoaoskJDOZHP2VA let mut raw_total = 0usize;
+SKoSsWbCRYN0Z3jNh-ZVOQ let mut enc_total = 0usize;
+oDkyDWEbvsaLAbQLtOM1Yg for &item in &sample_li {
+6yW1wK9snRIMmIe1EwHFhQ // 复用输出缓冲区执行压缩与解压
+Tg9OsxJOKo0HdqgP6TFaRQ compressor.compress(item.as_bytes(), &mut encoded);
+5R0jYcdkmnXKDpgGWLkIVA decompressor
+p_TscBxp5TZ8h6h_JKYUyA .decompress(&encoded, &mut decoded)
+nK95w29K0-qHwZtO1rFpFQ .expect("valid stream");
+orhorTNzS_7SDP0lEQlBjw assert_eq!(decoded, item.as_bytes());
+ANGVA-sbjehOEmLrldYTqg raw_total += item.len();
+Cd64deSBdTx7YbElmihbsw enc_total += encoded.len();
+H2hKn7TigxFmgfg98B_v_A let ratio = enc_total as f64 / raw_total as f64;
+w6GTIAScVXgOIf5wn_ui1Q println!(
+GglPjGC2NQlrD68T4u-LsA "symbols={} raw={} encoded={} ratio={ratio:.3} table={}",
+R1x6wJGS7z6p3XjvvDafHQ compressor.symbol_count(),
+ZGZs6pIELmsXXzjeWnHu4g raw_total,
+Su5G9Zeuy6RBvrcwHf2ZvA enc_total,
+8g3JAjiC2FRqU9IcalhcPg table_bytes.len()
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+G-yKIpM-S2jpZR0SU7JeEw # Compressor
+8sHNeMCZ_6KJrdFvOQdK8Q `train`：接收样本切片，执行多轮迭代训练并构建压缩器
+2ZFbv0o2EUtM9e6afV3bJQ `compress`：清空输出缓冲区后写入压缩字节流，便于循环复用
+WaqvHop4wWeDwJj3iiXvIQ `compress_vec`：压缩并返回新分配的字节数组
+Y6tj1WU1v0d3SiII7TItYw `decompressor`：生成共享同一符号表的独立解压器
+nEMXWph853r5J-rRcAi5FA `symbol_count`：返回当前符号表收录的符号数
+GumpQFEclZn8yQPTtoinDQ # Decompressor
+qSJV2qDO55SGt2_SykTWgw `to_bytes`：将符号表导出为确定性字节序列
+gIMZ-GuCX-O7X20x_-dWyA `from_bytes`：校验魔数、版本、长度与载荷边界后加载符号表
+3UubtvYoJXhLrH75QNc6Ow `decompress`：清空输出缓冲区后执行单条独立解压
+8i71Xcacex521DftbBskvw `decompress_vec`：解压并返回新分配的字节数组
+nEMXWph853r5J-rRcAi5FA `symbol_count`：返回当前符号表收录的符号数
+WycEL19j7LSo6NpBH_G1wQ # Error
+_Dhi7dOFy7oNEXkqnDGNcQ `InvalidFormat`：魔数、版本或尾部字节布局不合法
+PMLR-m-anNYqtNMmW4oDNA `Truncated`：表元数据、表载荷或转义字节流被截断
+eiwGOo6V4_6TQ0Gns0Xgkw `InvalidSymbolCode`：压缩流引用了超出当前符号表范围的编码
+2SI3FLsOMIVOmARVDXksfw `InvalidTable`：序列化符号表声明了非法符号长度
+@README.md/en/B5zRYLYfxmJw4d_9PrGXkw
+NxUjzt6wEXU-NUiaesVDuw # fsst_str
+XGuA65gHiuPVqv_cx5xikA A short-string compression library based on the FSST static symbol table algorithm, supporting independent single-entry decompression and no_std environments.
+UyLJ5hsRfR7_9xM5qaX69A Suitable for highly repetitive short texts such as URLs, file paths, tenant keys, and log fields.
+_Us0V4t9j_MTBJWuf7RnxQ Leverages [fearless_simd](https://crates.io/crates/fearless_simd) to scan escape bytes, taking a branchless symbol-copy path on blocks without escapes.
+Gg9tu7ev0fmbvOYk-7djzg ${ ./bench.md }
+_GojbSemJblchqyzfyB9cg # Features
+uHaL-1j5AcASMBThlpJKAw Random-access decompression of a single short string without decompressing the entire block
+Y75bh49iJ3NI2ASLjZJObw Multi-round iterative training of the static symbol table, selecting high-frequency short strings by benefit
+KqocZ7ls-H_lIbyTaSuYuQ Deterministic compact symbol table serialization with strict format validation; corrupted input returns errors without panicking
+Ivplq2CubIS2_ZU5nvf4fg Escape scanning uses portable safe SIMD with runtime instruction-set detection enabled by default; with default features disabled, it can be used in no_std environments
+FlbNmhIU5qH3BSa43Xa72Q Zero unsafe code, zero additional runtime dependencies
+d43qQInY_dId-WEfcYtS-g # Usage Demo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+-g7E4nulUICBrwECgFn4Qw use fsst_str::{Compressor, Decompressor};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+LiSjm8l70QZzVyZM-q_HPQ let sample_li = [
+Ii46t16Bgnm5wbTAAdQpSQ "https://api.example.com/v1/tenants/acme/users/1001/profile",
+SRjEiEhJ3k1VdK4Q-RU12w "https://api.example.com/v1/tenants/acme/users/1002/settings",
+Tb805ewOrCDFwmMOhHOfWQ "https://api.example.com/v1/tenants/globex/orders/2048/items",
+tCn0_x3bQOwfqaEx0ai8xQ "https://api.example.com/v1/tenants/globex/invoices/8096/pdf",
+qd5X6_wpI-KzYpI8X6BtMw "tenant:acme:region:us-east-1:table:user_events:shard:0001",
+87uNymoerMiYI85NVn18Jw "tenant:globex:region:eu-west-1:table:user_events:shard:0002",
+1unwBYjEcf8hg3UiOUb_6g // Train a static symbol table from samples
+u9iOlHmFhqDjS6Q-F6ypRQ let compressor = Compressor::train(&sample_li);
+lpH0P2G3qvFAM6WAJAtCKA // Serialize the symbol table and strictly validate deserialization
+VovdpF56bsqPFakTOyLg1A let table_bytes = compressor.decompressor().to_bytes();
+joFydsRclgCrqjyX3pGiVg let decompressor = Decompressor::from_bytes(&table_bytes).expect("valid table");
+1QWJN7ggwXmuJcFrIvqoVA let mut encoded = Vec::new();
+3fZnrYlbSRf9P59XbIPbaQ let mut decoded = Vec::new();
+jqE3M6YJoaoskJDOZHP2VA let mut raw_total = 0usize;
+SKoSsWbCRYN0Z3jNh-ZVOQ let mut enc_total = 0usize;
+oDkyDWEbvsaLAbQLtOM1Yg for &item in &sample_li {
+6yW1wK9snRIMmIe1EwHFhQ // Reuse the output buffer for compression and decompression
+Tg9OsxJOKo0HdqgP6TFaRQ compressor.compress(item.as_bytes(), &mut encoded);
+5R0jYcdkmnXKDpgGWLkIVA decompressor
+p_TscBxp5TZ8h6h_JKYUyA .decompress(&encoded, &mut decoded)
+nK95w29K0-qHwZtO1rFpFQ .expect("valid stream");
+orhorTNzS_7SDP0lEQlBjw assert_eq!(decoded, item.as_bytes());
+ANGVA-sbjehOEmLrldYTqg raw_total += item.len();
+Cd64deSBdTx7YbElmihbsw enc_total += encoded.len();
+H2hKn7TigxFmgfg98B_v_A let ratio = enc_total as f64 / raw_total as f64;
+w6GTIAScVXgOIf5wn_ui1Q println!(
+GglPjGC2NQlrD68T4u-LsA "symbols={} raw={} encoded={} ratio={ratio:.3} table={}",
+R1x6wJGS7z6p3XjvvDafHQ compressor.symbol_count(),
+ZGZs6pIELmsXXzjeWnHu4g raw_total,
+Su5G9Zeuy6RBvrcwHf2ZvA enc_total,
+8g3JAjiC2FRqU9IcalhcPg table_bytes.len()
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API Reference
+G-yKIpM-S2jpZR0SU7JeEw # Compressor
+8sHNeMCZ_6KJrdFvOQdK8Q `train`: takes a slice of samples, performs multi-round iterative training, and builds a compressor
+2ZFbv0o2EUtM9e6afV3bJQ `compress`: clears the output buffer and writes the compressed byte stream, convenient for reuse in loops
+WaqvHop4wWeDwJj3iiXvIQ `compress_vec`: compresses and returns a newly allocated byte array
+Y6tj1WU1v0d3SiII7TItYw `decompressor`: creates an independent decompressor sharing the same symbol table
+nEMXWph853r5J-rRcAi5FA `symbol_count`: returns the number of symbols in the current symbol table
+GumpQFEclZn8yQPTtoinDQ # Decompressor
+qSJV2qDO55SGt2_SykTWgw `to_bytes`: exports the symbol table as a deterministic byte sequence
+gIMZ-GuCX-O7X20x_-dWyA `from_bytes`: validates the magic number, version, length, and payload bounds before loading the symbol table
+3UubtvYoJXhLrH75QNc6Ow `decompress`: clears the output buffer and performs independent single-entry decompression
+8i71Xcacex521DftbBskvw `decompress_vec`: decompresses and returns a newly allocated byte array
+nEMXWph853r5J-rRcAi5FA `symbol_count`: returns the number of symbols in the current symbol table
+WycEL19j7LSo6NpBH_G1wQ # Error
+_Dhi7dOFy7oNEXkqnDGNcQ `InvalidFormat`: invalid magic number, version, or trailing byte layout
+PMLR-m-anNYqtNMmW4oDNA `Truncated`: table metadata, table payload, or escape byte stream is truncated
+eiwGOo6V4_6TQ0Gns0Xgkw `InvalidSymbolCode`: the compressed stream references a code outside the range of the current symbol table
+2SI3FLsOMIVOmARVDXksfw `InvalidTable`: the serialized symbol table declares an invalid symbol length
+$nzetMD9qd7UcEqZPVwjLgQ
+hSPAURM6WzjoR7hZLeSyMA # 性能评测
+e_1dsQEp9exnUdqLSAN-EA 评测环境为 Apple M2 Max，使用 `bench` 配置文件（开启全量链接时优化）实测，所有路径均通过确定性结果校验指纹一致。
+h4OR28cDUITbS89ukr-pZg 原始样本字节：338583 B
+s3SZxDfGWTfDK5TFXcS4Ag 编码后字节：78088 B（压缩比 0.231，约缩小 4.33 倍）
+-y4IqTPBz84zqW88ZutfNw 序列化符号表大小：1885 B
+WSwVumUaIwn6g7zvaSwGRg 符号表训练耗时：1.574 ms
+cLrm3adnywRlIdQ60CwJVw 压缩吞吐：573.0 MB/s
+sLGblv8s6oQH1AZmOPwi-Q 解压向量路径：1532.9 MB/s
+VSruOKLeSTSkmfeckLLUhg 解压标量路径：1210.6 MB/s（向量加速 1.27 倍）
+@bench.md/en/nzetMD9qd7UcEqZPVwjLgQ
+hSPAURM6WzjoR7hZLeSyMA # Performance Evaluation
+e_1dsQEp9exnUdqLSAN-EA Evaluation environment: Apple M2 Max, measured using the `bench` configuration profile (with full link-time optimization enabled); all paths passed deterministic result verification with matching fingerprints.
+h4OR28cDUITbS89ukr-pZg Original sample size: 338583 B
+s3SZxDfGWTfDK5TFXcS4Ag Encoded size: 78088 B (compression ratio 0.231, reduced by approximately 4.33×)
+-y4IqTPBz84zqW88ZutfNw Serialized symbol table size: 1885 B
+WSwVumUaIwn6g7zvaSwGRg Symbol table training time: 1.574 ms
+cLrm3adnywRlIdQ60CwJVw Compression throughput: 573.0 MB/s
+sLGblv8s6oQH1AZmOPwi-Q Decompression vector path: 1532.9 MB/s
+VSruOKLeSTSkmfeckLLUhg Decompression scalar path: 1210.6 MB/s (1.27× vector acceleration)

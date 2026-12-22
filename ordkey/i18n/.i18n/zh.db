@@ -1,0 +1,100 @@
+$IsvehrSK30FY0UCf_Wi9-w
+3MEFdh7Zsa1oRvNcgmCXAA # ordkey
+Cb_vJD68IoWCNhifisf1zg 面向存储引擎、索引层与对象元数据的保序双射元组键编码库，支持 `no_std` 与纯安全 Rust，借助 [fearless_simd](https://crates.io/crates/fearless_simd) 加速零字节扫描与按位取反。
+SPFYp3PwS1T2dDqVdDoS5g 满足单射性、无前缀性与严格保序同构，任意元组拼接均可唯一可逆解码，不含启发式分隔符或截断猜测。
+_GojbSemJblchqyzfyB9cg # 特性
+KChkI-BWiqtaBr5L4Jrs0A 固定宽度数值全序映射：覆盖无符号整数、符号位翻转有符号整数、IEEE-754 全序浮点与布尔值，同时支持按位取反的严格降序变体
+ibqTPZARxTLUg7nPk93pDA 变长字节零转义编码：升序将 `0x00` 转义为 `0x00 0xFF` 并以 `0x00 0x00` 终结，常规无零字节输入仅增加 2 字节开销，降序为其精确按位补码
+D6lGQXmTxuJq3znFsS-WvA 精确前缀上界：`prefix_end` 与 `bytes_prefix_bounds` 计算最小互斥上界，全 `0xFF` 输入显式返回 `None`，避免静默回绕
+Ep2uxxAmtINeeL6DgvJJkA 严格规范解码：`KeyCursor` 与字节解码器拒绝截断、非法转义、非法布尔值与尾部脏字节
+N9tCJ6BkV9USjq-vluIcBg 零 `unsafe` 实现，可在 `no_std` 加 `alloc` 环境运行
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+zDDkSTGV3tVN0YCD-JnL2Q use ordkey::{KeyCursor, KeyEncoder, bytes_prefix_bounds};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+-Wtfhzx5UGEKY9Q48D_kFg // 编码复合对象版本元组：(域标签, 桶编号, 对象键, 降序时间戳)。
+IjaES8qpIz9WuJDqqnWyEw let domain: u8 = 0x11;
+CJWi05GhlBkRelp4N31m_Q let bucket_id: u64 = 42;
+Y_ZN87Kr_P65oFhBT6BISw let object_key = b"photos/2026/a\x00b.jpg";
+AamAwlFCI1EobxsaS9VpQg let hlc_ts: u64 = 1_765_000_000_000;
+-D6cdR-846LJEQwF2uf8eA let encoded = KeyEncoder::new()
+BLN1SArLaZrG6wa67jZt9Q .u8(domain)
+K-HPHQBI2ttiw6wT9-RG5A .u64(bucket_id)
+oRTWjKLd0-bPaCKQcrMYUA .bytes(object_key)
+SylmI0eRmm2nJFkHUtLKOA .u64_desc(hlc_ts)
+pCrbcbRbc0E0h9TJxx7Xzg .finish();
+tP304x4GfuzIOUWZLj5QFg let mut cur = KeyCursor::new(&encoded);
+1yTrrXirRaXhIxwyIiSe1w assert_eq!(cur.u8().expect("domain"), domain);
+Ruur3lbukI1aojozEegz8g assert_eq!(cur.u64().expect("bucket_id"), bucket_id);
+6_9Ua8V28hPxR4GqyhDqdw assert_eq!(cur.bytes().expect("object_key"), object_key);
+rVR60igUPtqLbGp4EWA7lw assert_eq!(cur.u64_desc().expect("hlc_ts"), hlc_ts);
+t7tCvf6gDZomn9CKVbFGvw cur.finish().expect("no trailing bytes");
+Tui3JkkgIzLBqGb-f9nhYw // 计算精确半开前缀区间，支撑分隔符折叠跳扫。
+KTaiwd8ebYH0vBp1wF5VAg let head = KeyEncoder::new().u8(domain).u64(bucket_id).finish();
+vtyEhs09YgfX57hbojcQ2A let (lo, hi) = bytes_prefix_bounds(&head, b"photos/2026/").expect("finite bounds");
+rNfakkbuy9wNGuFO8Vbgtg assert!(lo <= encoded && encoded < hi);
+w6GTIAScVXgOIf5wn_ui1Q println!(
+e4qWuYuLTlbNL8exX3mNDA "encoded_len={} bounds=[{}, {})",
+tXYapWjfzihFKl5N8vvf5g encoded.len(),
+5lGogpWTq3dfXv2w4ZTcnw lo.len(),
+CS1GSuqMwP-6c-Y5EfediA hi.len()
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+7WuNFAHE50srcBN15zl1Hw `KeyEncoder`：链式元组编码器，支持基础类型升序与降序变体、终结字节串与未终结前缀写入
+0QXsJcJohqiqqEjHWKXmuA `KeySink`：编码器输出抽象，默认实现 `Vec<u8>`
+TbVb2IyzSzOYK6CuhRbjMg `KeyCursor`：零拷贝顺序解码器，`finish` 严格校验无尾部残留字节
+qaQEJpEN_quBj1boCUB0yQ `encode_bytes`、`encode_bytes_prefix`、`encode_bytes_desc`、`encode_bytes_desc_prefix`、`decode_bytes`、`decode_bytes_desc`：独立字节字段编解码函数
+cS_9L23YcrkM8SLEAmbF-w `prefix_end`、`prefix_end_into`、`prefix_end_in_place`、`next_key`、`bytes_prefix_bounds`：精确半开前缀上界、原地递增、直接后继与区间计算函数
+shHQzRVmT5AlhkV3_h8rtA `encode_*_arr`、`encode_*_desc_arr`、`decode_*_arr`、`decode_*_desc_arr`：定长栈数组零分配编解码函数
+1NgrF2YfBcT3WmurEY5Eog `first_byte`、`first_zero`、`last_non_byte`、`invert_copy`：向量化字节扫描与按位取反辅助函数
+0UUIRZxkWFq4umF5Ksa68A `Error`：编码与解码错误枚举，实现 `Display` 与 `core::error::Error`
+@README.md/en/IsvehrSK30FY0UCf_Wi9-w
+3MEFdh7Zsa1oRvNcgmCXAA # ordkey
+Cb_vJD68IoWCNhifisf1zg An order-preserving bijective tuple key encoding library for storage engines, indexing layers, and object metadata, supporting `no_std` and pure safe Rust, accelerated by [fearless_simd](https://crates.io/crates/fearless_simd) for zero-byte scanning and bitwise inversion.
+SPFYp3PwS1T2dDqVdDoS5g Satisfies injectivity, prefix-freeness, and strict order-preserving isomorphism; any tuple concatenation can be uniquely and reversibly decoded, with no heuristic delimiters or truncation guessing.
+_GojbSemJblchqyzfyB9cg # Features
+KChkI-BWiqtaBr5L4Jrs0A Fixed-width numeric total-order mapping: covers unsigned integers, sign-bit-flipped signed integers, IEEE-754 total-order floats, and booleans, while supporting strict descending variants via bitwise inversion
+ibqTPZARxTLUg7nPk93pDA Variable-length byte zero-escaping encoding: ascending order escapes `0x00` as `0x00 0xFF` and terminates with `0x00 0x00`; regular zero-byte-free input adds only 2 bytes of overhead, and descending order is its exact bitwise complement
+D6lGQXmTxuJq3znFsS-WvA Exact prefix upper bound: `prefix_end` and `bytes_prefix_bounds` compute the smallest exclusive upper bound; all-`0xFF` input explicitly returns `None`, avoiding silent wraparound
+Ep2uxxAmtINeeL6DgvJJkA Strict canonical decoding: `KeyCursor` and byte decoders reject truncation, invalid escapes, invalid booleans, and trailing garbage bytes
+N9tCJ6BkV9USjq-vluIcBg Zero `unsafe` implementation, runnable in `no_std` plus `alloc` environments
+d43qQInY_dId-WEfcYtS-g # Usage Demo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+zDDkSTGV3tVN0YCD-JnL2Q use ordkey::{KeyCursor, KeyEncoder, bytes_prefix_bounds};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+-Wtfhzx5UGEKY9Q48D_kFg // Encode a composite object version tuple: (domain tag, bucket ID, object key, descending timestamp).
+IjaES8qpIz9WuJDqqnWyEw let domain: u8 = 0x11;
+CJWi05GhlBkRelp4N31m_Q let bucket_id: u64 = 42;
+Y_ZN87Kr_P65oFhBT6BISw let object_key = b"photos/2026/a\x00b.jpg";
+AamAwlFCI1EobxsaS9VpQg let hlc_ts: u64 = 1_765_000_000_000;
+-D6cdR-846LJEQwF2uf8eA let encoded = KeyEncoder::new()
+BLN1SArLaZrG6wa67jZt9Q .u8(domain)
+K-HPHQBI2ttiw6wT9-RG5A .u64(bucket_id)
+oRTWjKLd0-bPaCKQcrMYUA .bytes(object_key)
+SylmI0eRmm2nJFkHUtLKOA .u64_desc(hlc_ts)
+pCrbcbRbc0E0h9TJxx7Xzg .finish();
+tP304x4GfuzIOUWZLj5QFg let mut cur = KeyCursor::new(&encoded);
+1yTrrXirRaXhIxwyIiSe1w assert_eq!(cur.u8().expect("domain"), domain);
+Ruur3lbukI1aojozEegz8g assert_eq!(cur.u64().expect("bucket_id"), bucket_id);
+6_9Ua8V28hPxR4GqyhDqdw assert_eq!(cur.bytes().expect("object_key"), object_key);
+rVR60igUPtqLbGp4EWA7lw assert_eq!(cur.u64_desc().expect("hlc_ts"), hlc_ts);
+t7tCvf6gDZomn9CKVbFGvw cur.finish().expect("no trailing bytes");
+Tui3JkkgIzLBqGb-f9nhYw // Compute the exact half-open prefix interval to support delimiter-collapsing skip scans.
+KTaiwd8ebYH0vBp1wF5VAg let head = KeyEncoder::new().u8(domain).u64(bucket_id).finish();
+vtyEhs09YgfX57hbojcQ2A let (lo, hi) = bytes_prefix_bounds(&head, b"photos/2026/").expect("finite bounds");
+rNfakkbuy9wNGuFO8Vbgtg assert!(lo <= encoded && encoded < hi);
+w6GTIAScVXgOIf5wn_ui1Q println!(
+e4qWuYuLTlbNL8exX3mNDA "encoded_len={} bounds=[{}, {})",
+tXYapWjfzihFKl5N8vvf5g encoded.len(),
+5lGogpWTq3dfXv2w4ZTcnw lo.len(),
+CS1GSuqMwP-6c-Y5EfediA hi.len()
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API Description
+7WuNFAHE50srcBN15zl1Hw `KeyEncoder`: chained tuple encoder supporting ascending and descending variants of primitive types, terminated byte strings, and unterminated prefix writes
+0QXsJcJohqiqqEjHWKXmuA `KeySink`: encoder output abstraction, with `Vec<u8>` as the default implementation
+TbVb2IyzSzOYK6CuhRbjMg `KeyCursor`: zero-copy sequential decoder; `finish` strictly verifies that no trailing bytes remain
+qaQEJpEN_quBj1boCUB0yQ `encode_bytes`, `encode_bytes_prefix`, `encode_bytes_desc`, `encode_bytes_desc_prefix`, `decode_bytes`, `decode_bytes_desc`: standalone byte-field encoding/decoding functions
+cS_9L23YcrkM8SLEAmbF-w `prefix_end`, `prefix_end_into`, `prefix_end_in_place`, `next_key`, `bytes_prefix_bounds`: exact half-open prefix upper bound, in-place increment, immediate successor, and range computation functions
+shHQzRVmT5AlhkV3_h8rtA `encode_*_arr`, `encode_*_desc_arr`, `decode_*_arr`, `decode_*_desc_arr`: zero-allocation encode/decode functions for fixed-length stack arrays
+1NgrF2YfBcT3WmurEY5Eog `first_byte`, `first_zero`, `last_non_byte`, `invert_copy`: vectorized byte scanning and bitwise complement helper functions
+0UUIRZxkWFq4umF5Ksa68A `Error`: encoding and decoding error enum implementing `Display` and `core::error::Error`

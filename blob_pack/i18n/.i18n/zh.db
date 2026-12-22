@@ -1,0 +1,134 @@
+$TS3FNtL391aURla6BP0srQ
+4YDHUctGLnqG8u2d1i99tQ # blob_pack
+aEVMHpcT8UOaepzYsTlSSw 面向海量小文件对象存储与键值日志的不可变打包卷库，纯安全 Rust 实现并支持 `no_std`。组合 [ptr_mph](https://crates.io/crates/ptr_mph) 与 [eliasfano](https://crates.io/crates/eliasfano) 构建紧凑尾置索引，通过双重 CRC32C 保障单次范围读的完整性与零误报。
+kuay7izR7FOkvngjS84NJQ 将成千上万个小文件按对齐边界合并为只读打包卷，消除底层文件系统海量 inode 开销，并提供纯无状态的空间放大回收选卷规划器。
+_GojbSemJblchqyzfyB9cg # 特性
+Pil5pV8hz49lxu3kuzXf9g 对齐追加写入：`PackBuilder` 支持 64 字节至 64 KiB 的幂次对齐，逐条封装编号、长度与 CRC32C 校验头
+kaPjlICHDBFpiQB81oO37w 紧凑尾置索引：复用 [ptr_mph](https://crates.io/crates/ptr_mph) 最小完美哈希与 [eliasfano](https://crates.io/crates/eliasfano) 单调偏移编码，配合 48 字节 `PackTrailer` 双重 slicing-by-8 CRC32C 校验
+Jx8bHmKHPVFETM3tcFCgyA 单次范围读零误报：`PackIndexRef::locate` 与向量化批量接口 `locate_batch` 在常数时间内给出候选范围读区间，`decode_needle_record` 严格校验编号、长度与 CRC32C，不存在的键不会返回假阳性
+K3ERuSLiZOlkNpYqYXWW_A 零拷贝全卷视图：`PackView` 提供按编号读取与顺序校验迭代器
+tju1YkI-mF-RQDQDnPUtYQ 确定性回收规划：`CompactionPicker` 按存活率升序、可回收字节降序与卷号升序在 IO 预算内选卷
+XlNeY9lCf1N7B-rBTjLU4g 零 `unsafe` 实现，支持 `no_std` 加 `alloc`
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+_tdWBN6M6yC2fwqeW84vDA use blob_pack::{
+cECqhbtbXXrPXZuCYD3SBQ CompactionPicker, CompactionPolicy, PackBuilder, PackIndexRef, PackStat, PackTrailer, PackView,
+QdibOaAX4cgafObzyzoDcA TRAILER_LEN, decode_needle_record,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+MKSzWxHlHeCkLUbwCBWJ8Q // 按 64 字节对齐打包小对象。
+Q6C72_aN-5cbZv_YCQy-xg let mut builder = PackBuilder::new(7, 6).expect("create pack builder");
+ba8ejk60HbXmzmbnK0giLw builder.push(1001, b"hello small object").expect("push 1001");
+VkyKAZW8g21P0Da4feM8VQ builder.push(1002, b"second blob payload").expect("push 1002");
+sLmn1RaUUaGjC1rbPR-VdA let raw = builder.finish().expect("seal pack");
+LPo5hw1f_abm5LO-N2rVBA // 内存零拷贝全卷视图查询。
+MNjt8P5Z0aRuZCyBX5MBxg let view = PackView::from_bytes(&raw).expect("open pack view");
+F7qGV9aW3RG3LBoix6CgBA assert_eq!(view.get(1001).expect("read 1001"), Some(&b"hello small object"[..]));
+XSODRlYBUZ7u1CxsAqEYMA assert_eq!(view.get(9999).expect("absent id"), None);
+Mpz-eWw2s3pDc6Qy99hVLg // 基于尾块与索引模拟远端单次范围读。
+USTR1JxXeipd8M8ymgsv5w let trailer_start = raw.len() - TRAILER_LEN;
+ODKLZ5QqItBOseGTasA7Gg let trailer = PackTrailer::decode(&raw[trailer_start..]).expect("decode trailer");
+F2x04SQAuVKNOaYvRMSdMQ let idx_start = trailer.index_offset as usize;
+lsR7v5WPayMtHv8v4FofvA let idx_end = idx_start + trailer.index_len as usize;
+J9D7fNj-C9tqHyLUqdWOxg let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end]).expect("open index");
+6QmTSKXHANS8AGyLlFOaVQ let span = index.locate(1002).expect("locate span");
+Yutc91un0GgYz2hMcMILpw let slice = &raw[span.offset as usize..(span.offset as usize + span.record_len as usize)];
+rTDLOQVkZKdc0iP2HFHNsA let body = decode_needle_record(slice, 1002, span.raw_len).expect("verify needle");
+SIFXoF83yk3x6aknOXfEOA assert_eq!(body, b"second blob payload");
+2-3v_3Z3gBtbO7WQ-m4mkg // 确定性选择待回收压缩的打包卷。
+6w7JoA1SJPljMvXYTeU7WQ let stat_li = [
+jkKLljpxK87W4mktQJRIDQ PackStat {
+1ELZfa09-Kc85GCR63tMlQ pack_id: 1,
+PjpnpuOMBnsNXJSLg7IQQg total_bytes: 1000,
+oVKhIwGfiEup4P-e2fjSUQ live_bytes: 900,
+jkKLljpxK87W4mktQJRIDQ PackStat {
+GnJCtmzDMpGFt8veFW2k0g pack_id: 2,
+PjpnpuOMBnsNXJSLg7IQQg total_bytes: 1000,
+A8B3ReBlaMZyBJ2ZOhFM2Q live_bytes: 200,
+jkKLljpxK87W4mktQJRIDQ PackStat {
+F90Pf8FokizLV_TilCGB2w pack_id: 3,
+PjpnpuOMBnsNXJSLg7IQQg total_bytes: 1000,
+1y3iqmldcYs1B0l9MxiKzg live_bytes: 400,
+bnYosif_8SSgdkRuH5FHAg let pick_li = CompactionPicker::pick(
+Gg52xbL1Mt71OtzWpMaozw &stat_li,
+lxT_MPa1JFKR0x8mVU1cPA CompactionPolicy {
+6NU-BIGr-QiwR0hl5m2UkA min_live_ratio_bps: 5_000,
+eoCk0knVsWwsTa8T_PUgFg min_reclaim_bytes: 500,
+c_kxa1IB_aZEP9HsY9fuBA max_batch_bytes: 2_000,
+37n2PGMw-4ghFRvA4QHFeg assert_eq!(pick_li, vec![2, 3]);
+cNlX9pQ3MxgIawGGDPwOmA println!("pack_bytes={} entries={} pick_li={pick_li:?}", raw.len(), view.index().len());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+0zv5FMb85fPSQ8wFH04TMw `PackBuilder`：追加小对象并生成包含正文、尾置索引与尾块的不可变字节序列
+u-q68pmhZStUnwYfaiXmQA `PackTrailer`：48 字节固定尾块编解码，校验魔数、版本、保留位、对齐与 CRC32C
+LEdRkEciLxuV6opnoHvNrg `PackIndexRef`：只借用尾块与尾置索引的零拷贝视图，提供 `locate` 与 `span_at_phys`
+uRbtzWHZtELGgvKKl1qkfA `PackView` 与 `PackIter`：完整打包卷的零拷贝视图与顺序校验迭代器
+q6Ls-4ztCNkWJW7Cx3ulog `decode_needle_record`：校验单条远端范围读返回的编号、长度与 CRC32C
+0ZwTLiNwZxapyQuKYfeGcw `CompactionPicker`、`CompactionPolicy` 与 `PackStat`：无状态回收选卷规划器
+7ONzWQD20E-oi5KJOf8Osg `Error`：构建、解析与校验错误枚举，实现 `Display` 与 `core::error::Error`
+@README.md/en/TS3FNtL391aURla6BP0srQ
+4YDHUctGLnqG8u2d1i99tQ # blob_pack
+aEVMHpcT8UOaepzYsTlSSw An immutable pack volume library for massive small-file object storage and key-value logging, implemented in purely safe Rust with `no_std` support. It combines [ptr_mph](https://crates.io/crates/ptr_mph) and [eliasfano](https://crates.io/crates/eliasfano) to build a compact postscript index, ensuring single-range-read integrity and zero false positives through dual CRC32C checks.
+kuay7izR7FOkvngjS84NJQ Merges tens of thousands of small files into read-only pack volumes at aligned boundaries, eliminating the overhead of massive inode counts in the underlying file system, and provides a purely stateless space-amplification-aware pack selection planner for recycling.
+_GojbSemJblchqyzfyB9cg # Features
+Pil5pV8hz49lxu3kuzXf9g Aligned append writes: `PackBuilder` supports power-of-two alignment from 64 bytes to 64 KiB, sequentially encapsulating the record number, length, and CRC32C checksum header for each entry.
+kaPjlICHDBFpiQB81oO37w Compact postscript index: Reuses the minimal perfect hash from [ptr_mph](https://crates.io/crates/ptr_mph) and the monotonic offset encoding from [eliasfano](https://crates.io/crates/eliasfano), paired with a 48-byte `PackTrailer` carrying dual slicing-by-8 CRC32C checks.
+Jx8bHmKHPVFETM3tcFCgyA Zero false positives for single-range reads: `PackIndexRef::locate` and the vectorized batch interface `locate_batch` return candidate range-read intervals in constant time. `decode_needle_record` strictly validates the record number, length, and CRC32C, so nonexistent keys never yield false positives.
+K3ERuSLiZOlkNpYqYXWW_A Zero-copy full-volume view: `PackView` provides reading by record number and a sequential validation iterator.
+tju1YkI-mF-RQDQDnPUtYQ Deterministic recycling planning: `CompactionPicker` selects packs within the I/O budget in ascending order of survival rate, descending order of reclaimable bytes, and ascending order of pack number.
+XlNeY9lCf1N7B-rBTjLU4g Zero `unsafe` code, with `no_std` plus `alloc` support.
+d43qQInY_dId-WEfcYtS-g # Usage Examples
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+_tdWBN6M6yC2fwqeW84vDA use blob_pack::{
+cECqhbtbXXrPXZuCYD3SBQ CompactionPicker, CompactionPolicy, PackBuilder, PackIndexRef, PackStat, PackTrailer, PackView,
+QdibOaAX4cgafObzyzoDcA TRAILER_LEN, decode_needle_record,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+MKSzWxHlHeCkLUbwCBWJ8Q // Pack small objects with 64-byte alignment.
+Q6C72_aN-5cbZv_YCQy-xg let mut builder = PackBuilder::new(7, 6).expect("create pack builder");
+ba8ejk60HbXmzmbnK0giLw builder.push(1001, b"hello small object").expect("push 1001");
+VkyKAZW8g21P0Da4feM8VQ builder.push(1002, b"second blob payload").expect("push 1002");
+sLmn1RaUUaGjC1rbPR-VdA let raw = builder.finish().expect("seal pack");
+LPo5hw1f_abm5LO-N2rVBA // Query a full zero-copy in-memory pack view.
+MNjt8P5Z0aRuZCyBX5MBxg let view = PackView::from_bytes(&raw).expect("open pack view");
+F7qGV9aW3RG3LBoix6CgBA assert_eq!(view.get(1001).expect("read 1001"), Some(&b"hello small object"[..]));
+XSODRlYBUZ7u1CxsAqEYMA assert_eq!(view.get(9999).expect("absent id"), None);
+Mpz-eWw2s3pDc6Qy99hVLg // Simulate a single remote range read based on the postscript block and index.
+USTR1JxXeipd8M8ymgsv5w let trailer_start = raw.len() - TRAILER_LEN;
+ODKLZ5QqItBOseGTasA7Gg let trailer = PackTrailer::decode(&raw[trailer_start..]).expect("decode trailer");
+F2x04SQAuVKNOaYvRMSdMQ let idx_start = trailer.index_offset as usize;
+lsR7v5WPayMtHv8v4FofvA let idx_end = idx_start + trailer.index_len as usize;
+J9D7fNj-C9tqHyLUqdWOxg let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end]).expect("open index");
+6QmTSKXHANS8AGyLlFOaVQ let span = index.locate(1002).expect("locate span");
+Yutc91un0GgYz2hMcMILpw let slice = &raw[span.offset as usize..(span.offset as usize + span.record_len as usize)];
+rTDLOQVkZKdc0iP2HFHNsA let body = decode_needle_record(slice, 1002, span.raw_len).expect("verify needle");
+SIFXoF83yk3x6aknOXfEOA assert_eq!(body, b"second blob payload");
+2-3v_3Z3gBtbO7WQ-m4mkg // Deterministically select pack volumes for recycling and compaction.
+6w7JoA1SJPljMvXYTeU7WQ let stat_li = [
+jkKLljpxK87W4mktQJRIDQ PackStat {
+1ELZfa09-Kc85GCR63tMlQ pack_id: 1,
+PjpnpuOMBnsNXJSLg7IQQg total_bytes: 1000,
+oVKhIwGfiEup4P-e2fjSUQ live_bytes: 900,
+jkKLljpxK87W4mktQJRIDQ PackStat {
+GnJCtmzDMpGFt8veFW2k0g pack_id: 2,
+PjpnpuOMBnsNXJSLg7IQQg total_bytes: 1000,
+A8B3ReBlaMZyBJ2ZOhFM2Q live_bytes: 200,
+jkKLljpxK87W4mktQJRIDQ PackStat {
+F90Pf8FokizLV_TilCGB2w pack_id: 3,
+PjpnpuOMBnsNXJSLg7IQQg total_bytes: 1000,
+1y3iqmldcYs1B0l9MxiKzg live_bytes: 400,
+bnYosif_8SSgdkRuH5FHAg let pick_li = CompactionPicker::pick(
+Gg52xbL1Mt71OtzWpMaozw &stat_li,
+lxT_MPa1JFKR0x8mVU1cPA CompactionPolicy {
+6NU-BIGr-QiwR0hl5m2UkA min_live_ratio_bps: 5_000,
+eoCk0knVsWwsTa8T_PUgFg min_reclaim_bytes: 500,
+c_kxa1IB_aZEP9HsY9fuBA max_batch_bytes: 2_000,
+37n2PGMw-4ghFRvA4QHFeg assert_eq!(pick_li, vec![2, 3]);
+cNlX9pQ3MxgIawGGDPwOmA println!("pack_bytes={} entries={} pick_li={pick_li:?}", raw.len(), view.index().len());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Interface Overview
+0zv5FMb85fPSQ8wFH04TMw `PackBuilder`: Appends small objects and produces an immutable byte sequence containing the body, postscript index, and postscript block.
+u-q68pmhZStUnwYfaiXmQA `PackTrailer`: Fixed-size 48-byte postscript block for encoding and decoding, validating the magic number, version, reserved bits, alignment, and CRC32C.
+LEdRkEciLxuV6opnoHvNrg `PackIndexRef`: A zero-copy view that only borrows the postscript block and postscript index, providing `locate` and `span_at_phys`.
+uRbtzWHZtELGgvKKl1qkfA `PackView` and `PackIter`: A zero-copy view of the complete pack volume and a sequential validation iterator.
+q6Ls-4ztCNkWJW7Cx3ulog `decode_needle_record`: Validates the record number, length, and CRC32C returned by a single remote range read.
+0ZwTLiNwZxapyQuKYfeGcw `CompactionPicker`, `CompactionPolicy`, and `PackStat`: Stateless pack selection planner for recycling.
+7ONzWQD20E-oi5KJOf8Osg `Error`: An enumeration for construction, parsing, and validation errors, implementing `Display` and `core::error::Error`.

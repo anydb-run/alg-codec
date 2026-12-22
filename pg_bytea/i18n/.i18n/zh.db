@@ -1,0 +1,34 @@
+$9A_U8eNwqarSkt4FhZAPdQ
+C4r5rUws1_RAlfs6KPrI3g # 二进制字段的文本编解码
+UO__xCDhsbW7cj7HWTcXEA 读取 PostgreSQL 二进制字段的十六进制文本和旧式转义文本。普通输入直接借用原切片，转义输入复用调用方的缓冲区。发送二进制协议值时可以直接传原字节。
+mam74TXYfvXwZ8xNmyZa9A # 用法
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+UbzIuMGoaPlUpnTvczJ8Eg use pg_bytea::{decode, encode};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+VULWbuDzQaXL_MuCvItlBQ let mut scratch = Vec::new();
+7XnVFirLUQ8PrqTc99xSLQ let text = encode(&[0, 92, 255]);
+aXgG_Z5E4IXW4VG5-QKZyw assert_eq!(text, r"\x005cff");
+JhHu7Hd8X7Ne9fSITwSEWQ assert_eq!(decode(text.as_bytes(), &mut scratch).unwrap(), [0, 92, 255]);
+GbgPOk-1PONFJ9B0vX7o6A assert_eq!(decode(br"cat\000", &mut scratch).unwrap(), b"cat\0");
+j9puHgaNvpb1sY_XsgqlVw ```
+seEeV3lf9JKWeFXv4oqklg `write` 向已有缓冲区追加带 `\x` 前缀的小写十六进制文本。`encode` 返回新字符串。无需前缀时可用 `write_hex` 或 `encode_hex`。向已有字符串追加无前缀的数字时用 `append_hex`。
+IWJ5K4hiX28ZisrLAaNDZA `decode` 接受 `\x` 或 `\X` 前缀，要求每个字节对应连续的两位十六进制数字，不跳过空白。无前缀时，双反斜杠表示一个反斜杠，三位八进制转义只能在 `\000` 到 `\377` 之间。遇到错误时清空暂存内容并保留容量。
+elUcWUMK1H7-iD1osFU0OQ 需要独立持有结果时用 `decode_owned`。单独处理无前缀十六进制数字时用 `decode_hex`。数组和导入文件可能已处理外层转义，调用方应先确定字段所处的编码层。
+myVElyUFLlTHVb_rkNuLtQ 向文件或终端输出无前缀的十六进制文本时，`write_hex_to` 在栈上分批编码，每次最多写入 512 字节，写入出错会立即返回。解析只允许一位或两位十六进制数字的转义时，用 `hex_digit` 读取单个字符，大小写均可。
+@README.md/en/9A_U8eNwqarSkt4FhZAPdQ
+C4r5rUws1_RAlfs6KPrI3g # Text encoding and decoding of binary fields
+UO__xCDhsbW7cj7HWTcXEA Read hexadecimal text and legacy escape text from PostgreSQL binary fields. Ordinary input borrows the original slice directly; escaped input reuses the caller's buffer. When sending binary protocol values, the raw bytes can be passed directly.
+mam74TXYfvXwZ8xNmyZa9A # Usage
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+UbzIuMGoaPlUpnTvczJ8Eg use pg_bytea::{decode, encode};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+VULWbuDzQaXL_MuCvItlBQ let mut scratch = Vec::new();
+7XnVFirLUQ8PrqTc99xSLQ let text = encode(&[0, 92, 255]);
+aXgG_Z5E4IXW4VG5-QKZyw assert_eq!(text, r"\x005cff");
+JhHu7Hd8X7Ne9fSITwSEWQ assert_eq!(decode(text.as_bytes(), &mut scratch).unwrap(), [0, 92, 255]);
+GbgPOk-1PONFJ9B0vX7o6A assert_eq!(decode(br"cat\000", &mut scratch).unwrap(), b"cat\0");
+j9puHgaNvpb1sY_XsgqlVw ```
+seEeV3lf9JKWeFXv4oqklg `write` appends lowercase hexadecimal text with a `\x` prefix to an existing buffer. `encode` returns a new string. When a prefix is not needed, use `write_hex` or `encode_hex`. Use `append_hex` to append unprefixed numbers to an existing string.
+IWJ5K4hiX28ZisrLAaNDZA `decode` accepts a `\x` or `\X` prefix and requires each byte to correspond to two consecutive hexadecimal digits, without skipping whitespace. Without a prefix, a double backslash represents one backslash, and three-digit octal escapes can only be between `\000` and `\377`. On error, the decoder clears the scratch buffer and preserves its capacity.
+elUcWUMK1H7-iD1osFU0OQ Use `decode_owned` when you need to own the result independently. Use `decode_hex` when handling unprefixed hexadecimal digits separately. Arrays and import files may have already processed outer escaping, so callers should first determine the encoding layer of the field.
+myVElyUFLlTHVb_rkNuLtQ When outputting unprefixed hexadecimal text to a file or terminal, `write_hex_to` encodes it in batches on the stack, writing at most 512 bytes at a time and returning immediately on a write error. When parsing escapes that allow only one or two hexadecimal digits, use `hex_digit` to read a single character, in either case.

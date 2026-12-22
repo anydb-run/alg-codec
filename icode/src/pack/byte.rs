@@ -1,0 +1,648 @@
+//! Byte column packer. Keeps every value inside one output byte (no bit
+//! spanning) so general-purpose compressors still see byte-aligned symbols.
+//!
+//! Layout: `[mode][body]`, columns shorter than [`SMALL`] are raw without header.
+//! - `RAW`: bytes verbatim
+//! - `CONST`: one byte
+//! - `BIT1 / BIT2 / BIT4`: `[base][packed]`, `base + delta <= 255`
+//! - `PFOR`: `[base][nibbles][varint escape_count][escapes]`, cyclic base, nibble 15 escapes
+//!   to a verbatim byte whose cyclic delta is at least 15
+
+use std::{
+  mem::{MaybeUninit, transmute},
+  ptr::from_mut,
+};
+
+use crate::{
+  Error, Result,
+  coder::{In, varint_get_with, varint_put},
+  fast::Col,
+  num::UInt,
+  simd,
+};
+
+/// Columns shorter than this are stored raw without a mode byte.
+pub(crate) const SMALL: usize = 8;
+
+pub(crate) const RAW: u8 = 0;
+const CONST: u8 = 1;
+const BIT1: u8 = 2;
+const BIT2: u8 = 3;
+pub(crate) const BIT4: u8 = 4;
+pub(crate) const PFOR: u8 = 5;
+
+const ESC: u8 = 15;
+const LO: u64 = 0x0101_0101_0101_0101;
+// Each 0/1 byte lane multiplied by 2^(7 - k) collects 8 bits into the top byte without carry.
+const PACK1_MUL: u64 = 0x0102_0408_1020_4080;
+/// Values checked by the pre-sample and PFOR quick reject.
+pub(crate) const PROBE: usize = 32;
+/// Values sampled to pick a PFOR window.
+const SAMPLE: usize = 1024;
+
+const fn spread1(mut x: u64) -> u64 {
+  x = (x | x << 28) & 0x0000_000F_0000_000F;
+  x = (x | x << 14) & 0x0003_0003_0003_0003;
+  (x | x << 7) & 0x0101_0101_0101_0101
+}
+
+const LUT1: [u64; 256] = {
+  let mut t = [0u64; 256];
+  let mut i = 0;
+  while i < 256 {
+    t[i] = spread1(i as u64);
+    i += 1;
+  }
+  t
+};
+
+fn pack_pfor_or_raw(src: &[u8], out: &mut Vec<u8>, esc_buf: &mut Vec<u8>) {
+  if !pfor(src, out, esc_buf) {
+    out.push(RAW);
+    out.extend_from_slice(src);
+  }
+}
+
+pub(crate) fn pack(src: &[u8], out: &mut Vec<u8>, esc_buf: &mut Vec<u8>) {
+  let n = src.len();
+  if n < SMALL {
+    out.extend_from_slice(src);
+    return;
+  }
+  // Skip full-slice min/max scan when the first 32 bytes already exceed 4-bit range.
+  if n >= 64 {
+    let (h_lo, h_hi) = simd::minmax(&src[..PROBE]);
+    if h_hi - h_lo > 15 {
+      pack_pfor_or_raw(src, out, esc_buf);
+      return;
+    }
+  }
+  let (lo, hi) = simd::minmax(src);
+  pack_with_range(src, lo, hi, out, esc_buf);
+}
+
+/// Splits `src` by `f` into `w` byte planes, emitting the first `raw_n` verbatim as `RAW` and
+/// compressing the remaining `w - raw_n` planes through [`pack`].
+#[inline(always)]
+pub(super) fn split_pack_plane<U: UInt>(
+  src: &[U],
+  w: usize,
+  raw_n: usize,
+  f: impl Fn(U) -> U,
+  plane_buf: &mut Vec<u8>,
+  out: &mut Vec<u8>,
+  esc_buf: &mut Vec<u8>,
+) {
+  let n = src.len();
+  let pack_n = w - raw_n;
+  let raw_len = raw_n * (1 + n);
+  let out_start = out.len();
+  if raw_n != 0 {
+    out.reserve(raw_len);
+  }
+  plane_buf.clear();
+  plane_buf.reserve(pack_n * n);
+  {
+    let mut out_spare = &mut out.spare_capacity_mut()[..raw_len];
+    let mut buf_spare = &mut plane_buf.spare_capacity_mut()[..pack_n * n];
+    let mut dst: [&mut [MaybeUninit<u8>]; 16] = Default::default();
+    for d in &mut dst[..raw_n] {
+      let (slot, rest) = out_spare.split_at_mut(1 + n);
+      out_spare = rest;
+      slot[0].write(RAW);
+      *d = &mut slot[1..];
+    }
+    for d in &mut dst[raw_n..w] {
+      let (slot, rest) = buf_spare.split_at_mut(n);
+      buf_spare = rest;
+      *d = slot;
+    }
+    simd::split_plane_li(src, f, &mut dst[..w]);
+  }
+  // SAFETY: `split_plane_li` initialized `raw_n` raw planes in `out` and `pack_n` planes in `plane_buf`.
+  unsafe {
+    if raw_n != 0 {
+      out.set_len(out_start + raw_len);
+    }
+    plane_buf.set_len(pack_n * n);
+  }
+  for p in plane_buf.chunks_exact(n) {
+    pack(p, out, esc_buf);
+  }
+}
+
+/// Packs a byte column whose exact `[min, max]` range is already known.
+pub(crate) fn pack_with_range(
+  src: &[u8],
+  lo: u8,
+  hi: u8,
+  out: &mut Vec<u8>,
+  esc_buf: &mut Vec<u8>,
+) {
+  if src.len() < SMALL {
+    out.extend_from_slice(src);
+    return;
+  }
+  match hi - lo {
+    0 => out.extend_from_slice(&[CONST, lo]),
+    1 => bit1(src, lo, out),
+    2..=3 => bit2(src, lo, out),
+    4..=15 => bit4(src, lo, out),
+    _ => pack_pfor_or_raw(src, out, esc_buf),
+  }
+}
+
+#[inline(always)]
+fn pack1_word(x: u64) -> u8 {
+  (x.wrapping_mul(PACK1_MUL) >> 56) as u8
+}
+
+#[inline(always)]
+fn write_u64_uninit(dst: &mut [MaybeUninit<u8>; 8], x: u64) {
+  // SAFETY: `[u8; 8]` and `[MaybeUninit<u8>; 8]` share size, alignment, and representation.
+  *dst = unsafe { transmute::<[u8; 8], [MaybeUninit<u8>; 8]>(x.to_le_bytes()) };
+}
+
+/// Packs a `0 / 1` boolean column in one pass without a prior `minmax` scan.
+pub(crate) fn pack_bool(src: &[u8], out: &mut Vec<u8>) {
+  let n = src.len();
+  if n < SMALL {
+    out.extend_from_slice(src);
+    return;
+  }
+  let mark = out.len();
+  out.push(BIT1);
+  out.push(0);
+  let len = n.div_ceil(8);
+  out.reserve(len);
+  let spare = &mut out.spare_capacity_mut()[..len];
+  let (chunk_li, tail) = src.as_chunks::<8>();
+  let mut or_acc = 0u64;
+  let mut and_acc = LO;
+  for (c, d) in chunk_li.iter().zip(&mut spare[..chunk_li.len()]) {
+    let x = u64::from_le_bytes(*c);
+    or_acc |= x;
+    and_acc &= x;
+    d.write(pack1_word(x));
+  }
+  let mut or_tail = 0u8;
+  let mut and_tail = 1u8;
+  if !tail.is_empty() {
+    let mut t = [0u8; 8];
+    for (dst_b, &b) in t.iter_mut().zip(tail) {
+      *dst_b = b;
+      or_tail |= b;
+      and_tail &= b;
+    }
+    let x = u64::from_le_bytes(t);
+    spare[chunk_li.len()].write(pack1_word(x));
+  }
+  if or_acc == 0 && or_tail == 0 {
+    out.truncate(mark);
+    out.extend_from_slice(&[CONST, 0]);
+  } else if and_acc == LO && and_tail == 1 {
+    out.truncate(mark);
+    out.extend_from_slice(&[CONST, 1]);
+  } else {
+    // SAFETY: all `len` bytes of `spare` were initialized above.
+    unsafe { out.set_len(out.len() + len) };
+  }
+}
+
+/// Returns `(borrowed_slice, max_bound)`: when `borrowed_slice` is `None`, `dst` was
+/// filled; `max_bound` gives a free proven upper bound when known without scanning.
+pub(crate) fn unpack<'a>(
+  inp: &mut In<'a>,
+  n: usize,
+  dst: &mut Vec<u8>,
+) -> Result<(Option<&'a [u8]>, Option<u8>)> {
+  if n < SMALL {
+    return Ok((Some(inp.take(n)?), None));
+  }
+  let mode = inp.byte()?;
+  if mode == RAW {
+    return Ok((Some(inp.take(n)?), None));
+  }
+  let cap = n.checked_add(8).ok_or(Error::Len)?;
+  dst.clear();
+  dst.reserve(cap);
+  let spare = &mut dst.spare_capacity_mut()[..cap];
+  let bound = match mode {
+    CONST => {
+      let v = inp.byte()?;
+      spare[..n].fill(MaybeUninit::new(v));
+      Some(v)
+    }
+    BIT1 => Some(unbit1(inp, n, spare)?),
+    BIT2 => Some(unbit2(inp, n, spare)?),
+    BIT4 => {
+      let base = inp.byte()?;
+      let packed = packed_read::<4>(inp, n)?;
+      let max_nib = unnibble(packed, base, n, spare);
+      Some(base.checked_add(max_nib).ok_or(Error::Packing)?)
+    }
+    PFOR => {
+      unpfor(inp, n, spare)?;
+      None
+    }
+    _ => return Err(Error::Packing),
+  };
+  // SAFETY: every branch initialized `n` bytes.
+  unsafe { dst.set_len(n) };
+  Ok((None, bound))
+}
+
+/// Unpacks `n` bytes into `col` (borrowing or materializing) and returns `(slice, max_bound)`.
+#[inline(always)]
+pub(crate) fn unpack_col<'a, 'c>(
+  inp: &mut In<'a>,
+  n: usize,
+  col: &'c mut Col<'a, u8>,
+) -> Result<(&'c [u8], Option<u8>)>
+where
+  'a: 'c,
+{
+  let (bor, bound) = unpack(inp, n, col.owned())?;
+  let s = match bor {
+    Some(b) => {
+      // SAFETY: caller validates values as needed; `u8` accepts any bit pattern.
+      unsafe { col.borrow(b) };
+      b
+    }
+    None => {
+      col.seal();
+      // SAFETY: `n` bytes were materialized and `u8` has alignment 1.
+      unsafe { col.as_slice(n) }
+    }
+  };
+  Ok((s, bound))
+}
+
+/// Unpacks `w <= W` byte planes into `plane_li` and returns slice views of each plane.
+#[inline(always)]
+pub(crate) fn unpack_plane<'a, 'p, const W: usize>(
+  inp: &mut In<'a>,
+  n: usize,
+  plane_li: &'p mut Vec<Vec<u8>>,
+  w: usize,
+) -> Result<[&'p [u8]; W]>
+where
+  'a: 'p,
+{
+  plane_li.resize_with(w, Vec::new);
+  let mut bor: [Option<&'a [u8]>; W] = [None; W];
+  for (b, p) in bor.iter_mut().zip(plane_li.iter_mut()) {
+    *b = unpack(inp, n, p)?.0;
+  }
+  let mut view: [&'p [u8]; W] = [&[]; W];
+  for ((v, b), p) in view.iter_mut().zip(bor).zip(plane_li.iter()) {
+    *v = b.unwrap_or(p);
+  }
+  Ok(view)
+}
+
+/// Unpacks `n` booleans (validating `0 / 1`) into `col` and returns the count of `true` values.
+pub(crate) fn unpack_bool_count<'a>(
+  inp: &mut In<'a>,
+  n: usize,
+  col: &mut Col<'a, u8>,
+) -> Result<usize> {
+  if n >= SMALL
+    && let Some(&mode) = inp.buf.first()
+  {
+    if mode == BIT1 && inp.buf.get(1) == Some(&0) {
+      let _ = inp.byte()?;
+      let _ = inp.byte()?;
+      let packed = packed_read::<1>(inp, n)?;
+      let cap = n.checked_add(8).ok_or(Error::Len)?;
+      let dst = col.owned();
+      dst.clear();
+      dst.reserve(cap);
+      // SAFETY: `unbit1_packed` initializes all `n` bytes of `spare[..n]`.
+      unsafe {
+        unbit1_packed(0, packed, n, &mut dst.spare_capacity_mut()[..cap]);
+        dst.set_len(n);
+      }
+      col.seal();
+      return Ok(count_packed_bit(packed));
+    }
+    if mode == CONST {
+      let _ = inp.byte()?;
+      let v = inp.byte()?;
+      if v > 1 {
+        return Err(Error::BitPattern);
+      }
+      let dst = col.owned();
+      dst.clear();
+      dst.resize(n, v);
+      col.seal();
+      return Ok(if v == 1 { n } else { 0 });
+    }
+  }
+  let (s, bound) = unpack_col(inp, n, col)?;
+  if n == 0 {
+    return Ok(0);
+  }
+  let (sum, max_b) = simd::sum_and_max(s);
+  if bound.is_none_or(|m| m > 1) && max_b > 1 {
+    return Err(Error::BitPattern);
+  }
+  Ok(sum as usize)
+}
+
+#[inline(always)]
+fn count_packed_bit(packed: &[u8]) -> usize {
+  // The padding bits were validated as zero by packed_read.
+  let (chunk_li, tail) = packed.as_chunks::<8>();
+  let mut one_n = 0usize;
+  for c in chunk_li {
+    one_n += u64::from_le_bytes(*c).count_ones() as usize;
+  }
+  for &b in tail {
+    one_n += b.count_ones() as usize;
+  }
+  one_n
+}
+
+#[inline(always)]
+fn gather2(mut x: u64) -> u64 {
+  x = (x | x >> 6) & 0x000F_000F_000F_000F;
+  x = (x | x >> 12) & 0x0000_00FF_0000_00FF;
+  (x | x >> 24) & 0xFFFF
+}
+
+#[inline(always)]
+fn spread2(mut x: u64) -> u64 {
+  x = (x | x << 24) & 0x0000_00FF_0000_00FF;
+  x = (x | x << 12) & 0x000F_000F_000F_000F;
+  (x | x << 6) & 0x0303_0303_0303_0303
+}
+
+fn bit1(src: &[u8], base: u8, out: &mut Vec<u8>) {
+  out.push(BIT1);
+  out.push(base);
+  let len = src.len().div_ceil(8);
+  out.reserve(len);
+  let spare = &mut out.spare_capacity_mut()[..len];
+  let sub = u64::from(base) * LO;
+  let (chunk_li, tail) = src.as_chunks::<8>();
+  for (c, d) in chunk_li.iter().zip(&mut spare[..chunk_li.len()]) {
+    d.write(pack1_word(u64::from_le_bytes(*c) - sub));
+  }
+  if !tail.is_empty() {
+    let mut t = [base; 8];
+    t[..tail.len()].copy_from_slice(tail);
+    spare[chunk_li.len()].write(pack1_word(u64::from_le_bytes(t) - sub));
+  }
+  // SAFETY: all `len` bytes were initialized above.
+  unsafe { out.set_len(out.len() + len) };
+}
+
+fn bit2(src: &[u8], base: u8, out: &mut Vec<u8>) {
+  out.push(BIT2);
+  out.push(base);
+  let len = src.len().div_ceil(4);
+  out.reserve(len);
+  let spare = &mut out.spare_capacity_mut()[..len];
+  let sub = u64::from(base) * LO;
+  let (chunk_li, tail) = src.as_chunks::<8>();
+  for (c, d) in chunk_li.iter().zip(spare.as_chunks_mut::<2>().0) {
+    let x = gather2(u64::from_le_bytes(*c) - sub).to_le_bytes();
+    d[0].write(x[0]);
+    d[1].write(x[1]);
+  }
+  if !tail.is_empty() {
+    let mut t = [base; 8];
+    t[..tail.len()].copy_from_slice(tail);
+    let x = gather2(u64::from_le_bytes(t) - sub).to_le_bytes();
+    let rem = tail.len().div_ceil(4);
+    for (d, &v) in spare[chunk_li.len() * 2..].iter_mut().zip(&x[..rem]) {
+      d.write(v);
+    }
+  }
+  // SAFETY: all `len` bytes were initialized above.
+  unsafe { out.set_len(out.len() + len) };
+}
+
+fn bit4(src: &[u8], base: u8, out: &mut Vec<u8>) {
+  out.push(BIT4);
+  out.push(base);
+  let len = src.len().div_ceil(2);
+  out.reserve(len);
+  let spare = &mut out.spare_capacity_mut()[..len];
+  let pair_n = src.len() / 2;
+  simd::pack_nibble(&src[..2 * pair_n], base, &mut spare[..pair_n]);
+  if src.len() & 1 == 1 {
+    spare[pair_n].write(src[src.len() - 1].wrapping_sub(base));
+  }
+  // SAFETY: all `len` bytes were initialized above.
+  unsafe { out.set_len(out.len() + len) };
+}
+
+#[inline]
+fn packed_read<'a, const BIT: usize>(inp: &mut In<'a>, n: usize) -> Result<&'a [u8]> {
+  let per_byte = 8 / BIT;
+  let packed = inp.take(n.div_ceil(per_byte))?;
+  let used = (n % per_byte) * BIT;
+  if used != 0 && packed[n / per_byte] >> used != 0 {
+    return Err(Error::Packing);
+  }
+  Ok(packed)
+}
+
+/// Prove lane independence before word-wide addition or deferred f32 expansion.
+#[inline]
+pub(super) fn delta_read<'a, const BIT: usize>(
+  inp: &mut In<'a>,
+  n: usize,
+) -> Result<(u8, &'a [u8])> {
+  let base = inp.byte()?;
+  let packed = packed_read::<BIT>(inp, n)?;
+  let mask = (1u8 << BIT) - 1;
+  let room = u8::MAX - base;
+  if room < mask
+    && packed.iter().any(|&b| {
+      (0..8)
+        .step_by(BIT)
+        .any(|shift| ((b >> shift) & mask) > room)
+    })
+  {
+    return Err(Error::Packing);
+  }
+  Ok((base, packed))
+}
+
+fn unbit1(inp: &mut In<'_>, n: usize, dst: &mut [MaybeUninit<u8>]) -> Result<u8> {
+  let (base, packed) = delta_read::<1>(inp, n)?;
+  unbit1_packed(base, packed, n, dst);
+  Ok(base.saturating_add(1))
+}
+
+#[inline(always)]
+fn unbit1_packed(base: u8, packed: &[u8], n: usize, dst: &mut [MaybeUninit<u8>]) {
+  let full = n / 8;
+  if base == 0 {
+    let (chunk_li, rem) = packed[..full].as_chunks::<4>();
+    let (dst4_li, dst_rem) = dst[..full * 8].as_chunks_mut::<32>();
+    for (c, d) in chunk_li.iter().zip(dst4_li) {
+      // SAFETY: `[MaybeUninit<u8>; 32]` and `[[MaybeUninit<u8>; 8]; 4]` share layout.
+      let d4 = unsafe { &mut *from_mut(d).cast::<[[MaybeUninit<u8>; 8]; 4]>() };
+      for k in 0..4 {
+        write_u64_uninit(&mut d4[k], LUT1[usize::from(c[k])]);
+      }
+    }
+    for (&b, d) in rem.iter().zip(dst_rem.as_chunks_mut::<8>().0) {
+      write_u64_uninit(d, LUT1[usize::from(b)]);
+    }
+  } else {
+    let add = u64::from(base) * LO;
+    for (&b, d) in packed[..full].iter().zip(dst.as_chunks_mut::<8>().0) {
+      write_u64_uninit(d, LUT1[usize::from(b)].wrapping_add(add));
+    }
+  }
+  if full * 8 < n {
+    let add = u64::from(base) * LO;
+    let x = LUT1[usize::from(packed[full])]
+      .wrapping_add(add)
+      .to_le_bytes();
+    for (d, &v) in dst[full * 8..n].iter_mut().zip(&x) {
+      d.write(v);
+    }
+  }
+}
+
+fn unbit2(inp: &mut In<'_>, n: usize, dst: &mut [MaybeUninit<u8>]) -> Result<u8> {
+  let (base, packed) = delta_read::<2>(inp, n)?;
+  let add = u64::from(base) * LO;
+  let (chunk_li, _) = packed.as_chunks::<2>();
+  let full = n / 8;
+  for (c, d) in chunk_li[..full].iter().zip(dst.as_chunks_mut::<8>().0) {
+    let x = spread2(u64::from(u16::from_le_bytes(*c))).wrapping_add(add);
+    write_u64_uninit(d, x);
+  }
+  if full * 8 < n {
+    let mut a = [0u8; 8];
+    let tail = &packed[full * 2..];
+    a[..tail.len()].copy_from_slice(tail);
+    let x = spread2(u64::from_le_bytes(a))
+      .wrapping_add(add)
+      .to_le_bytes();
+    for (d, &v) in dst[full * 8..n].iter_mut().zip(&x) {
+      d.write(v);
+    }
+  }
+  Ok(base.saturating_add(3))
+}
+
+fn pfor_quick_reject(head: &[u8]) -> bool {
+  let c = head[0];
+  let near = head
+    .iter()
+    .filter(|&&b| b.wrapping_sub(c).wrapping_add(ESC) < 2 * ESC)
+    .count();
+  near * 2 < head.len()
+}
+
+/// Whether a byte plane of length `>= 64` starting with `head` will be emitted as `RAW`.
+pub(crate) fn is_raw_head(head: &[u8; PROBE]) -> bool {
+  let (h_lo, h_hi) = simd::minmax(head);
+  h_hi - h_lo > 15 && pfor_quick_reject(head)
+}
+
+/// Best 15-value cyclic window `(base, coverage)` over a histogram.
+fn window(hist: &[u32; 256]) -> (u8, u32) {
+  let mut sum: u32 = hist[..15].iter().sum();
+  let (mut best, mut base) = (sum, 0u8);
+  for b in 1..256usize {
+    sum = sum + hist[(b + 14) & 255] - hist[b - 1];
+    if sum > best {
+      best = sum;
+      base = b as u8;
+    }
+  }
+  (base, best)
+}
+
+/// Writes a PFOR column if it beats raw; returns `false` (writing nothing) otherwise.
+fn pfor(src: &[u8], out: &mut Vec<u8>, esc_buf: &mut Vec<u8>) -> bool {
+  let n = src.len();
+  // Quick reject: few of the first values cluster near the first one.
+  let head = &src[..n.min(PROBE)];
+  if pfor_quick_reject(head) {
+    return false;
+  }
+  let sample = &src[..n.min(SAMPLE)];
+  let mut hist = [0u32; 256];
+  sample.iter().for_each(|&b| hist[b as usize] += 1);
+  let (base, cov) = window(&hist);
+  let m = sample.len();
+  // PFOR targets rare outliers: give up above 1/16 escapes.
+  if (m - cov as usize) * 16 > m {
+    return false;
+  }
+  let mark = out.len();
+  let code_len = n.div_ceil(2);
+  out.push(PFOR);
+  out.push(base);
+  out.reserve(code_len);
+  esc_buf.clear();
+  let pair_n = n / 2;
+  {
+    let spare = &mut out.spare_capacity_mut()[..code_len];
+    simd::pack_pfor(&src[..2 * pair_n], base, &mut spare[..pair_n], esc_buf);
+    if n & 1 == 1 {
+      let orig = src[n - 1];
+      let mut d = orig.wrapping_sub(base);
+      if d >= ESC {
+        esc_buf.push(orig);
+        d = ESC;
+      }
+      spare[pair_n].write(d);
+    }
+  }
+  // SAFETY: `code_len` bytes initialized above.
+  unsafe { out.set_len(out.len() + code_len) };
+  varint_put(out, esc_buf.len() as u64);
+  out.extend_from_slice(esc_buf);
+  // RAW occupies one mode byte plus n payload bytes.
+  if out.len() - mark > n {
+    out.truncate(mark);
+    return false;
+  }
+  true
+}
+
+/// Expands `n` nibbles of `packed` plus `base`; returns the max nibble.
+fn unnibble(packed: &[u8], base: u8, n: usize, dst: &mut [MaybeUninit<u8>]) -> u8 {
+  let full = n / 2;
+  let mut hi = simd::nibble(&packed[..full], base, &mut dst[..2 * full]);
+  if n & 1 == 1 {
+    let l = packed[full] & 15;
+    hi = hi.max(l);
+    dst[n - 1].write(base.wrapping_add(l));
+  }
+  hi
+}
+
+pub(super) fn pfor_read<'a>(inp: &mut In<'a>, n: usize) -> Result<(u8, &'a [u8], &'a [u8])> {
+  let base = inp.byte()?;
+  let code_li = packed_read::<4>(inp, n)?;
+  let esc_n = varint_get_with(&mut inp.buf, Error::Eof, Error::Packing)?;
+  if esc_n > n {
+    return Err(Error::Packing);
+  }
+  let esc_li = inp.take(esc_n)?;
+  if esc_li.iter().any(|&value| value.wrapping_sub(base) < ESC) {
+    return Err(Error::Packing);
+  }
+  Ok((base, code_li, esc_li))
+}
+
+fn unpfor(inp: &mut In<'_>, n: usize, dst: &mut [MaybeUninit<u8>]) -> Result<()> {
+  let (base, code_li, esc_li) = pfor_read(inp, n)?;
+  let k = simd::unpfor_nibble(code_li, base, n, dst, esc_li)?;
+  if k != esc_li.len() {
+    return Err(Error::Packing);
+  }
+  Ok(())
+}
