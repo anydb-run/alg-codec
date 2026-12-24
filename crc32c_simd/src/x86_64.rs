@@ -62,7 +62,10 @@ pub(crate) unsafe fn crc32c_hw(mut state: u32, mut data: &[u8]) -> u32 {
 
   if rem.len() >= 4 {
     let (head, tail) = rem.split_at(4);
-    state = _mm_crc32_u32(state, u32::from_le_bytes([head[0], head[1], head[2], head[3]]));
+    state = _mm_crc32_u32(
+      state,
+      u32::from_le_bytes([head[0], head[1], head[2], head[3]]),
+    );
     rem = tail;
   }
   if rem.len() >= 2 {

@@ -405,7 +405,7 @@ impl Codec {
         return;
       };
       let mut src_refs = [&[][..]; MAX_SHARD];
-      for (slot, &(i, _, _)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
+      for (slot, &(i, ..)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
         let i = i as usize;
         *slot = if i < idx0 {
           &before0[i][..]
@@ -415,7 +415,12 @@ impl Codec {
           &after1[i - idx1 - 1][..]
         };
       }
-      encode_2_tiled::<false>(&src_refs[..self.data_cnt], &coeffs[..self.data_cnt], dst0, dst1);
+      encode_2_tiled::<false>(
+        &src_refs[..self.data_cnt],
+        &coeffs[..self.data_cnt],
+        dst0,
+        dst1,
+      );
       return;
     }
 
@@ -438,7 +443,7 @@ impl Codec {
         return;
       };
       let mut src_refs = [&[][..]; MAX_SHARD];
-      for (slot, &(i, _, _)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
+      for (slot, &(i, ..)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
         let i = i as usize;
         *slot = if i < idx0 {
           &before0[i][..]
@@ -484,7 +489,7 @@ impl Codec {
         return;
       };
       let mut src_refs = [&[][..]; MAX_SHARD];
-      for (slot, &(i, _, _)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
+      for (slot, &(i, ..)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
         let i = i as usize;
         *slot = if i < idx0 {
           &before0[i][..]
@@ -508,7 +513,7 @@ impl Codec {
 
     let full_len = source_li
       .first()
-      .map_or(0, |&(i, _, _)| shard_li[i as usize].len());
+      .map_or(0, |&(i, ..)| shard_li[i as usize].len());
     let tile_step = if active.len() >= 2 && full_len > L1_TILE_BYTES {
       L1_TILE_BYTES
     } else {

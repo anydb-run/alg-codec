@@ -118,9 +118,7 @@ impl PackBuilder {
 
     let index_offset = self.body.len();
     let index_cap = 8 + mph_byte.len() + ef_byte.len() + entry_n * 8;
-    self
-      .body
-      .reserve(index_cap + crate::format::TRAILER_LEN);
+    self.body.reserve(index_cap + crate::format::TRAILER_LEN);
     self.body.extend_from_slice(&mph_len_u32.to_le_bytes());
     self.body.extend_from_slice(&ef_len_u32.to_le_bytes());
     self.body.extend_from_slice(&mph_byte);

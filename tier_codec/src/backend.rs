@@ -2,7 +2,9 @@
 
 use std::rc::Rc;
 
-use lz4_flex::block::{CompressTable, compress_into_with_table, decompress_into, get_maximum_output_size};
+use lz4_flex::block::{
+  CompressTable, compress_into_with_table, decompress_into, get_maximum_output_size,
+};
 use mzstd::{
   Compressor, DecodeLimits, DecoderConfig, Decompressor, EncoderConfig, Level,
   dictionary::{DecodeDictionary, DictionaryBuilder, DictionaryContent, PreparedDictionary},
@@ -50,8 +52,7 @@ impl DecodeDict {
   /// Parses a decoder dictionary from raw or Zstandard-formatted bytes.
   pub fn new(dict_id: u32, bytes: &[u8]) -> Result<Self, CodecError> {
     let inner = Rc::new(
-      DecodeDictionary::new(bytes, DictionaryContent::Auto)
-        .map_err(|_| CodecError::InvalidDict)?,
+      DecodeDictionary::new(bytes, DictionaryContent::Auto).map_err(|_| CodecError::InvalidDict)?,
     );
     Ok(Self { dict_id, inner })
   }

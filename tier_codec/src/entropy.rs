@@ -172,7 +172,8 @@ pub fn probe_entropy(data: &[u8]) -> EntropyReport {
   let mut hist = [0_u16; 256];
   let level = Level::new();
 
-  let same_adj_1 = dispatch!(level, simd => simd_scan_range(simd, sample, 0, stage1_len, &mut hist));
+  let same_adj_1 =
+    dispatch!(level, simd => simd_scan_range(simd, sample, 0, stage1_len, &mut hist));
   let (unique_1, max_freq_1) = hist_stats(&hist);
   if unique_1 < 180 || same_adj_1 >= 24 {
     return EntropyReport {

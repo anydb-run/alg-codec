@@ -413,7 +413,14 @@ impl LocalTierCodec {
       )?;
     }
     if let Some(dec) = self.zstd_decomp.as_mut() {
-      decode_into_buf(dec, codec, src, raw_len, &mut self.decode_scratch[..raw_len], dict)?;
+      decode_into_buf(
+        dec,
+        codec,
+        src,
+        raw_len,
+        &mut self.decode_scratch[..raw_len],
+        dict,
+      )?;
     } else {
       decode_lz4_or_raw(codec, src, raw_len, &mut self.decode_scratch[..raw_len])?;
     }

@@ -25,7 +25,9 @@ fn lcg_random(len: usize) -> Vec<u8> {
   let mut x = 0x9E37_79B9_7F4A_7C15_u64;
   let mut out = Vec::with_capacity(len);
   for _ in 0..len {
-    x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    x = x
+      .wrapping_mul(6364136223846793005)
+      .wrapping_add(1442695040888963407);
     out.push((x >> 56) as u8);
   }
   out
@@ -192,15 +194,14 @@ fn cooperative_batch_yields_when_time_budget_elapsed() {
     .map(|f| (f.codec, f.payload.as_slice(), f.raw_len))
     .collect();
   let dec_yields = Cell::new(0_usize);
-  let decoded = block_on_simple(codec.decode_batch_coop(
-    &dec_items,
-    Duration::from_nanos(1),
-    || {
-      dec_yields.set(dec_yields.get() + 1);
-      async {}
-    },
-  ))
-  .unwrap();
+  let decoded =
+    block_on_simple(
+      codec.decode_batch_coop(&dec_items, Duration::from_nanos(1), || {
+        dec_yields.set(dec_yields.get() + 1);
+        async {}
+      }),
+    )
+    .unwrap();
   assert_eq!(decoded.len(), 8);
   assert!(dec_yields.get() >= 1);
   for d in decoded {
@@ -232,13 +233,17 @@ fn encode_ref_zero_copy_bypass_and_roundtrip() {
   assert!(std::ptr::eq(r_magic.payload.as_ptr(), png.as_ptr()));
 
   let rand_hi = lcg_random(8192);
-  let r_hi = codec.encode_ref(&rand_hi, TierProfile::Cold, false).unwrap();
+  let r_hi = codec
+    .encode_ref(&rand_hi, TierProfile::Cold, false)
+    .unwrap();
   assert_eq!(r_hi.codec, CodecKind::Raw);
   assert!(r_hi.high_entropy_hint);
   assert!(std::ptr::eq(r_hi.payload.as_ptr(), rand_hi.as_ptr()));
 
   let rand_small = lcg_random(2048);
-  let r_ns = codec.encode_ref(&rand_small, TierProfile::Hot, false).unwrap();
+  let r_ns = codec
+    .encode_ref(&rand_small, TierProfile::Hot, false)
+    .unwrap();
   assert_eq!(r_ns.codec, CodecKind::Raw);
   assert!(!r_ns.high_entropy_hint);
   assert!(std::ptr::eq(r_ns.payload.as_ptr(), rand_small.as_ptr()));
@@ -295,19 +300,35 @@ fn encode_into_direct_and_tight_buffer_paths() {
   // dst smaller than raw_len must fail with OutputTooSmall.
   let mut too_small = vec![0_u8; sample.len() - 1];
   assert!(matches!(
-    codec.encode_into(&sample, &mut too_small, TierProfile::Hot, false, &policy, None),
+    codec.encode_into(
+      &sample,
+      &mut too_small,
+      TierProfile::Hot,
+      false,
+      &policy,
+      None
+    ),
     Err(CodecError::OutputTooSmall)
   ));
 
   // Direct-write path (dst >= bound) and tight-buffer path (dst == raw_len).
-  for tier in [TierProfile::Hot, TierProfile::HotZstd, TierProfile::Warm, TierProfile::Cold] {
+  for tier in [
+    TierProfile::Hot,
+    TierProfile::HotZstd,
+    TierProfile::Warm,
+    TierProfile::Cold,
+  ] {
     let mut direct_dst = vec![0_u8; sample.len() + 4096];
     let s_direct = codec
       .encode_into(&sample, &mut direct_dst, tier, false, &policy, None)
       .unwrap();
     assert_ne!(s_direct.codec, CodecKind::Raw);
     let d1 = codec
-      .decode(s_direct.codec, &direct_dst[..s_direct.stored_len], sample.len())
+      .decode(
+        s_direct.codec,
+        &direct_dst[..s_direct.stored_len],
+        sample.len(),
+      )
       .unwrap();
     assert_eq!(d1, sample);
 
@@ -343,7 +364,14 @@ fn encode_into_direct_and_tight_buffer_paths() {
 
   let mut tight_hard = vec![0_u8; hard.len()];
   let s_th = codec
-    .encode_into(&hard, &mut tight_hard, TierProfile::Hot, false, &policy, None)
+    .encode_into(
+      &hard,
+      &mut tight_hard,
+      TierProfile::Hot,
+      false,
+      &policy,
+      None,
+    )
     .unwrap();
   assert_eq!(s_th.codec, CodecKind::Raw);
   assert_eq!(&tight_hard[..s_th.stored_len], hard.as_slice());
@@ -356,7 +384,9 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
   let large = b"larger-row-payload-0123456789abcdef-".repeat(256);
 
   // Raw decode_ref returns borrowed slice pointing directly into src.
-  let raw_ref = codec.decode_ref(CodecKind::Raw, &small, small.len()).unwrap();
+  let raw_ref = codec
+    .decode_ref(CodecKind::Raw, &small, small.len())
+    .unwrap();
   assert!(std::ptr::eq(raw_ref.as_ptr(), small.as_ptr()));
 
   // Enforce decompression bomb limit on decode_ref and decode_to_vec.
@@ -511,7 +541,12 @@ fn dual_lz4_tables_and_entropy_stage1_early_exit() {
   assert_eq!(reuse.as_ptr(), ptr);
 
   codec
-    .decode_to_vec(enc_large2.codec, &enc_large2.payload, large.len(), &mut reuse)
+    .decode_to_vec(
+      enc_large2.codec,
+      &enc_large2.payload,
+      large.len(),
+      &mut reuse,
+    )
     .unwrap();
   assert_eq!(reuse, large);
   assert_eq!(reuse.capacity(), cap);
@@ -534,14 +569,19 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
   let big = b"oversized-scratch-reclaim-payload-0123456789abcdef-".repeat(20_580);
   assert!(big.len() > 1024 * 1024);
   let enc = codec.encode(&big, TierProfile::Hot, false).unwrap();
-  assert_eq!(codec.decode(enc.codec, &enc.payload, big.len()).unwrap(), big);
+  assert_eq!(
+    codec.decode(enc.codec, &enc.payload, big.len()).unwrap(),
+    big
+  );
 
   let policy = DefaultCodecPolicy::new();
   let mut tight = vec![0_u8; big.len()];
   let s = codec
     .encode_into(&big, &mut tight, TierProfile::Warm, false, &policy, None)
     .unwrap();
-  let dec_ref = codec.decode_ref(s.codec, &tight[..s.stored_len], big.len()).unwrap();
+  let dec_ref = codec
+    .decode_ref(s.codec, &tight[..s.stored_len], big.len())
+    .unwrap();
   assert_eq!(dec_ref, big.as_slice());
 
   // Subsequent small calls automatically trim oversized scratch back down to retention cap.
@@ -549,7 +589,10 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
   let enc_small = codec.encode_ref(&small, TierProfile::Hot, false).unwrap();
   let saved = enc_small.payload.to_vec();
   let enc_c = enc_small.codec;
-  assert_eq!(codec.decode_ref(enc_c, &saved, small.len()).unwrap(), small.as_slice());
+  assert_eq!(
+    codec.decode_ref(enc_c, &saved, small.len()).unwrap(),
+    small.as_slice()
+  );
 
   codec.shrink_scratch();
   assert_eq!(codec.decode(enc_c, &saved, small.len()).unwrap(), small);

@@ -93,7 +93,11 @@ fn tail_2<const FIRST_XOR: bool, const ADD: bool>(
   p1: &mut [u8],
 ) {
   for ((&b, o0), o1) in src.iter().zip(p0.iter_mut()).zip(p1.iter_mut()) {
-    let v0 = if FIRST_XOR { b } else { scalar_mul_byte(c[0], b) };
+    let v0 = if FIRST_XOR {
+      b
+    } else {
+      scalar_mul_byte(c[0], b)
+    };
     let v1 = scalar_mul_byte(c[1], b);
     if ADD {
       *o0 ^= v0;
@@ -119,7 +123,11 @@ fn tail_3<const FIRST_XOR: bool, const ADD: bool>(
     .zip(p1.iter_mut())
     .zip(p2.iter_mut())
   {
-    let v0 = if FIRST_XOR { b } else { scalar_mul_byte(c[0], b) };
+    let v0 = if FIRST_XOR {
+      b
+    } else {
+      scalar_mul_byte(c[0], b)
+    };
     let v1 = scalar_mul_byte(c[1], b);
     let v2 = scalar_mul_byte(c[2], b);
     if ADD {
@@ -135,10 +143,7 @@ fn tail_3<const FIRST_XOR: bool, const ADD: bool>(
 }
 
 #[inline(always)]
-fn luts2<S: Simd, const FIRST_XOR: bool>(
-  simd: S,
-  c: [u8; 2],
-) -> (Option<LutPair<S>>, LutPair<S>) {
+fn luts2<S: Simd, const FIRST_XOR: bool>(simd: S, c: [u8; 2]) -> (Option<LutPair<S>>, LutPair<S>) {
   (
     (!FIRST_XOR).then(|| load_lut_pair(simd, c[0])),
     load_lut_pair(simd, c[1]),
@@ -186,7 +191,10 @@ fn batch_2x2<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
   p0: &mut [u8],
   p1: &mut [u8],
 ) {
-  let (l0, l1) = (luts2::<_, FIRST_XOR>(simd, c[0]), luts2::<_, FIRST_XOR>(simd, c[1]));
+  let (l0, l1) = (
+    luts2::<_, FIRST_XOR>(simd, c[0]),
+    luts2::<_, FIRST_XOR>(simd, c[1]),
+  );
   let (c0, t0) = s[0].as_chunks::<32>();
   let (c1, t1) = s[1].as_chunks::<32>();
   let (d0, td0) = p0.as_chunks_mut::<32>();
@@ -314,7 +322,10 @@ fn batch_2x3<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
   p1: &mut [u8],
   p2: &mut [u8],
 ) {
-  let (l0, l1) = (luts3::<_, FIRST_XOR>(simd, c[0]), luts3::<_, FIRST_XOR>(simd, c[1]));
+  let (l0, l1) = (
+    luts3::<_, FIRST_XOR>(simd, c[0]),
+    luts3::<_, FIRST_XOR>(simd, c[1]),
+  );
   let (c0, t0) = s[0].as_chunks::<32>();
   let (c1, t1) = s[1].as_chunks::<32>();
   let (d0, td0) = p0.as_chunks_mut::<32>();
@@ -449,7 +460,12 @@ fn encode_2_tiled_impl<S: Simd, const FIRST_XOR: bool>(
         &data_li[pos + 2][off..end],
         &data_li[pos + 3][off..end],
       ];
-      let c = [coeff_li[pos], coeff_li[pos + 1], coeff_li[pos + 2], coeff_li[pos + 3]];
+      let c = [
+        coeff_li[pos],
+        coeff_li[pos + 1],
+        coeff_li[pos + 2],
+        coeff_li[pos + 3],
+      ];
       if pos == 0 {
         batch_4x2::<_, FIRST_XOR, false>(simd, mask, s, c, d0, d1);
       } else {
@@ -459,7 +475,11 @@ fn encode_2_tiled_impl<S: Simd, const FIRST_XOR: bool>(
     }
     match total - pos {
       3 => {
-        let s = [&data_li[pos][off..end], &data_li[pos + 1][off..end], &data_li[pos + 2][off..end]];
+        let s = [
+          &data_li[pos][off..end],
+          &data_li[pos + 1][off..end],
+          &data_li[pos + 2][off..end],
+        ];
         let c = [coeff_li[pos], coeff_li[pos + 1], coeff_li[pos + 2]];
         if pos == 0 {
           batch_3x2::<_, FIRST_XOR, false>(simd, mask, s, c, d0, d1);
@@ -478,9 +498,23 @@ fn encode_2_tiled_impl<S: Simd, const FIRST_XOR: bool>(
       }
       1 => {
         if pos == 0 {
-          batch_1x2::<_, FIRST_XOR, false>(simd, mask, &data_li[pos][off..end], coeff_li[pos], d0, d1);
+          batch_1x2::<_, FIRST_XOR, false>(
+            simd,
+            mask,
+            &data_li[pos][off..end],
+            coeff_li[pos],
+            d0,
+            d1,
+          );
         } else {
-          batch_1x2::<_, FIRST_XOR, true>(simd, mask, &data_li[pos][off..end], coeff_li[pos], d0, d1);
+          batch_1x2::<_, FIRST_XOR, true>(
+            simd,
+            mask,
+            &data_li[pos][off..end],
+            coeff_li[pos],
+            d0,
+            d1,
+          );
         }
       }
       _ => {}
@@ -513,7 +547,12 @@ fn encode_3_tiled_impl<S: Simd, const FIRST_XOR: bool>(
         &data_li[pos + 2][off..end],
         &data_li[pos + 3][off..end],
       ];
-      let c = [coeff_li[pos], coeff_li[pos + 1], coeff_li[pos + 2], coeff_li[pos + 3]];
+      let c = [
+        coeff_li[pos],
+        coeff_li[pos + 1],
+        coeff_li[pos + 2],
+        coeff_li[pos + 3],
+      ];
       if pos == 0 {
         batch_4x3::<_, FIRST_XOR, false>(simd, mask, s, c, d0, d1, d2);
       } else {
@@ -523,7 +562,11 @@ fn encode_3_tiled_impl<S: Simd, const FIRST_XOR: bool>(
     }
     match total - pos {
       3 => {
-        let s = [&data_li[pos][off..end], &data_li[pos + 1][off..end], &data_li[pos + 2][off..end]];
+        let s = [
+          &data_li[pos][off..end],
+          &data_li[pos + 1][off..end],
+          &data_li[pos + 2][off..end],
+        ];
         let c = [coeff_li[pos], coeff_li[pos + 1], coeff_li[pos + 2]];
         if pos == 0 {
           batch_3x3::<_, FIRST_XOR, false>(simd, mask, s, c, d0, d1, d2);

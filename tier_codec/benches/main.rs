@@ -31,7 +31,9 @@ fn run_suite(codec: &mut LocalTierCodec, label: &str, payload: &[u8], iters: u32
       let (enc_codec, enc_raw_len) = (enc.codec, enc.raw_len);
       enc_saved.clear();
       enc_saved.extend_from_slice(enc.payload);
-      let dec = codec.decode_ref(enc_codec, &enc_saved, enc_raw_len).unwrap();
+      let dec = codec
+        .decode_ref(enc_codec, &enc_saved, enc_raw_len)
+        .unwrap();
       black_box(dec);
     }
     let dt_ref = t1.elapsed();
@@ -42,7 +44,13 @@ fn run_suite(codec: &mut LocalTierCodec, label: &str, payload: &[u8], iters: u32
         .encode_into(black_box(payload), &mut enc_dst, tier, false, &policy, None)
         .unwrap();
       codec
-        .decode_into(enc.codec, &enc_dst[..enc.stored_len], payload.len(), &mut dec_dst, None)
+        .decode_into(
+          enc.codec,
+          &enc_dst[..enc.stored_len],
+          payload.len(),
+          &mut dec_dst,
+          None,
+        )
         .unwrap();
       black_box(&dec_dst);
     }
@@ -62,8 +70,12 @@ fn run_suite(codec: &mut LocalTierCodec, label: &str, payload: &[u8], iters: u32
 
 fn main() {
   let mut codec = LocalTierCodec::new().unwrap();
-  let row_40k = b"anydb-bench-structured-json-row-{\"id\":12345,\"region\":\"cn-hz\",\"status\":\"active\"}".repeat(512);
-  let chunk_384k = b"anydb-bench-hot-chunk-json-row-{\"id\":12345,\"region\":\"cn-hz\",\"status\":\"active\"}".repeat(4980);
+  let row_40k =
+    b"anydb-bench-structured-json-row-{\"id\":12345,\"region\":\"cn-hz\",\"status\":\"active\"}"
+      .repeat(512);
+  let chunk_384k =
+    b"anydb-bench-hot-chunk-json-row-{\"id\":12345,\"region\":\"cn-hz\",\"status\":\"active\"}"
+      .repeat(4980);
   run_suite(&mut codec, "40KiB", &row_40k, 200);
   run_suite(&mut codec, "384KiB", &chunk_384k, 50);
 }
