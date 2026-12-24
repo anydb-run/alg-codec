@@ -1,6 +1,6 @@
 use std::{hint::black_box, time::Instant};
 
-use blob_pack::{PackBuilder, PackView, crc32c_fast, crc32c_scalar};
+use blob_pack::{PackBuilder, PackView};
 
 fn main() {
   let mut builder = PackBuilder::new(1, 6).expect("builder");
@@ -33,24 +33,9 @@ fn main() {
   }
   let locate_batch = t1.elapsed();
 
-  let crc_buf = vec![0xA5u8; 64 * 1024];
-  let crc_rounds = 4_000usize;
-  let t2 = Instant::now();
-  for _ in 0..crc_rounds {
-    black_box(crc32c_fast(black_box(&crc_buf)));
-  }
-  let crc_s8 = t2.elapsed();
-
-  let t3 = Instant::now();
-  for _ in 0..crc_rounds {
-    black_box(crc32c_scalar(black_box(&crc_buf)));
-  }
-  let crc_s1 = t3.elapsed();
-
   println!("entries={count} bytes={}", raw.len());
   println!(
     "locate({} queries): single={locate_scalar:?} batch_simd={locate_batch:?}",
     rounds * id_li.len()
   );
-  println!("crc32c(256 MiB): slicing8={crc_s8:?} scalar={crc_s1:?}");
 }

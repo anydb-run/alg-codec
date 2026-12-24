@@ -1,10 +1,10 @@
 //! Zero-copy pack index view, full-pack reader, and single-IO needle verifier.
 
+use crc32c_simd::{crc32c, crc32c_append};
 use eliasfano::EliasFanoRef;
 use ptr_mph::PtrMphRef;
 
 use crate::{
-  crc32c::{crc32c, needle_crc32c},
   error::Error,
   format::{
     INDEX_HDR_LEN, NEEDLE_HDR_LEN, NeedleSpan, PackTrailer, TRAILER_LEN, read_u32_le, read_u64_le,
@@ -33,7 +33,7 @@ pub fn decode_needle_record(
     return Err(Error::BlobIdMismatch);
   }
   let payload = &raw[NEEDLE_HDR_LEN..expected_total];
-  if needle_crc32c(stored_id, stored_len, payload) != stored_crc {
+  if crc32c_append(crc32c(&raw[..12]), payload) != stored_crc {
     return Err(Error::ChecksumMismatch);
   }
   Ok(payload)

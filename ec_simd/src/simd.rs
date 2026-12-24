@@ -122,30 +122,130 @@ pub fn xor_slice(input: &[u8], out: &mut [u8]) {
   dispatch!(level, simd => xor_slice_impl(simd, input, out));
 }
 
-// Accumulate four independent products in registers before touching the output.
+/// L1d tile size keeping multi-parity accumulators and active source slice L1d-hot.
+pub(crate) const L1_TILE_BYTES: usize = 4096;
+
 #[inline(always)]
-fn dot_impl<S: Simd, const XOR: bool, const ADD: bool>(
+pub(crate) fn load_lut_pair<S: Simd>(simd: S, coeff: u8) -> (u8x32<S>, u8x32<S>) {
+  let lo = u8x32::block_splat(u8x16::load_array_ref(simd, &NIBBLE_LO[coeff as usize]));
+  let hi = u8x32::block_splat(u8x16::load_array_ref(simd, &NIBBLE_HI[coeff as usize]));
+  (lo, hi)
+}
+
+#[inline(always)]
+pub(crate) fn nibble_lut_apply<S: Simd>(
+  lo_lut: u8x32<S>,
+  hi_lut: u8x32<S>,
+  lo_idx: u8x32<S>,
+  hi_idx: u8x32<S>,
+) -> u8x32<S> {
+  lo_lut.swizzle_dyn_within_blocks(lo_idx) ^ hi_lut.swizzle_dyn_within_blocks(hi_idx)
+}
+
+#[inline(always)]
+pub(crate) fn scalar_mul_byte(coeff: u8, byte: u8) -> u8 {
+  NIBBLE_LO[coeff as usize][(byte & 0x0f) as usize]
+    ^ NIBBLE_HI[coeff as usize][(byte >> 4) as usize]
+}
+
+#[inline(always)]
+fn eval_term<S: Simd, const XOR: bool>(
+  simd: S,
+  lut: Option<(u8x32<S>, u8x32<S>)>,
+  mask: u8x32<S>,
+  src: &[u8; 32],
+) -> u8x32<S> {
+  let v = u8x32::load_array_ref(simd, src);
+  match lut {
+    None => v,
+    Some((lo, hi)) => {
+      if XOR {
+        v
+      } else {
+        lookup_xor_chunk(lo, hi, mask, v)
+      }
+    }
+  }
+}
+
+#[inline(always)]
+fn dot2_impl<S: Simd, const XOR: bool, const ADD: bool>(
+  simd: S,
+  term: [(u8, &[u8]); 2],
+  dst: &mut [u8],
+) {
+  let mask = u8x32::splat(simd, 0x0f);
+  let lut = (!XOR).then(|| term.map(|(c, _)| load_lut_pair(simd, c)));
+  let [a, b] = term.map(|(_, s)| s.as_chunks::<32>().0);
+  let (chunk, tail) = dst.as_chunks_mut::<32>();
+  for ((out, a), b) in chunk.iter_mut().zip(a).zip(b) {
+    let v = eval_term::<_, XOR>(simd, lut.map(|l| l[0]), mask, a)
+      ^ eval_term::<_, XOR>(simd, lut.map(|l| l[1]), mask, b);
+    let result = if ADD {
+      v ^ u8x32::load_array_ref(simd, out)
+    } else {
+      v
+    };
+    result.store_array(out);
+  }
+  if !tail.is_empty() {
+    let offset = chunk.len() * 32;
+    if !ADD {
+      tail.fill(0);
+    }
+    for (coeff, src) in term {
+      mul_add_slice(coeff, &src[offset..], tail);
+    }
+  }
+}
+
+#[inline(always)]
+fn dot3_impl<S: Simd, const XOR: bool, const ADD: bool>(
+  simd: S,
+  term: [(u8, &[u8]); 3],
+  dst: &mut [u8],
+) {
+  let mask = u8x32::splat(simd, 0x0f);
+  let lut = (!XOR).then(|| term.map(|(c, _)| load_lut_pair(simd, c)));
+  let [a, b, c] = term.map(|(_, s)| s.as_chunks::<32>().0);
+  let (chunk, tail) = dst.as_chunks_mut::<32>();
+  for (((out, a), b), c) in chunk.iter_mut().zip(a).zip(b).zip(c) {
+    let v = eval_term::<_, XOR>(simd, lut.map(|l| l[0]), mask, a)
+      ^ eval_term::<_, XOR>(simd, lut.map(|l| l[1]), mask, b)
+      ^ eval_term::<_, XOR>(simd, lut.map(|l| l[2]), mask, c);
+    let result = if ADD {
+      v ^ u8x32::load_array_ref(simd, out)
+    } else {
+      v
+    };
+    result.store_array(out);
+  }
+  if !tail.is_empty() {
+    let offset = chunk.len() * 32;
+    if !ADD {
+      tail.fill(0);
+    }
+    for (coeff, src) in term {
+      mul_add_slice(coeff, &src[offset..], tail);
+    }
+  }
+}
+
+#[inline(always)]
+fn dot4_impl<S: Simd, const XOR: bool, const ADD: bool>(
   simd: S,
   term: [(u8, &[u8]); 4],
   dst: &mut [u8],
 ) {
   let mask = u8x32::splat(simd, 0x0f);
-  let lut = term.map(|(c, _)| {
-    let load = |table: &[u8; 16]| u8x32::block_splat(u8x16::load_array_ref(simd, table));
-    (load(&NIBBLE_LO[c as usize]), load(&NIBBLE_HI[c as usize]))
-  });
+  let lut = (!XOR).then(|| term.map(|(c, _)| load_lut_pair(simd, c)));
   let [a, b, c, d] = term.map(|(_, s)| s.as_chunks::<32>().0);
   let (chunk, tail) = dst.as_chunks_mut::<32>();
   for ((((out, a), b), c), d) in chunk.iter_mut().zip(a).zip(b).zip(c).zip(d) {
-    let product = |i: usize, src| {
-      let v = u8x32::load_array_ref(simd, src);
-      if XOR {
-        v
-      } else {
-        lookup_xor_chunk(lut[i].0, lut[i].1, mask, v)
-      }
-    };
-    let v = product(0, a) ^ product(1, b) ^ product(2, c) ^ product(3, d);
+    let v = eval_term::<_, XOR>(simd, lut.map(|l| l[0]), mask, a)
+      ^ eval_term::<_, XOR>(simd, lut.map(|l| l[1]), mask, b)
+      ^ eval_term::<_, XOR>(simd, lut.map(|l| l[2]), mask, c)
+      ^ eval_term::<_, XOR>(simd, lut.map(|l| l[3]), mask, d);
     let result = if ADD {
       v ^ u8x32::load_array_ref(simd, out)
     } else {
@@ -165,7 +265,19 @@ fn dot_impl<S: Simd, const XOR: bool, const ADD: bool>(
 }
 
 #[inline]
-pub(crate) fn dot<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 4], dst: &mut [u8]) {
+pub(crate) fn dot2<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 2], dst: &mut [u8]) {
   let level = Level::new();
-  dispatch!(level, simd => dot_impl::<_, XOR, ADD>(simd, term, dst));
+  dispatch!(level, simd => dot2_impl::<_, XOR, ADD>(simd, term, dst));
+}
+
+#[inline]
+pub(crate) fn dot3<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 3], dst: &mut [u8]) {
+  let level = Level::new();
+  dispatch!(level, simd => dot3_impl::<_, XOR, ADD>(simd, term, dst));
+}
+
+#[inline]
+pub(crate) fn dot4<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 4], dst: &mut [u8]) {
+  let level = Level::new();
+  dispatch!(level, simd => dot4_impl::<_, XOR, ADD>(simd, term, dst));
 }

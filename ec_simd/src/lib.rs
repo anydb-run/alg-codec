@@ -8,8 +8,12 @@
 //! Uses `fearless_simd` split-nibble in-block shuffles so kernels dispatch safely
 //! to AVX2, AVX-512, ARM NEON, Wasm SIMD128, or scalar fallback with zero `unsafe`.
 
+#![forbid(unsafe_code)]
+
 mod codec;
 mod error;
+mod fused;
+mod fused4;
 mod gf;
 mod simd;
 

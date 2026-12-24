@@ -1,6 +1,6 @@
 use blob_pack::{
   CompactionPicker, CompactionPolicy, Error, PackBuilder, PackIndexRef, PackStat, PackTrailer,
-  PackView, TRAILER_LEN, crc32c_fast, crc32c_scalar, decode_needle_record,
+  PackView, TRAILER_LEN, decode_needle_record,
 };
 
 #[test]
@@ -176,14 +176,7 @@ fn compaction_picker_is_deterministic_and_budgeted() {
 }
 
 #[test]
-fn crc32c_slicing8_and_locate_batch_parity() {
-  // Official Castagnoli CRC32C check value.
-  assert_eq!(crc32c_fast(b"123456789"), 0xE306_9283);
-  for len in 0..130 {
-    let data: Vec<u8> = (0..len).map(|i| ((i * 53 + 17) & 0xFF) as u8).collect();
-    assert_eq!(crc32c_fast(&data), crc32c_scalar(&data));
-  }
-
+fn locate_batch_matches_single_lookup() {
   let mut builder = PackBuilder::new(99, 6).unwrap();
   let mut id_li = Vec::new();
   for i in 0..150u64 {

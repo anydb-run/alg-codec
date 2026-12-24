@@ -14,13 +14,14 @@ include = ["/src/", "/examples/", "/tests/", "/benches/", "/README.md"]
 
 [features]
 default = ["std"]
-std = ["eliasfano/std", "ptr_mph/std"]
+std = ["crc32c_simd/std", "eliasfano/std", "ptr_mph/std"]
 
 [[bench]]
 name = "main"
 harness = false
 
 [dependencies]
+crc32c_simd = { version = "0.1.0", path = "../crc32c_simd", default-features = false }
 eliasfano = { version = "0.1.1", path = "../../struct/eliasfano", default-features = false }
 ptr_mph = { version = "0.1.1", path = "../../struct/ptr_mph", default-features = false }
 

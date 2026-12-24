@@ -2,11 +2,11 @@
 
 use alloc::{vec, vec::Vec};
 
+use crc32c_simd::{Crc32cHasher, crc32c};
 use eliasfano::EliasFano;
 use ptr_mph::PtrMph;
 
 use crate::{
-  crc32c::{crc32c, needle_crc32c},
   error::Error,
   format::{MAX_ALIGN_SHIFT, MIN_ALIGN_SHIFT, NEEDLE_HDR_LEN, PackTrailer, VERSION, align_up},
 };
@@ -51,7 +51,11 @@ impl PackBuilder {
       .ok_or(Error::LimitExceeded)?;
     let padded = align_up(unpadded, align).ok_or(Error::LimitExceeded)?;
     let pad_len = (padded - unpadded) as usize;
-    let checksum = needle_crc32c(blob_id, raw_len, payload);
+    let mut hasher = Crc32cHasher::new();
+    hasher.update(&blob_id.to_le_bytes());
+    hasher.update(&raw_len.to_le_bytes());
+    hasher.update(payload);
+    let checksum = hasher.finalize();
 
     self.body.reserve(padded as usize);
     self.body.extend_from_slice(&blob_id.to_le_bytes());
@@ -92,13 +96,6 @@ impl PackBuilder {
     }
     let entry_n_u32 = u32::try_from(entry_n).map_err(|_| Error::LimitExceeded)?;
 
-    // Reject duplicate blob IDs before constructing the minimal perfect hash table.
-    let mut sorted_id_li = self.id_li.clone();
-    sorted_id_li.sort_unstable();
-    if sorted_id_li.windows(2).any(|w| w[0] == w[1]) {
-      return Err(Error::DuplicateBlobId);
-    }
-
     let mph = PtrMph::from_hashes(&self.id_li).map_err(|err| match err {
       ptr_mph::Error::DuplicateKey => Error::DuplicateBlobId,
       _ => Error::InvalidLayout,
@@ -119,37 +116,35 @@ impl PackBuilder {
       slot_to_phys[slot] = phys_idx as u32;
     }
 
+    let index_offset = self.body.len();
     let index_cap = 8 + mph_byte.len() + ef_byte.len() + entry_n * 8;
-    let mut index_buf = Vec::with_capacity(index_cap);
-    index_buf.extend_from_slice(&mph_len_u32.to_le_bytes());
-    index_buf.extend_from_slice(&ef_len_u32.to_le_bytes());
-    index_buf.extend_from_slice(&mph_byte);
-    index_buf.extend_from_slice(&ef_byte);
+    self
+      .body
+      .reserve(index_cap + crate::format::TRAILER_LEN);
+    self.body.extend_from_slice(&mph_len_u32.to_le_bytes());
+    self.body.extend_from_slice(&ef_len_u32.to_le_bytes());
+    self.body.extend_from_slice(&mph_byte);
+    self.body.extend_from_slice(&ef_byte);
     for &phys_idx in &slot_to_phys {
-      index_buf.extend_from_slice(&phys_idx.to_le_bytes());
+      self.body.extend_from_slice(&phys_idx.to_le_bytes());
     }
     for &raw_len in &self.raw_len_li {
-      index_buf.extend_from_slice(&raw_len.to_le_bytes());
+      self.body.extend_from_slice(&raw_len.to_le_bytes());
     }
 
-    let index_offset = self.body.len() as u64;
-    let index_len = index_buf.len() as u64;
-    let index_crc32c = crc32c(&index_buf);
+    let index_len = (self.body.len() - index_offset) as u64;
+    let index_crc32c = crc32c(&self.body[index_offset..]);
 
     let trailer = PackTrailer {
       version: VERSION,
       align_shift: self.align_shift,
       pack_id: self.pack_id,
       entry_n: entry_n_u32,
-      index_offset,
+      index_offset: index_offset as u64,
       index_len,
       index_crc32c,
     };
 
-    self
-      .body
-      .reserve(index_buf.len() + crate::format::TRAILER_LEN);
-    self.body.extend_from_slice(&index_buf);
     self.body.extend_from_slice(&trailer.encode());
     Ok(self.body)
   }

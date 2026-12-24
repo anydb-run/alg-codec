@@ -71,37 +71,53 @@ fn gf_kernels_match_scalar_exhaustive() -> Void {
 
 #[test]
 fn roundtrip_and_reconstruct_profiles() -> Void {
-  for (k, m) in [(4, 2), (8, 4), (12, 4), (16, 4)] {
+  for (k, m) in [
+    (2, 2),
+    (3, 2),
+    (3, 3),
+    (4, 2),
+    (6, 2),
+    (6, 3),
+    (8, 4),
+    (12, 4),
+    (16, 4),
+  ] {
     let codec = Codec::new(k, m)?;
-    let shard_len = 1025_usize;
-    let orig_data: Vec<Vec<u8>> = (0..k)
-      .map(|s| {
-        (0..shard_len)
-          .map(|i| ((s * 53 + i * 17 + 11) % 256) as u8)
-          .collect()
-      })
-      .collect();
-    let mut parity_buf: Vec<Vec<u8>> = (0..m).map(|_| vec![0_u8; shard_len]).collect();
-    let data_ref: Vec<&[u8]> = orig_data.iter().map(Vec::as_slice).collect();
-    let mut parity_mut: Vec<&mut [u8]> = parity_buf.iter_mut().map(Vec::as_mut_slice).collect();
-    codec.encode(&data_ref, &mut parity_mut)?;
+    let len_li: &[usize] = if matches!((k, m), (3, 3) | (4, 2) | (8, 4) | (12, 4) | (16, 4)) {
+      &[33, 1025, 4097, 16384, 32768, 131072]
+    } else {
+      &[1025]
+    };
+    for &shard_len in len_li {
+      let orig_data: Vec<Vec<u8>> = (0..k)
+        .map(|s| {
+          (0..shard_len)
+            .map(|i| ((s * 53 + i * 17 + 11) % 256) as u8)
+            .collect()
+        })
+        .collect();
+      let mut parity_buf: Vec<Vec<u8>> = (0..m).map(|_| vec![0_u8; shard_len]).collect();
+      let data_ref: Vec<&[u8]> = orig_data.iter().map(Vec::as_slice).collect();
+      let mut parity_mut: Vec<&mut [u8]> = parity_buf.iter_mut().map(Vec::as_mut_slice).collect();
+      codec.encode(&data_ref, &mut parity_mut)?;
 
-    let mut full = orig_data.clone();
-    full.extend(parity_buf.clone());
+      let mut full = orig_data.clone();
+      full.extend(parity_buf.clone());
 
-    // Case 1: drop first m data shards.
-    let drop_data: Vec<usize> = (0..m).collect();
-    verify_recovery(&codec, &full, &drop_data)?;
+      // Case 1: drop first m data shards.
+      let drop_data: Vec<usize> = (0..m.min(k)).collect();
+      verify_recovery(&codec, &full, &drop_data)?;
 
-    // Case 2: drop all parity shards.
-    let drop_parity: Vec<usize> = (k..k + m).collect();
-    verify_recovery(&codec, &full, &drop_parity)?;
+      // Case 2: drop all parity shards.
+      let drop_parity: Vec<usize> = (k..k + m).collect();
+      verify_recovery(&codec, &full, &drop_parity)?;
 
-    // Case 3: drop alternating data and parity shards up to m.
-    let drop_mixed: Vec<usize> = (0..m)
-      .map(|i| if i % 2 == 0 { i } else { k + (i / 2) })
-      .collect();
-    verify_recovery(&codec, &full, &drop_mixed)?;
+      // Case 3: drop alternating data and parity shards up to m.
+      let drop_mixed: Vec<usize> = (0..m)
+        .map(|i| if i % 2 == 0 { i % k } else { k + (i / 2) })
+        .collect();
+      verify_recovery(&codec, &full, &drop_mixed)?;
+    }
   }
   OK
 }

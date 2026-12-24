@@ -1,6 +1,8 @@
 //! Canonical binary layout constants, needle span descriptor, and trailer codec.
 
-use crate::{crc32c::crc32c, error::Error};
+use crc32c_simd::crc32c;
+
+use crate::error::Error;
 
 /// Canonical magic bytes at the start of every `PackTrailer`.
 pub const MAGIC: [u8; 4] = *b"BLPK";

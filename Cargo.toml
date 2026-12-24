@@ -4,18 +4,19 @@ cargo-features = ["panic-immediate-abort"]
 resolver = "3"
 members = [
   "blob_pack",
+  "crc32c_simd",
   "ec_simd",
   "fsst_str",
   "icode",
   "icode/derive",
   "icode_bench",
-  "lz4_frame",
   "nt_bench",
   "nt_syntax",
   "ordkey",
   "pg_bytea",
   "record_boundary",
-  "serde_nt"
+  "serde_nt",
+  "tier_codec"
 ]
 
 [workspace.package]

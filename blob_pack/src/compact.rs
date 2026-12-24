@@ -42,6 +42,16 @@ pub struct CompactionPolicy {
   pub max_batch_bytes: u64,
 }
 
+impl Default for CompactionPolicy {
+  fn default() -> Self {
+    Self {
+      min_live_ratio_bps: 7_000,
+      min_reclaim_bytes: 16 * 1024 * 1024,
+      max_batch_bytes: 256 * 1024 * 1024,
+    }
+  }
+}
+
 /// Pure stateless planner selecting the lowest-liveness volumes within a byte budget.
 pub struct CompactionPicker;
 
@@ -71,9 +81,6 @@ impl CompactionPicker {
     let mut chosen = Vec::new();
     let mut used = 0u64;
     for (_, _, total_bytes, pack_id) in candidate_li {
-      if total_bytes > policy.max_batch_bytes {
-        continue;
-      }
       if used.saturating_add(total_bytes) > policy.max_batch_bytes {
         continue;
       }
