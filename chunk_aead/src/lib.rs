@@ -18,10 +18,13 @@ pub use aead::{
 pub use coalescer::{
   ChunkCfg, ChunkCoalescer, CoalescerStats, DEFAULT_OUT_COALESCE_LEN, MAX_OUT_COALESCE_LEN,
 };
-pub use envelope::{Dek, EnvelopeHeader, KeyWrapper, LocalKeyWrapper, WRAP_DEK_LEN, WRAP_SALT_LEN};
+pub use envelope::{
+  Dek, ENV_FORMAT_VER, ENV_HDR_PREFIX_LEN, EnvelopeHeader, KeyWrapper, LocalKeyWrapper,
+  WRAP_DEK_LEN, WRAP_SALT_LEN,
+};
 pub use error::Error;
 pub use mp::{
   IDX_MAGIC, MP_ENTRY_LEN, MP_MAGIC, MP_MIN_HDR_LEN, MP_TRAILER_LEN, MpTrailer, PartSpan,
   decode_mp_header, decode_mp_index, decode_mp_trailer, encode_mp_header, encode_mp_index_trailer,
-  mp_header_len,
+  mp_header_len, verify_mp_header_trailer,
 };

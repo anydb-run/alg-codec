@@ -1,7 +1,7 @@
 use std::error::Error;
 
 use chunk_aead::{
-  AeadAlg, ChunkCfg, ChunkCoalescer, ChunkHeader, Dek, KeyWrapper, LocalKeyWrapper,
+  AeadAlg, ChunkCfg, ChunkCoalescer, ChunkHeader, Dek, EnvelopeHeader, KeyWrapper, LocalKeyWrapper,
   open_chunked_slice,
 };
 
@@ -11,7 +11,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
   let aad = b"bucket=42/object=ledger.bin";
   let dek = Dek::generate()?;
-  let env = kms.wrap_dek(aad, &dek)?;
+  let env_raw = kms.wrap_dek(aad, &dek)?.encode()?;
 
   let payload = vec![0x5cu8; 160_000];
   let cfg = ChunkCfg::default();
@@ -30,6 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
   }
   let stats = coalescer.into_stats();
 
+  let env = EnvelopeHeader::decode(&env_raw)?;
   let unwrapped_dek = kms.unwrap_dek(aad, &env)?;
   let hdr = ChunkHeader::decode(&sealed)?;
   let (req, span) = hdr.slice_req(60_000, 140_000)?;

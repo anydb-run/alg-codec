@@ -13,8 +13,14 @@ use crate::{
 /// Magic prefix for serialized [`EnvelopeHeader`] payloads.
 const ENV_MAGIC: &[u8; 4] = b"CENV";
 
-/// Minimum serialized length of [`EnvelopeHeader`] (`magic(4) || alg(1) || ver(4) || len(2)`).
-const ENV_HDR_PREFIX_LEN: usize = 11;
+/// Envelope binary format and KDF scheme version (`1`).
+pub const ENV_FORMAT_VER: u8 = 1;
+
+/// Domain separation label bound into HKDF info and AEAD AAD for v1 DEK wrapping.
+const ENV_DOMAIN_V1: &[u8] = b"chunk_aead/dek/v1";
+
+/// Fixed prefix length of [`EnvelopeHeader`] (`magic(4) || ver(1) || alg(1) || key_ver(4) || len(2)`).
+pub const ENV_HDR_PREFIX_LEN: usize = 12;
 
 /// Random HKDF salt length prepended to each locally wrapped DEK (`32` bytes).
 pub const WRAP_SALT_LEN: usize = 32;
@@ -81,26 +87,30 @@ impl Dek {
   }
 }
 
-/// Persisted envelope metadata binding a wrapped DEK to its wrapping algorithm and key version.
+/// Persisted envelope metadata binding a wrapped DEK to its wrapping scheme and key version.
+///
+/// `alg_tag` is a non-zero wrapping scheme identifier (`1`/`2` for local AEAD ciphers, or
+/// provider-defined non-zero tags for external KMS [`KeyWrapper`] implementations).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EnvelopeHeader {
-  /// Wrapping cipher or KMS scheme identifier tag.
+  /// Non-zero wrapping cipher or KMS scheme identifier tag.
   pub alg_tag: u8,
   /// Wrapping master key or KMS key version.
   pub key_ver: u32,
-  /// Ciphertext of the wrapped 32-byte DEK.
+  /// Non-empty ciphertext of the wrapped 32-byte DEK.
   pub wrapped_dek: Vec<u8>,
 }
 
 impl EnvelopeHeader {
-  /// Serializes this envelope header (`magic(4) || alg_tag(1) || key_ver(4) || len(2) || wrapped`).
+  /// Serializes this envelope header (`magic(4) || ver(1) || alg_tag(1) || key_ver(4) || len(2) || wrapped`).
   pub fn encode(&self) -> Result<Vec<u8>, Error> {
-    if self.wrapped_dek.is_empty() {
+    if self.alg_tag == 0 || self.wrapped_dek.is_empty() {
       return Err(Error::InvalidEnvelope);
     }
     let wlen = u16::try_from(self.wrapped_dek.len()).map_err(|_| Error::InvalidEnvelope)?;
     let mut out = Vec::with_capacity(ENV_HDR_PREFIX_LEN + usize::from(wlen));
     out.extend_from_slice(ENV_MAGIC);
+    out.push(ENV_FORMAT_VER);
     out.push(self.alg_tag);
     out.extend_from_slice(&self.key_ver.to_be_bytes());
     out.extend_from_slice(&wlen.to_be_bytes());
@@ -108,15 +118,21 @@ impl EnvelopeHeader {
     Ok(out)
   }
 
-  /// Decodes and validates a serialized [`EnvelopeHeader`], rejecting empty payloads or trailing garbage.
+  /// Decodes and validates a serialized [`EnvelopeHeader`], rejecting unknown format versions,
+  /// zero `alg_tag`, empty payloads, or trailing garbage.
   pub fn decode(raw: &[u8]) -> Result<Self, Error> {
-    if raw.len() < ENV_HDR_PREFIX_LEN || raw.get(..4) != Some(ENV_MAGIC.as_slice()) {
+    if raw.len() < ENV_HDR_PREFIX_LEN
+      || raw.get(..4) != Some(ENV_MAGIC.as_slice())
+      || raw[4] != ENV_FORMAT_VER
+    {
       return Err(Error::InvalidEnvelope);
     }
-    let alg_tag = raw[4];
-    let _ = AeadAlg::from_tag(alg_tag)?;
-    let key_ver = u32::from_be_bytes([raw[5], raw[6], raw[7], raw[8]]);
-    let wlen = usize::from(u16::from_be_bytes([raw[9], raw[10]]));
+    let alg_tag = raw[5];
+    if alg_tag == 0 {
+      return Err(Error::InvalidEnvelope);
+    }
+    let key_ver = u32::from_be_bytes([raw[6], raw[7], raw[8], raw[9]]);
+    let wlen = usize::from(u16::from_be_bytes([raw[10], raw[11]]));
     if wlen == 0 {
       return Err(Error::InvalidEnvelope);
     }
@@ -149,8 +165,9 @@ pub trait KeyWrapper {
 /// Versioned local master-key wrapper deriving per-envelope single-use KEKs via HKDF-SHA256.
 ///
 /// Each `wrap_dek` generates a fresh 256-bit random salt and derives a single-use 256-bit KEK
-/// bound to `(alg_tag, key_ver, aad)`, elevating safe invocations per master key version far
-/// beyond the 96-bit random GCM nonce birthday bound (`2^32`).
+/// domain-separated with `chunk_aead/dek/v1` and bound to `(ENV_FORMAT_VER, alg_tag, key_ver, aad)`,
+/// elevating safe invocations per master key version far beyond the 96-bit random GCM nonce
+/// birthday bound (`2^32`).
 #[derive(Debug, Clone)]
 pub struct LocalKeyWrapper {
   alg: AeadAlg,
@@ -237,8 +254,8 @@ impl LocalKeyWrapper {
     let salt = Salt::new(HKDF_SHA256, salt_bytes);
     let prk = salt.extract(master_key.as_bytes());
     let ver_bytes = key_ver.to_be_bytes();
-    let alg_slice = [alg_tag];
-    let info: [&[u8]; 3] = [&alg_slice, &ver_bytes, aad];
+    let tag_bytes = [ENV_FORMAT_VER, alg_tag];
+    let info: [&[u8]; 4] = [ENV_DOMAIN_V1, &tag_bytes, &ver_bytes, aad];
     let okm = prk
       .expand(&info, HKDF_SHA256)
       .map_err(|_| Error::CryptoFailed)?;
@@ -297,7 +314,12 @@ impl KeyWrapper for LocalKeyWrapper {
 }
 
 #[inline]
-fn wrap_aad_suffix(alg_tag: u8, key_ver: u32) -> [u8; 5] {
+fn wrap_aad_suffix(alg_tag: u8, key_ver: u32) -> [u8; 23] {
   let ver = key_ver.to_be_bytes();
-  [alg_tag, ver[0], ver[1], ver[2], ver[3]]
+  let mut out = [0u8; 23];
+  out[..17].copy_from_slice(ENV_DOMAIN_V1);
+  out[17] = ENV_FORMAT_VER;
+  out[18] = alg_tag;
+  out[19..23].copy_from_slice(&ver);
+  out
 }
