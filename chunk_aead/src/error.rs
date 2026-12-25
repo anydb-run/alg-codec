@@ -11,7 +11,7 @@ pub enum Error {
   /// Unsupported AEAD algorithm identifier tag.
   #[error("unknown AEAD algorithm tag: {0}")]
   UnknownAlgorithm(u8),
-  /// Invalid zero or out-of-range chunk plaintext size or coalescer window.
+  /// Chunk plaintext size or coalescer window is zero or exceeds configured bounds.
   #[error("invalid chunk or coalescer size")]
   InvalidChunkSize,
   /// Container magic, reserved flags, or header layout is invalid.
@@ -20,7 +20,7 @@ pub enum Error {
   /// Trailer magic, bounds, or header/trailer count does not match.
   #[error("invalid container trailer")]
   InvalidTrailer,
-  /// Index length or CRC32C verification failed.
+  /// Index length, part ordering, physical span bounds, or CRC32C verification failed.
   #[error("corrupt multipart index")]
   CorruptIndex,
   /// Part count exceeded the caller-supplied maximum limit.
@@ -37,6 +37,9 @@ pub enum Error {
   /// Frame payload length does not match expected container length.
   #[error("corrupt or mismatched frame length")]
   CorruptFrame,
+  /// Plaintext byte count fed to the stream coalescer does not match `expected_plain_len`.
+  #[error("plaintext length mismatch against declared container header")]
+  PlainLenMismatch,
   /// Requested plaintext byte range is empty, inverted, or out of bounds.
   #[error("invalid plaintext byte range")]
   InvalidRange,
@@ -64,6 +67,9 @@ pub enum Error {
   /// Duplicate master key version registered in the local wrapper.
   #[error("duplicate master key version: {0}")]
   DuplicateKeyVersion(u32),
+  /// Attempted to retire the currently active master key version.
+  #[error("cannot retire active master key version: {0}")]
+  ActiveKeyVersion(u32),
   /// Wrapped DEK payload or envelope header is malformed.
   #[error("invalid envelope header or wrapped DEK")]
   InvalidEnvelope,

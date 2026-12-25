@@ -79,14 +79,7 @@ pub struct StripePlan {
 /// Only touches the stripes and data shards intersecting the requested range,
 /// keeping small block reads (4 KiB - 64 KiB) free of whole-object amplification.
 pub fn map_range(profile: &EcProfile, obj_len: u64, range: ByteRange) -> EcResult<Vec<StripePlan>> {
-  if profile.data_cnt == 0
-    || profile.stripe_byte < 64
-    || !profile
-      .stripe_byte
-      .is_multiple_of(u32::from(profile.data_cnt))
-  {
-    return Err(EcErr::InvalidProfile);
-  }
+  let profile = EcProfile::new(profile.data_cnt, profile.parity_cnt, profile.stripe_byte)?;
   let _ = usize::try_from(range.len).map_err(|_| EcErr::InvalidRange)?;
   let (start, end) = range.resolve(obj_len)?;
   let stripe_byte = u64::from(profile.stripe_byte);
@@ -107,7 +100,7 @@ pub fn map_range(profile: &EcProfile, obj_len: u64, range: ByteRange) -> EcResul
     };
     let stripe_base = stripe_idx * stripe_byte;
     let s_start = start.max(stripe_base) - stripe_base;
-    let s_end = end.min(stripe_base + stripe_byte) - stripe_base;
+    let s_end = end.saturating_sub(stripe_base).min(stripe_byte);
 
     let first_shard = s_start / step;
     let last_shard = (s_end - 1) / step;

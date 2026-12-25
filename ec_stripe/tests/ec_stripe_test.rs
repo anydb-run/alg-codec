@@ -85,14 +85,19 @@ fn invalid_profiles_rejected() {
       ),
       "profile ({data_cnt}, {parity_cnt}, {stripe_byte}) must fail with InvalidProfile"
     );
+    let raw_profile = EcProfile {
+      data_cnt,
+      parity_cnt,
+      stripe_byte,
+    };
     assert!(matches!(
-      EcCodec::new(EcProfile {
-        data_cnt,
-        parity_cnt,
-        stripe_byte,
-      }),
+      EcCodec::new(raw_profile),
       Err(EcErr::InvalidProfile)
     ));
+    assert_eq!(
+      map_range(&raw_profile, 1024, ByteRange::new(0, 16)),
+      Err(EcErr::InvalidProfile)
+    );
   }
 }
 
@@ -148,30 +153,83 @@ fn invalid_ranges_and_bounds_rejected() -> EcResult<()> {
     );
   }
 
-  let bad_profile = EcProfile {
-    data_cnt: 0,
-    parity_cnt: 2,
-    stripe_byte: 256,
-  };
   assert_eq!(
-    map_range(&bad_profile, 100, ByteRange::new(0, 10)),
-    Err(EcErr::InvalidProfile)
+    map_range(&profile, 100, ByteRange::new(0, 10)).map(|p| p.len()),
+    Ok(1)
   );
   Ok(())
 }
 
 #[test]
+fn map_range_handles_u64_max_tail_and_cross_stripe_without_overflow() -> EcResult<()> {
+  let profile = EcProfile::new(4, 2, 256)?;
+  let obj_len = u64::MAX;
+
+  for (off, len) in [(u64::MAX - 10, 10_usize), (u64::MAX - 300, 300)] {
+    let plan_li = map_range(&profile, obj_len, ByteRange::new(off, len as u64))?;
+    assert!(!plan_li.is_empty());
+
+    let mut covered = 0_usize;
+    let mut next_out_off = 0_usize;
+    for plan in plan_li {
+      for slice in plan.slice_li {
+        assert!(slice.shard_idx < usize::from(profile.data_cnt));
+        assert!(slice.len > 0);
+        assert_eq!(slice.out_off, next_out_off);
+        next_out_off += slice.len;
+        covered += slice.len;
+      }
+    }
+    assert_eq!(covered, len);
+  }
+  Ok(())
+}
+
+#[test]
 fn impossible_length_and_shard_errors_rejected_before_repair() -> EcResult<()> {
-  let codec = EcCodec::new(EcProfile::new(4, 2, 256)?)?;
+  let profile = EcProfile::new(4, 2, 256)?;
+  let codec = EcCodec::new(profile)?;
   let mut shard_li: Vec<_> = codec.encode(&[7; 256])?.into_iter().map(Some).collect();
   shard_li[0] = None;
-  for len in [257, usize::MAX] {
+  assert_eq!(
+    codec.reconstruct(&mut shard_li, 257),
+    Err(EcErr::ShardLenMismatch)
+  );
+  assert!(shard_li[0].is_none());
+  assert_eq!(
+    codec.reconstruct(&mut shard_li, usize::MAX),
+    Err(EcErr::InvalidRange)
+  );
+  assert!(shard_li[0].is_none());
+
+  // Reject oversized mismatched shards (e.g. 10 * unit) and truncated shards for orig_len = 256.
+  let unit = profile.shard_stripe_byte();
+  for bad_shard_len in [unit * 10, 32, 48] {
+    let mut mismatched: Vec<Option<Vec<u8>>> = vec![Some(vec![0_u8; bad_shard_len]); 6];
+    mismatched[0] = None;
     assert_eq!(
-      codec.reconstruct(&mut shard_li, len),
-      Err(EcErr::InvalidRange)
+      codec.reconstruct_shards(&mut mismatched, 256),
+      Err(EcErr::ShardLenMismatch)
     );
-    assert!(shard_li[0].is_none());
+    assert!(mismatched[0].is_none());
+    assert_eq!(
+      codec.reconstruct(&mut mismatched, 256),
+      Err(EcErr::ShardLenMismatch)
+    );
+    assert!(mismatched[0].is_none());
+    assert_eq!(
+      codec.reconstruct_data_only(&mut mismatched, 256),
+      Err(EcErr::ShardLenMismatch)
+    );
+    assert!(mismatched[0].is_none());
   }
+
+  // Non-empty shards must be rejected when orig_len == 0.
+  let mut nonempty_zero: Vec<Option<Vec<u8>>> = vec![Some(vec![0_u8; unit]); 6];
+  assert_eq!(
+    codec.reconstruct(&mut nonempty_zero, 0),
+    Err(EcErr::ShardLenMismatch)
+  );
 
   let mut short_list = shard_li.clone();
   short_list.pop();

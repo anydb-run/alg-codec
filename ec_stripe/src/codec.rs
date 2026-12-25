@@ -4,6 +4,8 @@ use ec_simd::{Codec as SimdCodec, Error as SimdErr};
 
 use crate::error::{EcErr, EcResult};
 
+const MAX_SHARDS: usize = u8::MAX as usize;
+
 /// Immutable erasure coding layout for one stripe pool.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EcProfile {
@@ -58,15 +60,13 @@ impl EcProfile {
       return 0;
     }
     let stripe_len = u64::from(self.stripe_byte);
-    let rem = (orig_len % stripe_len) as usize;
+    let rem = orig_len % stripe_len;
     let unit = self.shard_stripe_byte();
     if rem == 0 {
       unit
     } else {
-      rem
-        .div_ceil(usize::from(self.data_cnt))
-        .next_multiple_of(16)
-        .min(unit)
+      let ceil = rem.div_ceil(u64::from(self.data_cnt));
+      ceil.next_multiple_of(16).min(unit as u64) as usize
     }
   }
 
@@ -150,72 +150,43 @@ impl EcCodec {
     Ok(shard_li)
   }
 
-  /// Reconstructs all missing shards in `shard_li` in place without cloning present shards.
-  pub fn reconstruct_shards(
+  fn reconstruct_shards_inner(
     &self,
     shard_li: &mut [Option<Vec<u8>>],
     orig_len: usize,
-  ) -> EcResult<()> {
-    let k = usize::from(self.profile.data_cnt);
-    let total = self.profile.total_cnt();
-    if shard_li.len() != total {
-      return Err(EcErr::ShardCountMismatch);
-    }
+  ) -> EcResult<usize> {
+    let info = inspect_shards(self.profile, shard_li, orig_len)?;
+    let present_li = &info.present_buf[..info.total];
 
-    let mut shard_len = None;
-    let mut missing = 0_usize;
-    let mut present_li = Vec::with_capacity(total);
-    for slot in shard_li.iter() {
-      match slot {
-        Some(buf) => {
-          match shard_len {
-            None => shard_len = Some(buf.len()),
-            Some(expected) if expected != buf.len() => return Err(EcErr::ShardLenMismatch),
-            Some(_) => {}
-          }
-          present_li.push(true);
-        }
-        None => {
-          missing += 1;
-          present_li.push(false);
-        }
-      }
-    }
-
-    let max_parity = total - k;
-    if missing > max_parity {
-      return Err(EcErr::TooManyMissing {
-        missing,
-        max_parity,
-      });
-    }
-    let Some(shard_len) = shard_len else {
-      return Err(EcErr::TooManyMissing {
-        missing,
-        max_parity,
-      });
-    };
-    let _ = resolve_tail_unit(self.profile, shard_len, orig_len)?;
-
-    if missing != 0 {
-      for (idx, slot) in shard_li.iter_mut().enumerate() {
-        if !present_li[idx] {
-          *slot = Some(vec![0_u8; shard_len]);
+    if info.missing != 0 {
+      for (slot, &present) in shard_li.iter_mut().zip(present_li) {
+        if !present {
+          *slot = Some(vec![0_u8; info.shard_len]);
         }
       }
       let mut refs: Vec<&mut [u8]> = shard_li
         .iter_mut()
         .filter_map(|slot| slot.as_deref_mut())
         .collect();
-      if let Err(err) = self.inner.reconstruct(&mut refs, &present_li) {
-        for (idx, slot) in shard_li.iter_mut().enumerate() {
-          if !present_li[idx] {
+      if let Err(err) = self.inner.reconstruct(&mut refs, present_li) {
+        for (slot, &present) in shard_li.iter_mut().zip(present_li) {
+          if !present {
             *slot = None;
           }
         }
         return Err(map_simd_err(err));
       }
     }
+    Ok(info.tail_unit)
+  }
+
+  /// Reconstructs all missing shards in `shard_li` in place without cloning present shards.
+  pub fn reconstruct_shards(
+    &self,
+    shard_li: &mut [Option<Vec<u8>>],
+    orig_len: usize,
+  ) -> EcResult<()> {
+    self.reconstruct_shards_inner(shard_li, orig_len)?;
     Ok(())
   }
 
@@ -225,72 +196,46 @@ impl EcCodec {
     shard_li: &mut [Option<Vec<u8>>],
     orig_len: usize,
   ) -> EcResult<Vec<u8>> {
-    let k = usize::from(self.profile.data_cnt);
-    let total = self.profile.total_cnt();
-    if shard_li.len() != total {
-      return Err(EcErr::ShardCountMismatch);
-    }
-
-    let mut shard_len = None;
-    let mut missing = 0_usize;
-    let mut present_li = Vec::with_capacity(total);
-    for slot in shard_li.iter() {
-      match slot {
-        Some(buf) => {
-          match shard_len {
-            None => shard_len = Some(buf.len()),
-            Some(expected) if expected != buf.len() => return Err(EcErr::ShardLenMismatch),
-            Some(_) => {}
-          }
-          present_li.push(true);
-        }
-        None => {
-          missing += 1;
-          present_li.push(false);
-        }
-      }
-    }
-
-    let max_parity = total - k;
-    if missing > max_parity {
-      return Err(EcErr::TooManyMissing {
-        missing,
-        max_parity,
-      });
-    }
-    let Some(shard_len) = shard_len else {
-      return Err(EcErr::TooManyMissing {
-        missing,
-        max_parity,
-      });
-    };
-    let tail_unit = resolve_tail_unit(self.profile, shard_len, orig_len)?;
+    let info = inspect_shards(self.profile, shard_li, orig_len)?;
     if orig_len == 0 {
       return Ok(Vec::new());
     }
 
+    let k = usize::from(self.profile.data_cnt);
+    let present_li = &info.present_buf[..info.total];
     let stripe_len = self.profile.stripe_byte as usize;
     let needed_data_cnt = if orig_len >= stripe_len {
       k
     } else {
-      orig_len.div_ceil(tail_unit.max(1)).min(k)
+      orig_len.div_ceil(info.tail_unit.max(1)).min(k)
     };
-    let mut allocated_data = Vec::new();
-    for (idx, slot) in shard_li.iter_mut().enumerate().take(needed_data_cnt) {
-      if !present_li[idx] {
-        *slot = Some(vec![0_u8; shard_len]);
-        allocated_data.push(idx);
+    let mut allocated_buf = [false; MAX_SHARDS];
+    let mut allocated_any = false;
+    for ((slot, &present), allocated) in shard_li
+      .iter_mut()
+      .zip(present_li)
+      .zip(allocated_buf[..needed_data_cnt].iter_mut())
+    {
+      if !present {
+        *slot = Some(vec![0_u8; info.shard_len]);
+        *allocated = true;
+        allocated_any = true;
       }
     }
 
-    if !allocated_data.is_empty() {
+    if allocated_any {
       let mut refs: Vec<&mut [u8]> = shard_li
         .iter_mut()
         .map(|slot| slot.as_deref_mut().unwrap_or(&mut []))
         .collect();
-      if let Err(err) = self.inner.reconstruct_data(&mut refs, &present_li) {
-        for idx in allocated_data {
-          shard_li[idx] = None;
+      if let Err(err) = self.inner.reconstruct_data(&mut refs, present_li) {
+        for (slot, &allocated) in shard_li
+          .iter_mut()
+          .zip(allocated_buf[..needed_data_cnt].iter())
+        {
+          if allocated {
+            *slot = None;
+          }
         }
         return Err(map_simd_err(err));
       }
@@ -298,7 +243,12 @@ impl EcCodec {
 
     let unit = self.profile.shard_stripe_byte();
     Ok(assemble_data_shards(
-      shard_li, k, unit, tail_unit, stripe_len, orig_len,
+      shard_li,
+      k,
+      unit,
+      info.tail_unit,
+      stripe_len,
+      orig_len,
     ))
   }
 
@@ -309,9 +259,10 @@ impl EcCodec {
     shard_li: &mut [Option<Vec<u8>>],
     orig_len: usize,
   ) -> EcResult<Vec<u8>> {
-    self.reconstruct_shards(shard_li, orig_len)?;
-    let shard_len = shard_li.iter().flatten().next().map_or(0, Vec::len);
-    let tail_unit = resolve_tail_unit(self.profile, shard_len, orig_len)?;
+    let tail_unit = self.reconstruct_shards_inner(shard_li, orig_len)?;
+    if orig_len == 0 {
+      return Ok(Vec::new());
+    }
     let k = usize::from(self.profile.data_cnt);
     let unit = self.profile.shard_stripe_byte();
     let stripe_len = self.profile.stripe_byte as usize;
@@ -321,34 +272,83 @@ impl EcCodec {
   }
 }
 
+struct ShardInspect {
+  present_buf: [bool; MAX_SHARDS],
+  total: usize,
+  shard_len: usize,
+  missing: usize,
+  tail_unit: usize,
+}
+
+fn inspect_shards(
+  profile: EcProfile,
+  shard_li: &[Option<Vec<u8>>],
+  orig_len: usize,
+) -> EcResult<ShardInspect> {
+  let k = usize::from(profile.data_cnt);
+  let total = profile.total_cnt();
+  if shard_li.len() != total {
+    return Err(EcErr::ShardCountMismatch);
+  }
+
+  let mut shard_len = None;
+  let mut missing = 0_usize;
+  let mut present_buf = [false; MAX_SHARDS];
+  for (slot, present) in shard_li.iter().zip(present_buf[..total].iter_mut()) {
+    match slot {
+      Some(buf) => {
+        match shard_len {
+          None => shard_len = Some(buf.len()),
+          Some(expected) if expected != buf.len() => return Err(EcErr::ShardLenMismatch),
+          Some(_) => {}
+        }
+        *present = true;
+      }
+      None => {
+        missing += 1;
+      }
+    }
+  }
+
+  let max_parity = total - k;
+  if missing > max_parity {
+    return Err(EcErr::TooManyMissing {
+      missing,
+      max_parity,
+    });
+  }
+  let Some(shard_len) = shard_len else {
+    return Err(EcErr::TooManyMissing {
+      missing,
+      max_parity,
+    });
+  };
+  let tail_unit = resolve_tail_unit(profile, shard_len, orig_len)?;
+  Ok(ShardInspect {
+    present_buf,
+    total,
+    shard_len,
+    missing,
+    tail_unit,
+  })
+}
+
 fn resolve_tail_unit(profile: EcProfile, shard_len: usize, orig_len: usize) -> EcResult<usize> {
   if orig_len > isize::MAX as usize {
     return Err(EcErr::InvalidRange);
   }
-  let unit = profile.shard_stripe_byte();
   if orig_len == 0 {
-    return if shard_len == 0 || shard_len.is_multiple_of(unit) {
+    return if shard_len == 0 {
       Ok(0)
     } else {
       Err(EcErr::ShardLenMismatch)
     };
   }
-  let stripe_len = profile.stripe_byte as usize;
-  let expected_short = profile.shard_len(orig_len as u64) as usize;
-  if shard_len == expected_short {
-    return Ok(profile.tail_shard_stripe_byte(orig_len as u64));
+  let expected_len = profile.shard_len(orig_len as u64);
+  if shard_len as u64 != expected_len {
+    return Err(EcErr::ShardLenMismatch);
   }
-  if shard_len.is_multiple_of(unit) {
-    let cap_stripes = shard_len / unit;
-    if orig_len.div_ceil(stripe_len) > cap_stripes {
-      return Err(EcErr::InvalidRange);
-    }
-    return Ok(unit);
-  }
-  if shard_len < expected_short && (shard_len % unit).is_multiple_of(16) {
-    return Err(EcErr::InvalidRange);
-  }
-  Err(EcErr::ShardLenMismatch)
+  Ok(profile.tail_shard_stripe_byte(orig_len as u64))
 }
 
 fn assemble_data_shards(

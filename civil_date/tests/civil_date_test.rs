@@ -132,9 +132,18 @@ mod rfc2822_tests {
     assert_eq!(parse_rfc2822_ms("Wed, 31 Dec 1969 19:00:00 -0500"), Some(0));
     assert_eq!(parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 GMT"), Some(0));
     assert_eq!(
-      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 UTC (UTC)"),
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 (UTC)"),
       Some(0)
     );
+    assert_eq!(
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 (UTC (old))"),
+      Some(0)
+    );
+    assert_eq!(
+      parse_rfc2822_ms("Thu,\t 01 Jan 1970 00:00:00 +0000 (a) (b)  "),
+      Some(0)
+    );
+    assert_eq!(parse_rfc2822_ms("Thu, 01 Jan 1970 00:00 (UTC)"), Some(0));
     assert_eq!(parse_rfc2822_ms("Thu, 01 Jan 1970 00:00"), Some(0));
     assert_eq!(
       parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:60 +0000"),
@@ -167,6 +176,32 @@ mod rfc2822_tests {
     assert_eq!(parse_rfc2822_ms("Foo, 01 Jan 1970 00:00:00 +0000"), None);
     assert_eq!(
       parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 extra"),
+      None
+    );
+
+    // Reject unbalanced/control-char trailing comments and non-ASCII whitespace.
+    assert_eq!(
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 (a))"),
+      None
+    );
+    assert_eq!(
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 ((a)"),
+      None
+    );
+    assert_eq!(
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 (a)b)"),
+      None
+    );
+    assert_eq!(
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 (a\r\nb)"),
+      None
+    );
+    assert_eq!(
+      parse_rfc2822_ms("Thu, 01 Jan 1970 00:00:00 +0000 (a\x7fb)"),
+      None
+    );
+    assert_eq!(
+      parse_rfc2822_ms("Thu,\u{3000}01\u{00A0}Jan\u{2003}1970 00:00:00 +0000"),
       None
     );
   }

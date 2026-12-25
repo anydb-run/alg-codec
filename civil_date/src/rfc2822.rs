@@ -30,35 +30,42 @@ pub fn format_rfc2822_utc(epoch_ms: u64, out: &mut impl Write) -> fmt::Result {
 
 /// Parses an RFC 2822 / RFC 5322 date-time string into Unix epoch milliseconds.
 ///
-/// Validates calendar month lengths (including leap-year February rules) and
-/// rejects dates whose UTC timestamp is before `1970-01-01T00:00:00Z`.
+/// Only ASCII horizontal whitespace (`' '` and `'\t'`) is accepted as field
+/// whitespace (FWS). Validates calendar month lengths (including leap-year
+/// February rules), balanced parenthesized trailing comments free of ASCII
+/// control characters, and rejects dates whose UTC timestamp is before
+/// `1970-01-01T00:00:00Z`.
+///
+/// An optional leading weekday prefix is checked to be a valid three-letter
+/// English weekday abbreviation (`Mon`..`Sun`, case-insensitive), but is
+/// intentionally not cross-checked against the computed calendar weekday for
+/// compatibility with lenient mail headers.
 #[must_use]
 pub fn parse_rfc2822_ms(raw: &str) -> Option<u64> {
   let clean = match raw.split_once(',') {
     Some((wday, rest)) => {
-      if !is_valid_weekday_abbrev(wday.trim()) {
+      if !is_valid_weekday_abbrev(trim_ascii_fws(wday)) {
         return None;
       }
-      rest.trim()
+      trim_ascii_fws_start(rest)
     }
-    None => raw.trim(),
+    None => trim_ascii_fws_start(raw),
   };
 
-  let mut parts = clean.split_whitespace();
-  let day_str = parts.next()?;
-  let mon_str = parts.next()?;
-  let year_str = parts.next()?;
-  let time_str = parts.next()?;
+  let (day_str, rest) = next_ascii_token(clean)?;
+  let (mon_str, rest) = next_ascii_token(rest)?;
+  let (year_str, rest) = next_ascii_token(rest)?;
+  let (time_str, rest) = next_ascii_token(rest)?;
 
   if !(1..=2).contains(&day_str.len()) {
     return None;
   }
-  let day = parse_ascii_u8(day_str)?;
+  let day = u8::try_from(parse_ascii_digits(day_str)?).ok()?;
   let month = parse_month_abbrev(mon_str)?;
   if year_str.len() != 4 {
     return None;
   }
-  let year = parse_ascii_i64(year_str)?;
+  let year = i64::from(parse_ascii_digits(year_str)?);
   if !(1969..=9999).contains(&year) {
     return None;
   }
@@ -70,24 +77,22 @@ pub fn parse_rfc2822_ms(raw: &str) -> Option<u64> {
 
   let (hour, min, sec) = parse_hms(time_str)?;
 
-  let tz_offset_secs = match parts.next() {
-    Some(tz_token) => {
-      if tz_token.starts_with('(') {
-        if !has_closed_comment(tz_token, &mut parts) {
-          return None;
-        }
-        0
-      } else {
-        let off = parse_tz_offset_secs(tz_token)?;
-        if let Some(next) = parts.next()
-          && (!next.starts_with('(') || !has_closed_comment(next, &mut parts))
-        {
-          return None;
-        }
-        off
-      }
+  let tail = trim_ascii_fws_start(rest);
+  let tz_offset_secs = if tail.is_empty() {
+    0
+  } else if tail.starts_with('(') {
+    if !is_valid_trailing_comments(tail) {
+      return None;
     }
-    None => 0,
+    0
+  } else {
+    let (tz_token, after_tz) = next_ascii_token(tail)?;
+    let off = parse_tz_offset_secs(tz_token)?;
+    let comment_tail = trim_ascii_fws_start(after_tz);
+    if !comment_tail.is_empty() && !is_valid_trailing_comments(comment_tail) {
+      return None;
+    }
+    off
   };
 
   let days = days_from_civil(year, month, day);
@@ -96,6 +101,43 @@ pub fn parse_rfc2822_ms(raw: &str) -> Option<u64> {
     .checked_add(hour * 3_600 + min * 60 + sec)?
     .checked_sub(tz_offset_secs)?;
   u64::try_from(secs).ok()?.checked_mul(1_000)
+}
+
+#[inline]
+const fn is_ascii_fws(b: u8) -> bool {
+  b == b' ' || b == b'\t'
+}
+
+fn trim_ascii_fws_start(s: &str) -> &str {
+  let bytes = s.as_bytes();
+  let mut i = 0;
+  while i < bytes.len() && is_ascii_fws(bytes[i]) {
+    i += 1;
+  }
+  &s[i..]
+}
+
+fn trim_ascii_fws(s: &str) -> &str {
+  let s = trim_ascii_fws_start(s);
+  let bytes = s.as_bytes();
+  let mut end = bytes.len();
+  while end > 0 && is_ascii_fws(bytes[end - 1]) {
+    end -= 1;
+  }
+  &s[..end]
+}
+
+fn next_ascii_token(s: &str) -> Option<(&str, &str)> {
+  let s = trim_ascii_fws_start(s);
+  if s.is_empty() {
+    return None;
+  }
+  let bytes = s.as_bytes();
+  let mut i = 0;
+  while i < bytes.len() && !is_ascii_fws(bytes[i]) {
+    i += 1;
+  }
+  Some((&s[..i], &s[i..]))
 }
 
 const fn is_valid_weekday_abbrev(raw: &str) -> bool {
@@ -141,18 +183,18 @@ const fn parse_month_abbrev(raw: &str) -> Option<u8> {
   }
 }
 
-fn parse_ascii_u8(s: &str) -> Option<u8> {
-  if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+fn parse_ascii_digits(s: &str) -> Option<u32> {
+  if s.is_empty() {
     return None;
   }
-  s.parse::<u8>().ok()
-}
-
-fn parse_ascii_i64(s: &str) -> Option<i64> {
-  if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
-    return None;
+  let mut val = 0_u32;
+  for &b in s.as_bytes() {
+    if !b.is_ascii_digit() {
+      return None;
+    }
+    val = val.checked_mul(10)?.checked_add(u32::from(b - b'0'))?;
   }
-  s.parse::<i64>().ok()
+  Some(val)
 }
 
 fn parse_hms(raw: &str) -> Option<(i64, i64, i64)> {
@@ -166,14 +208,14 @@ fn parse_hms(raw: &str) -> Option<(i64, i64, i64)> {
   if !(1..=2).contains(&hour_str.len()) || min_str.len() != 2 {
     return None;
   }
-  let hour = parse_ascii_i64(hour_str)?;
-  let min = parse_ascii_i64(min_str)?;
+  let hour = i64::from(parse_ascii_digits(hour_str)?);
+  let min = i64::from(parse_ascii_digits(min_str)?);
   let sec = match sec_str {
     Some(s) => {
       if s.len() != 2 {
         return None;
       }
-      parse_ascii_i64(s)?
+      i64::from(parse_ascii_digits(s)?)
     }
     None => 0,
   };
@@ -183,19 +225,11 @@ fn parse_hms(raw: &str) -> Option<(i64, i64, i64)> {
   Some((hour, min, sec))
 }
 
-const fn parse_two_ascii_digits(hi: u8, lo: u8) -> Option<i64> {
-  if hi.is_ascii_digit() && lo.is_ascii_digit() {
-    Some(((hi - b'0') as i64) * 10 + ((lo - b'0') as i64))
-  } else {
-    None
-  }
-}
-
 fn parse_tz_offset_secs(tz: &str) -> Option<i64> {
   let bytes = tz.as_bytes();
-  if bytes.len() == 5 && (bytes[0] == b'+' || bytes[0] == b'-') {
-    let th = parse_two_ascii_digits(bytes[1], bytes[2])?;
-    let tm = parse_two_ascii_digits(bytes[3], bytes[4])?;
+  if tz.is_ascii() && bytes.len() == 5 && (bytes[0] == b'+' || bytes[0] == b'-') {
+    let th = i64::from(parse_ascii_digits(&tz[1..3])?);
+    let tm = i64::from(parse_ascii_digits(&tz[3..5])?);
     if !(0..24).contains(&th) || !(0..60).contains(&tm) {
       return None;
     }
@@ -227,14 +261,28 @@ fn parse_tz_offset_secs(tz: &str) -> Option<i64> {
   None
 }
 
-fn has_closed_comment<'a>(first: &'a str, rest: &mut impl Iterator<Item = &'a str>) -> bool {
-  if first.ends_with(')') {
-    return rest.next().is_none();
-  }
-  for tok in rest.by_ref() {
-    if tok.ends_with(')') {
-      return rest.next().is_none();
+fn is_valid_trailing_comments(s: &str) -> bool {
+  let mut depth = 0_u32;
+  let mut saw_comment = false;
+  for &b in s.as_bytes() {
+    if (b < 0x20 && !is_ascii_fws(b)) || b == 0x7f {
+      return false;
+    }
+    if depth == 0 {
+      if is_ascii_fws(b) {
+        continue;
+      }
+      if b == b'(' {
+        depth = 1;
+        saw_comment = true;
+      } else {
+        return false;
+      }
+    } else if b == b'(' {
+      depth = depth.saturating_add(1);
+    } else if b == b')' {
+      depth -= 1;
     }
   }
-  false
+  saw_comment && depth == 0
 }

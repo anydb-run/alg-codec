@@ -1,11 +1,12 @@
-//! Envelope data encryption key (DEK) primitives and key-wrapping abstractions.
+//! Envelope data encryption key (DEK) primitives and HKDF key-wrapping abstractions.
 
 use core::ops::Deref;
 
-use zeroize::Zeroizing;
+use ring::hkdf::{HKDF_SHA256, Salt};
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::{
-  aead::{AeadAlg, AeadKey, CHUNK_OVERHEAD, fill_random},
+  aead::{AeadAlg, AeadKey, CHUNK_NONCE_LEN, CHUNK_TAG_LEN, fill_random, with_aad_suffix},
   error::Error,
 };
 
@@ -15,8 +16,14 @@ const ENV_MAGIC: &[u8; 4] = b"CENV";
 /// Minimum serialized length of [`EnvelopeHeader`] (`magic(4) || alg(1) || ver(4) || len(2)`).
 const ENV_HDR_PREFIX_LEN: usize = 11;
 
-/// Stack threshold for zero-allocation wrap AAD construction.
-const STACK_WRAP_AAD_LIMIT: usize = 251;
+/// Random HKDF salt length prepended to each locally wrapped DEK (`32` bytes).
+pub const WRAP_SALT_LEN: usize = 32;
+
+/// Fixed byte length of a locally wrapped DEK (`salt(32) || ct(32) || tag(16)`).
+pub const WRAP_DEK_LEN: usize = WRAP_SALT_LEN + 32 + CHUNK_TAG_LEN;
+
+/// Fixed zero nonce used with single-use HKDF-derived wrapping keys.
+const ZERO_NONCE: [u8; CHUNK_NONCE_LEN] = [0u8; CHUNK_NONCE_LEN];
 
 /// Redacted, auto-zeroized 256-bit data encryption key (DEK).
 #[derive(Clone, PartialEq, Eq)]
@@ -59,10 +66,12 @@ impl Dek {
     Ok(Self(raw))
   }
 
-  /// Wraps existing raw key bytes in a zeroized [`Dek`].
+  /// Wraps existing raw key bytes in a zeroized [`Dek`], scrubbing `bytes` on return.
   #[must_use]
-  pub fn from_bytes(bytes: [u8; 32]) -> Self {
-    Self(Zeroizing::new(bytes))
+  pub fn from_bytes(mut bytes: [u8; 32]) -> Self {
+    let dek = Self(Zeroizing::new(bytes));
+    bytes.zeroize();
+    dek
   }
 
   /// Borrows the raw 256-bit key bytes.
@@ -86,6 +95,9 @@ pub struct EnvelopeHeader {
 impl EnvelopeHeader {
   /// Serializes this envelope header (`magic(4) || alg_tag(1) || key_ver(4) || len(2) || wrapped`).
   pub fn encode(&self) -> Result<Vec<u8>, Error> {
+    if self.wrapped_dek.is_empty() {
+      return Err(Error::InvalidEnvelope);
+    }
     let wlen = u16::try_from(self.wrapped_dek.len()).map_err(|_| Error::InvalidEnvelope)?;
     let mut out = Vec::with_capacity(ENV_HDR_PREFIX_LEN + usize::from(wlen));
     out.extend_from_slice(ENV_MAGIC);
@@ -96,14 +108,18 @@ impl EnvelopeHeader {
     Ok(out)
   }
 
-  /// Decodes and validates a serialized [`EnvelopeHeader`], rejecting trailing garbage.
+  /// Decodes and validates a serialized [`EnvelopeHeader`], rejecting empty payloads or trailing garbage.
   pub fn decode(raw: &[u8]) -> Result<Self, Error> {
     if raw.len() < ENV_HDR_PREFIX_LEN || raw.get(..4) != Some(ENV_MAGIC.as_slice()) {
       return Err(Error::InvalidEnvelope);
     }
     let alg_tag = raw[4];
+    let _ = AeadAlg::from_tag(alg_tag)?;
     let key_ver = u32::from_be_bytes([raw[5], raw[6], raw[7], raw[8]]);
     let wlen = usize::from(u16::from_be_bytes([raw[9], raw[10]]));
+    if wlen == 0 {
+      return Err(Error::InvalidEnvelope);
+    }
     let expect_len = ENV_HDR_PREFIX_LEN
       .checked_add(wlen)
       .ok_or(Error::InvalidEnvelope)?;
@@ -130,38 +146,62 @@ pub trait KeyWrapper {
   fn unwrap_dek(&self, aad: &[u8], env: &EnvelopeHeader) -> Result<Dek, Self::Error>;
 }
 
-/// Versioned local master-key wrapper using standard AEAD (`AES-256-GCM` or `ChaCha20-Poly1305`).
+/// Versioned local master-key wrapper deriving per-envelope single-use KEKs via HKDF-SHA256.
+///
+/// Each `wrap_dek` generates a fresh 256-bit random salt and derives a single-use 256-bit KEK
+/// bound to `(alg_tag, key_ver, aad)`, elevating safe invocations per master key version far
+/// beyond the 96-bit random GCM nonce birthday bound (`2^32`).
 #[derive(Debug, Clone)]
 pub struct LocalKeyWrapper {
   alg: AeadAlg,
   active_ver: u32,
-  keys: Vec<(u32, AeadKey)>,
+  keys: Vec<(u32, Dek)>,
 }
 
 impl LocalKeyWrapper {
   /// Creates a local master-key wrapper initialized with `active_ver` and its 256-bit key.
   pub fn new(alg: AeadAlg, active_ver: u32, active_key: [u8; 32]) -> Result<Self, Error> {
-    let expanded = AeadKey::new(alg, &active_key)?;
     Ok(Self {
       alg,
       active_ver,
-      keys: vec![(active_ver, expanded)],
+      keys: vec![(active_ver, Dek::from_bytes(active_key))],
     })
   }
 
-  /// Registers an additional historical master-key version for unwrap-only rotation compatibility.
+  /// Registers an additional master-key version for unwrap compatibility or promotion.
   pub fn add_legacy_key(&mut self, key_ver: u32, key: [u8; 32]) -> Result<(), Error> {
     if self.keys.iter().any(|(v, _)| *v == key_ver) {
       return Err(Error::DuplicateKeyVersion(key_ver));
     }
-    self.keys.push((key_ver, AeadKey::new(self.alg, &key)?));
+    self.keys.push((key_ver, Dek::from_bytes(key)));
     Ok(())
   }
 
-  /// Adds and promotes a new master-key version as the active wrapping key.
+  /// Registers and activates a new master-key version for subsequent wraps.
   pub fn set_active_key(&mut self, key_ver: u32, key: [u8; 32]) -> Result<(), Error> {
     self.add_legacy_key(key_ver, key)?;
     self.active_ver = key_ver;
+    Ok(())
+  }
+
+  /// Switches the active wrapping version to an already-registered key version.
+  pub fn promote_key(&mut self, key_ver: u32) -> Result<(), Error> {
+    let _ = self.key_for_version(key_ver)?;
+    self.active_ver = key_ver;
+    Ok(())
+  }
+
+  /// Retires and zeroizes a non-active historical master-key version.
+  pub fn retire_key(&mut self, key_ver: u32) -> Result<(), Error> {
+    if key_ver == self.active_ver {
+      return Err(Error::ActiveKeyVersion(key_ver));
+    }
+    let pos = self
+      .keys
+      .iter()
+      .position(|(v, _)| *v == key_ver)
+      .ok_or(Error::UnknownKeyVersion(key_ver))?;
+    let _ = self.keys.swap_remove(pos);
     Ok(())
   }
 
@@ -177,7 +217,7 @@ impl LocalKeyWrapper {
     self.alg
   }
 
-  fn key_for_version(&self, key_ver: u32) -> Result<&AeadKey, Error> {
+  fn key_for_version(&self, key_ver: u32) -> Result<&Dek, Error> {
     self
       .keys
       .iter()
@@ -185,18 +225,45 @@ impl LocalKeyWrapper {
       .map(|(_, k)| k)
       .ok_or(Error::UnknownKeyVersion(key_ver))
   }
+
+  fn derive_one_time_kek(
+    &self,
+    master_key: &Dek,
+    salt_bytes: &[u8; WRAP_SALT_LEN],
+    alg_tag: u8,
+    key_ver: u32,
+    aad: &[u8],
+  ) -> Result<AeadKey, Error> {
+    let salt = Salt::new(HKDF_SHA256, salt_bytes);
+    let prk = salt.extract(master_key.as_bytes());
+    let ver_bytes = key_ver.to_be_bytes();
+    let alg_slice = [alg_tag];
+    let info: [&[u8]; 3] = [&alg_slice, &ver_bytes, aad];
+    let okm = prk
+      .expand(&info, HKDF_SHA256)
+      .map_err(|_| Error::CryptoFailed)?;
+    let mut kek = Zeroizing::new([0u8; 32]);
+    okm.fill(&mut *kek).map_err(|_| Error::CryptoFailed)?;
+    AeadKey::new(self.alg, &kek)
+  }
 }
 
 impl KeyWrapper for LocalKeyWrapper {
   type Error = Error;
 
   fn wrap_dek(&self, aad: &[u8], dek: &[u8; 32]) -> Result<EnvelopeHeader, Error> {
-    let key = self.key_for_version(self.active_ver)?;
+    let master_key = self.key_for_version(self.active_ver)?;
     let alg_tag = self.alg.tag();
     let key_ver = self.active_ver;
-    let mut wrapped_dek = Vec::with_capacity(32 + CHUNK_OVERHEAD);
-    with_wrap_aad(aad, alg_tag, key_ver, |full_aad| {
-      key.seal_raw_into(full_aad, dek, &mut wrapped_dek)
+    let mut salt_bytes = [0u8; WRAP_SALT_LEN];
+    fill_random(&mut salt_bytes)?;
+    let kek = self.derive_one_time_kek(master_key, &salt_bytes, alg_tag, key_ver, aad)?;
+
+    let mut wrapped_dek = Vec::with_capacity(WRAP_DEK_LEN);
+    wrapped_dek.extend_from_slice(&salt_bytes);
+    let suffix = wrap_aad_suffix(alg_tag, key_ver);
+    with_aad_suffix(aad, &suffix, |full_aad| {
+      kek.seal_ct_tag_into(ZERO_NONCE, full_aad, dek, &mut wrapped_dek)
     })?;
     Ok(EnvelopeHeader {
       alg_tag,
@@ -206,32 +273,31 @@ impl KeyWrapper for LocalKeyWrapper {
   }
 
   fn unwrap_dek(&self, aad: &[u8], env: &EnvelopeHeader) -> Result<Dek, Error> {
-    if env.alg_tag != self.alg.tag() {
+    if env.alg_tag != self.alg.tag() || env.wrapped_dek.len() != WRAP_DEK_LEN {
       return Err(Error::InvalidEnvelope);
     }
-    let key = self.key_for_version(env.key_ver)?;
+    let master_key = self.key_for_version(env.key_ver)?;
+    let salt_bytes: [u8; WRAP_SALT_LEN] = env.wrapped_dek[..WRAP_SALT_LEN]
+      .try_into()
+      .map_err(|_| Error::InvalidEnvelope)?;
+    let kek = self.derive_one_time_kek(master_key, &salt_bytes, env.alg_tag, env.key_ver, aad)?;
+
     let mut plain = Zeroizing::new([0u8; 32]);
-    with_wrap_aad(aad, env.alg_tag, env.key_ver, |full_aad| {
-      key.open_raw_exact(full_aad, &env.wrapped_dek, &mut *plain)
+    let suffix = wrap_aad_suffix(env.alg_tag, env.key_ver);
+    with_aad_suffix(aad, &suffix, |full_aad| {
+      kek.open_ct_tag_exact(
+        ZERO_NONCE,
+        full_aad,
+        &env.wrapped_dek[WRAP_SALT_LEN..],
+        &mut *plain,
+      )
     })?;
     Ok(Dek(plain))
   }
 }
 
 #[inline]
-fn with_wrap_aad<R>(aad: &[u8], alg_tag: u8, key_ver: u32, f: impl FnOnce(&[u8]) -> R) -> R {
-  let ver_bytes = key_ver.to_be_bytes();
-  if aad.len() <= STACK_WRAP_AAD_LIMIT {
-    let total = aad.len() + 5;
-    let mut stack = [0u8; STACK_WRAP_AAD_LIMIT + 5];
-    stack[..aad.len()].copy_from_slice(aad);
-    stack[aad.len()] = alg_tag;
-    stack[aad.len() + 1..total].copy_from_slice(&ver_bytes);
-    return f(&stack[..total]);
-  }
-  let mut heap = Vec::with_capacity(aad.len() + 5);
-  heap.extend_from_slice(aad);
-  heap.push(alg_tag);
-  heap.extend_from_slice(&ver_bytes);
-  f(&heap)
+fn wrap_aad_suffix(alg_tag: u8, key_ver: u32) -> [u8; 5] {
+  let ver = key_ver.to_be_bytes();
+  [alg_tag, ver[0], ver[1], ver[2], ver[3]]
 }

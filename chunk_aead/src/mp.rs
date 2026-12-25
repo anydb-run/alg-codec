@@ -22,7 +22,7 @@ pub const MP_TRAILER_LEN: usize = 24;
 /// Fixed-width (`40B`) directory entry locating one encrypted part inside a packed container.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PartSpan {
-  /// Caller-assigned 1-based (or domain-specific) part number.
+  /// Caller-assigned strictly increasing 1-based part number (`>= 1`).
   pub part_num: u32,
   /// Plaintext chunk granularity of this part (`0` for unchunked legacy parts).
   pub chunk_plain_len: u32,
@@ -91,9 +91,6 @@ pub fn mp_header_len(prefix: &[u8]) -> Result<usize, Error> {
 
 /// Decodes a multipart header, borrowing `(tag, part_cnt, hdr_len)` from `raw`.
 pub fn decode_mp_header(raw: &[u8]) -> Result<(&[u8], u32, usize), Error> {
-  if raw.len() < MP_MIN_HDR_LEN {
-    return Err(Error::Truncated);
-  }
   let hdr_len = mp_header_len(raw)?;
   if raw.len() < hdr_len {
     return Err(Error::Truncated);
@@ -167,7 +164,7 @@ pub fn decode_mp_trailer(
   })
 }
 
-/// Verifies the CRC32C and decodes `part_cnt` contiguous [`PartSpan`] records from `index_bytes`.
+/// Verifies the CRC32C and decodes `part_cnt` non-overlapping, strictly ordered [`PartSpan`] records.
 pub fn decode_mp_index(
   index_bytes: &[u8],
   part_cnt: u32,
@@ -183,6 +180,8 @@ pub fn decode_mp_index(
   }
   let mut entries = Vec::with_capacity(part_cnt as usize);
   let mut expected_plain_off = 0u64;
+  let mut prev_part_num = 0u32;
+  let mut prev_data_end = hdr_end;
   for i in 0..part_cnt as usize {
     let base = i * MP_ENTRY_LEN;
     let part_num = read_u32_be(index_bytes, base)?;
@@ -194,9 +193,15 @@ pub fn decode_mp_index(
     let data_end = data_off
       .checked_add(stored_len)
       .ok_or(Error::ArithmeticOverflow)?;
-    if data_off < hdr_end || data_end > index_off || plain_off != expected_plain_off {
+    if part_num <= prev_part_num
+      || data_off < prev_data_end
+      || data_end > index_off
+      || plain_off != expected_plain_off
+    {
       return Err(Error::CorruptIndex);
     }
+    prev_part_num = part_num;
+    prev_data_end = data_end;
     expected_plain_off = plain_off
       .checked_add(plain_len)
       .ok_or(Error::ArithmeticOverflow)?;

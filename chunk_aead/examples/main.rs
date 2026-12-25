@@ -1,7 +1,7 @@
 use std::error::Error;
 
 use chunk_aead::{
-  AeadAlg, ChunkCfg, ChunkCoalescer, ChunkHeader, Dek, KeyWrapper, LocalKeyWrapper, SliceReq,
+  AeadAlg, ChunkCfg, ChunkCoalescer, ChunkHeader, Dek, KeyWrapper, LocalKeyWrapper,
   open_chunked_slice,
 };
 
@@ -32,7 +32,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
   let unwrapped_dek = kms.unwrap_dek(aad, &env)?;
   let hdr = ChunkHeader::decode(&sealed)?;
-  let span = hdr.range_span(60_000, 140_000)?;
+  let (req, span) = hdr.slice_req(60_000, 140_000)?;
   let s_off = span.sealed_off as usize;
   let s_end = s_off + span.sealed_len as usize;
 
@@ -40,14 +40,7 @@ fn main() -> Result<(), Box<dyn Error>> {
   open_chunked_slice(
     &unwrapped_dek,
     aad,
-    SliceReq {
-      alg: hdr.alg,
-      chunk_plain_len: hdr.chunk_plain_len,
-      plain_len: hdr.plain_len,
-      first_chunk: span.first_chunk,
-      start: 60_000,
-      end: 140_000,
-    },
+    req,
     &sealed[s_off..s_end],
     &mut slice_out,
   )?;

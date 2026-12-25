@@ -39,6 +39,10 @@ pub const fn days_in_month(year: i64, month: u8) -> u8 {
 /// Converts a proleptic Gregorian `(year, month, day)` date to days since `1970-01-01`.
 ///
 /// Uses Howard Hinnant's `days_from_civil` integer algorithm.
+///
+/// Callers must pass `month` in `1..=12`, `day` in `1..=31`, and `year` within
+/// the `i64`-representable day span (roughly `|year| <= 2.5e16`, which covers
+/// all `i32` years and `i32` day counts without overflow).
 #[inline]
 #[must_use]
 pub const fn days_from_civil(year: i64, month: u8, day: u8) -> i64 {
@@ -55,6 +59,9 @@ pub const fn days_from_civil(year: i64, month: u8, day: u8) -> i64 {
 /// Converts days since `1970-01-01` to a proleptic Gregorian `(year, month, day)` tuple.
 ///
 /// Uses Howard Hinnant's `civil_from_days` integer algorithm.
+///
+/// Valid for `days <= i64::MAX - 719_468` (which covers the full `i32` day range
+/// without `i64` overflow).
 #[inline]
 #[must_use]
 pub const fn civil_from_days(days: i64) -> (i64, u8, u8) {
