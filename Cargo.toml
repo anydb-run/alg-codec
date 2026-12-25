@@ -4,6 +4,7 @@ cargo-features = ["panic-immediate-abort"]
 resolver = "3"
 members = [
   "blob_pack",
+  "chunk_aead",
   "crc32c_simd",
   "ec_simd",
   "fsst_str",
