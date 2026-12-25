@@ -298,6 +298,14 @@ fn inline_rejects_non_collection() {
 }
 
 #[test]
+fn push_inline_dict_with_unconsumed_peek_returns_error() {
+  let mut lex = nt_syntax::Lexer::new("k: v\n");
+  assert!(lex.peek().unwrap().is_some());
+  let err = lex.push_inline_dict(0, 1, "a", "1").unwrap_err();
+  assert!(matches!(err, SyntaxError::Line { line_no: 1, .. }));
+}
+
+#[test]
 fn render_inline_escapes_list_dict_items() {
   let mut out = String::new();
   nt_syntax::render_inline(&mut out, 2, "-", "a: b");

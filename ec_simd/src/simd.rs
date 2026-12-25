@@ -84,6 +84,32 @@ pub fn mul_add_slice(coeff: u8, input: &[u8], out: &mut [u8]) {
   apply::<true>(coeff, input, out);
 }
 
+#[inline(always)]
+pub(crate) fn apply_with<const ADD: bool, S: Simd>(
+  simd: S,
+  coeff: u8,
+  input: &[u8],
+  out: &mut [u8],
+) {
+  let len = input.len().min(out.len());
+  let input = &input[..len];
+  let out = &mut out[..len];
+  match coeff {
+    0 if ADD => {}
+    0 => out.fill(0),
+    1 if ADD => xor_slice_with(simd, input, out),
+    1 => out.copy_from_slice(input),
+    c => {
+      let lo_tbl = &NIBBLE_LO[c as usize];
+      let hi_tbl = &NIBBLE_HI[c as usize];
+      if len < 32 {
+        return mul_tail::<ADD>(lo_tbl, hi_tbl, input, out);
+      }
+      mul_slice_impl::<ADD, _>(simd, lo_tbl, hi_tbl, input, out);
+    }
+  }
+}
+
 #[inline]
 fn apply<const ADD: bool>(coeff: u8, input: &[u8], out: &mut [u8]) {
   let len = input.len().min(out.len());
@@ -104,6 +130,17 @@ fn apply<const ADD: bool>(coeff: u8, input: &[u8], out: &mut [u8]) {
       dispatch!(level, simd => mul_slice_impl::<ADD, _>(simd, lo_tbl, hi_tbl, input, out));
     }
   }
+}
+
+#[inline(always)]
+fn xor_slice_with<S: Simd>(simd: S, input: &[u8], out: &mut [u8]) {
+  if input.len() < 32 {
+    for (dst, &byte) in out.iter_mut().zip(input) {
+      *dst ^= byte;
+    }
+    return;
+  }
+  xor_slice_impl(simd, input, out);
 }
 
 /// Computes `out[i] ^= input[i]` over the overlapping prefix.
@@ -168,8 +205,7 @@ fn eval_term<S: Simd, const XOR: bool>(
   }
 }
 
-#[inline(always)]
-fn dot2_impl<S: Simd, const XOR: bool, const ADD: bool>(
+pub(crate) fn dot2_impl<S: Simd, const XOR: bool, const ADD: bool>(
   simd: S,
   term: [(u8, &[u8]); 2],
   dst: &mut [u8],
@@ -194,13 +230,12 @@ fn dot2_impl<S: Simd, const XOR: bool, const ADD: bool>(
       tail.fill(0);
     }
     for (coeff, src) in term {
-      mul_add_slice(coeff, &src[offset..], tail);
+      apply_with::<true, _>(simd, coeff, &src[offset..], tail);
     }
   }
 }
 
-#[inline(always)]
-fn dot3_impl<S: Simd, const XOR: bool, const ADD: bool>(
+pub(crate) fn dot3_impl<S: Simd, const XOR: bool, const ADD: bool>(
   simd: S,
   term: [(u8, &[u8]); 3],
   dst: &mut [u8],
@@ -226,13 +261,12 @@ fn dot3_impl<S: Simd, const XOR: bool, const ADD: bool>(
       tail.fill(0);
     }
     for (coeff, src) in term {
-      mul_add_slice(coeff, &src[offset..], tail);
+      apply_with::<true, _>(simd, coeff, &src[offset..], tail);
     }
   }
 }
 
-#[inline(always)]
-fn dot4_impl<S: Simd, const XOR: bool, const ADD: bool>(
+pub(crate) fn dot4_impl<S: Simd, const XOR: bool, const ADD: bool>(
   simd: S,
   term: [(u8, &[u8]); 4],
   dst: &mut [u8],
@@ -259,25 +293,7 @@ fn dot4_impl<S: Simd, const XOR: bool, const ADD: bool>(
       tail.fill(0);
     }
     for (coeff, src) in term {
-      mul_add_slice(coeff, &src[offset..], tail);
+      apply_with::<true, _>(simd, coeff, &src[offset..], tail);
     }
   }
-}
-
-#[inline]
-pub(crate) fn dot2<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 2], dst: &mut [u8]) {
-  let level = Level::new();
-  dispatch!(level, simd => dot2_impl::<_, XOR, ADD>(simd, term, dst));
-}
-
-#[inline]
-pub(crate) fn dot3<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 3], dst: &mut [u8]) {
-  let level = Level::new();
-  dispatch!(level, simd => dot3_impl::<_, XOR, ADD>(simd, term, dst));
-}
-
-#[inline]
-pub(crate) fn dot4<const XOR: bool, const ADD: bool>(term: [(u8, &[u8]); 4], dst: &mut [u8]) {
-  let level = Level::new();
-  dispatch!(level, simd => dot4_impl::<_, XOR, ADD>(simd, term, dst));
 }

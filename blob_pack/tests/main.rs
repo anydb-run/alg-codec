@@ -192,3 +192,82 @@ fn locate_batch_matches_single_lookup() {
     assert_eq!(batch_out[i], view.index().locate(id));
   }
 }
+
+#[test]
+fn needle_header_bitflip_is_checksum_mismatch_and_index_rejects_bad_layout() {
+  let mut builder = PackBuilder::new(77, 6).unwrap();
+  for id in [10u64, 42, 99, 256] {
+    builder
+      .push(id, format!("blob-{id}-data").as_bytes())
+      .unwrap();
+  }
+  let raw = builder.finish().unwrap();
+  let t_start = raw.len() - TRAILER_LEN;
+  let trailer = PackTrailer::decode(&raw[t_start..]).unwrap();
+  let idx_start = trailer.index_offset as usize;
+  let idx_end = idx_start + trailer.index_len as usize;
+  let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end]).unwrap();
+  let span = index.locate(42).unwrap();
+  let rec_start = span.offset as usize;
+  let rec_end = rec_start + span.record_len as usize;
+
+  // Every single-bit flip in needle header bytes 0..12 (`blob_id` / `raw_len`) must report ChecksumMismatch.
+  for byte_off in 0..12 {
+    for bit in 0..8u8 {
+      let mut flipped = raw.clone();
+      flipped[rec_start + byte_off] ^= 1 << bit;
+      assert_eq!(
+        decode_needle_record(&flipped[rec_start..rec_end], 42, span.raw_len),
+        Err(Error::ChecksumMismatch),
+        "decode_needle_record byte={byte_off} bit={bit}"
+      );
+      let view = PackView::from_bytes(&flipped).unwrap();
+      assert_eq!(
+        view.get(42),
+        Err(Error::ChecksumMismatch),
+        "PackView::get byte={byte_off} bit={bit}"
+      );
+    }
+  }
+
+  // Absent ID hitting a valid needle via MPH must still report BlobIdMismatch / Ok(None).
+  let absent_id = (1000..5000u64)
+    .find(|&cand| index.locate(cand).is_some())
+    .unwrap();
+  let cand_span = index.locate(absent_id).unwrap();
+  let cand_slice =
+    &raw[cand_span.offset as usize..(cand_span.offset as usize + cand_span.record_len as usize)];
+  assert_eq!(
+    decode_needle_record(cand_slice, absent_id, cand_span.raw_len),
+    Err(Error::BlobIdMismatch)
+  );
+  assert_eq!(
+    PackView::from_bytes(&raw).unwrap().get(absent_id).unwrap(),
+    None
+  );
+
+  // Tamper `slot_to_phys` with duplicate `phys_idx` (recomputing index CRC).
+  let mph_len = u32::from_le_bytes(raw[idx_start..idx_start + 4].try_into().unwrap()) as usize;
+  let ef_len = u32::from_le_bytes(raw[idx_start + 4..idx_start + 8].try_into().unwrap()) as usize;
+  let slot_tab_off = 8 + mph_len + ef_len;
+  let mut dup_idx = raw[idx_start..idx_end].to_vec();
+  dup_idx[slot_tab_off..slot_tab_off + 4].copy_from_slice(&0u32.to_le_bytes());
+  dup_idx[slot_tab_off + 4..slot_tab_off + 8].copy_from_slice(&0u32.to_le_bytes());
+  let mut dup_trailer = trailer;
+  dup_trailer.index_crc32c = crc32c_simd::crc32c(&dup_idx);
+  assert_eq!(
+    PackIndexRef::from_parts(dup_trailer, &dup_idx).err(),
+    Some(Error::InvalidLayout)
+  );
+
+  // Tamper `raw_len_tab` so record 0 overlaps record 1's aligned start (`offset + 16 + raw_len > 64`).
+  let raw_len_off = slot_tab_off + (trailer.entry_n as usize) * 4;
+  let mut overlap_idx = raw[idx_start..idx_end].to_vec();
+  overlap_idx[raw_len_off..raw_len_off + 4].copy_from_slice(&100u32.to_le_bytes());
+  let mut overlap_trailer = trailer;
+  overlap_trailer.index_crc32c = crc32c_simd::crc32c(&overlap_idx);
+  assert_eq!(
+    PackIndexRef::from_parts(overlap_trailer, &overlap_idx).err(),
+    Some(Error::InvalidLayout)
+  );
+}

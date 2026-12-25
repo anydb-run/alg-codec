@@ -60,7 +60,7 @@ impl<'s, 'de> de::SeqAccess<'de> for StreamSeqDe<'s, 'de> {
         let depth = self
           .st
           .lex
-          .push_inline_dict(self.depth, tok.line_no, key, val);
+          .push_inline_dict(self.depth, tok.line_no, key, val)?;
         self.st.indent.enter(tok.line_no)?;
         let res = seed.deserialize(NodeDe { st: self.st, depth });
         self.st.indent.leave();

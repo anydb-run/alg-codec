@@ -4,7 +4,7 @@
 //! traffic compared to single-column accumulation) and splits each data byte's
 //! nibbles once across all 4 parity outputs.
 
-use fearless_simd::{Level, Simd, SimdBase, dispatch, u8x32};
+use fearless_simd::{Simd, SimdBase, u8x32};
 
 use crate::simd::{L1_TILE_BYTES, load_lut_pair, nibble_lut_apply, scalar_mul_byte};
 
@@ -169,8 +169,8 @@ fn batch_2x4<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
   tail_4::<FIRST_XOR, true>(st1, c[1], dt0, dt1, dt2, dt3);
 }
 
-#[inline(always)]
-fn encode_4_tiled_impl<S: Simd, const FIRST_XOR: bool>(
+/// Fused L1d-tiled encoder producing 4 parity shards in register-accumulated batches of up to 2.
+pub(crate) fn encode_4_tiled_impl<S: Simd, const FIRST_XOR: bool>(
   simd: S,
   data_li: &[&[u8]],
   coeff_li: &[[u8; 4]],
@@ -219,15 +219,4 @@ fn encode_4_tiled_impl<S: Simd, const FIRST_XOR: bool>(
       }
     }
   }
-}
-
-/// Fused L1d-tiled encoder producing 4 parity shards in register-accumulated batches of up to 2.
-#[inline]
-pub(crate) fn encode_4_tiled<const FIRST_XOR: bool>(
-  data_li: &[&[u8]],
-  coeff_li: &[[u8; 4]],
-  p: [&mut [u8]; 4],
-) {
-  let level = Level::new();
-  dispatch!(level, simd => encode_4_tiled_impl::<_, FIRST_XOR>(simd, data_li, coeff_li, p));
 }

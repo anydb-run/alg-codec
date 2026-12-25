@@ -346,7 +346,7 @@ impl<'a, S: Sink<'a>> Parser<'a, '_, S> {
         }
         LineKind::ListDict { key, val } => {
           let _ = self.lex.next_tok()?;
-          let depth = self.lex.push_inline_dict(depth, tok.line_no, key, val);
+          let depth = self.lex.push_inline_dict(depth, tok.line_no, key, val)?;
           self.indent.enter(tok.line_no)?;
           let res = self.read_dict(depth);
           self.indent.leave();

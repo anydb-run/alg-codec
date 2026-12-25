@@ -1,5 +1,7 @@
 //! Zero-copy pack index view, full-pack reader, and single-IO needle verifier.
 
+use alloc::vec;
+
 use crc32c_simd::{crc32c, crc32c_append};
 use eliasfano::EliasFanoRef;
 use ptr_mph::PtrMphRef;
@@ -13,8 +15,8 @@ use crate::{
 
 /// Validates a raw needle record fetched via a single remote range read.
 ///
-/// Checks exact `blob_id`, `raw_len`, and CRC32C so false positives from
-/// minimal perfect hashing are strictly impossible.
+/// Verifies CRC32C before checking `blob_id` and `raw_len` so corrupted headers
+/// never masquerade as MPH false positives (`BlobIdMismatch` / `NotFound`).
 pub fn decode_needle_record(
   raw: &[u8],
   expected_blob_id: u64,
@@ -26,15 +28,15 @@ pub fn decode_needle_record(
   if raw.len() < expected_total {
     return Err(Error::Truncated);
   }
-  let stored_id = read_u64_le(raw, 0);
-  let stored_len = read_u32_le(raw, 8);
   let stored_crc = read_u32_le(raw, 12);
-  if stored_id != expected_blob_id || stored_len != expected_raw_len {
-    return Err(Error::BlobIdMismatch);
-  }
   let payload = &raw[NEEDLE_HDR_LEN..expected_total];
   if crc32c_append(crc32c(&raw[..12]), payload) != stored_crc {
     return Err(Error::ChecksumMismatch);
+  }
+  let stored_id = read_u64_le(raw, 0);
+  let stored_len = read_u32_le(raw, 8);
+  if stored_id != expected_blob_id || stored_len != expected_raw_len {
+    return Err(Error::BlobIdMismatch);
   }
   Ok(payload)
 }
@@ -93,18 +95,29 @@ impl<'a> PackIndexRef<'a> {
     let slot_to_phys = &index_byte[ef_end..map_end];
     let raw_len_tab = &index_byte[map_end..total_end];
 
-    // Validate permutation indices and physical spans once at the wire boundary.
+    // Validate slot->phys bijection (`0..entry_n`) and strictly non-overlapping physical spans.
+    let mut seen = vec![0u64; entry_n.div_ceil(64)];
     for slot in 0..entry_n {
       let phys_idx = read_u32_le(slot_to_phys, slot * 4) as usize;
       if phys_idx >= entry_n {
         return Err(Error::InvalidLayout);
       }
+      let word = &mut seen[phys_idx >> 6];
+      let bit = 1u64 << (phys_idx & 63);
+      if (*word & bit) != 0 {
+        return Err(Error::InvalidLayout);
+      }
+      *word |= bit;
     }
+    let mut prev_end = 0u64;
     for phys_idx in 0..entry_n {
       let unit = ef.get(phys_idx).ok_or(Error::InvalidLayout)?;
       let byte_off = unit
         .checked_shl(trailer.align_shift as u32)
         .ok_or(Error::InvalidLayout)?;
+      if byte_off < prev_end {
+        return Err(Error::InvalidLayout);
+      }
       let raw_len = read_u32_le(raw_len_tab, phys_idx * 4);
       let record_len = (NEEDLE_HDR_LEN as u32)
         .checked_add(raw_len)
@@ -115,6 +128,7 @@ impl<'a> PackIndexRef<'a> {
       if record_end > trailer.index_offset {
         return Err(Error::InvalidLayout);
       }
+      prev_end = record_end;
     }
 
     Ok(Self {

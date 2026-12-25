@@ -4,14 +4,14 @@
 //! data byte is loaded and nibble-split once, and parity tiles are written
 //! with minimal read-modify-write traffic (`0` RMW for `k <= 4`).
 
-use fearless_simd::{Level, Simd, SimdBase, dispatch, u8x32};
+use fearless_simd::{Simd, SimdBase, u8x32};
 
 use crate::simd::{L1_TILE_BYTES, load_lut_pair, nibble_lut_apply, scalar_mul_byte};
 
 type LutPair<S> = (u8x32<S>, u8x32<S>);
 
 #[inline(always)]
-fn acc_col_2<S: Simd, const FIRST_XOR: bool>(
+fn acc_col_2<S: Simd>(
   simd: S,
   mask: u8x32<S>,
   luts: (Option<LutPair<S>>, LutPair<S>),
@@ -29,7 +29,7 @@ fn acc_col_2<S: Simd, const FIRST_XOR: bool>(
 }
 
 #[inline(always)]
-fn acc_col_3<S: Simd, const FIRST_XOR: bool>(
+fn acc_col_3<S: Simd>(
   simd: S,
   mask: u8x32<S>,
   luts: (Option<LutPair<S>>, LutPair<S>, LutPair<S>),
@@ -176,7 +176,7 @@ fn batch_1x2<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
   let (d0, td0) = p0.as_chunks_mut::<32>();
   let (d1, td1) = p1.as_chunks_mut::<32>();
   for ((a, o0), o1) in c0.iter().zip(d0.iter_mut()).zip(d1.iter_mut()) {
-    let (r0, r1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l0, a);
+    let (r0, r1) = acc_col_2(simd, mask, l0, a);
     store_pair::<_, ADD>(simd, r0, r1, o0, o1);
   }
   tail_2::<FIRST_XOR, ADD>(t0, c, td0, td1);
@@ -200,8 +200,8 @@ fn batch_2x2<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
   let (d0, td0) = p0.as_chunks_mut::<32>();
   let (d1, td1) = p1.as_chunks_mut::<32>();
   for (((a, b), o0), o1) in c0.iter().zip(c1).zip(d0.iter_mut()).zip(d1.iter_mut()) {
-    let (a0, a1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l0, a);
-    let (b0, b1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l1, b);
+    let (a0, a1) = acc_col_2(simd, mask, l0, a);
+    let (b0, b1) = acc_col_2(simd, mask, l1, b);
     store_pair::<_, ADD>(simd, a0 ^ b0, a1 ^ b1, o0, o1);
   }
   tail_2::<FIRST_XOR, ADD>(t0, c[0], td0, td1);
@@ -234,9 +234,9 @@ fn batch_3x2<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
     .zip(d0.iter_mut())
     .zip(d1.iter_mut())
   {
-    let (a0, a1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l0, a);
-    let (b0, b1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l1, b);
-    let (e0, e1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l2, cc);
+    let (a0, a1) = acc_col_2(simd, mask, l0, a);
+    let (b0, b1) = acc_col_2(simd, mask, l1, b);
+    let (e0, e1) = acc_col_2(simd, mask, l2, cc);
     store_pair::<_, ADD>(simd, a0 ^ b0 ^ e0, a1 ^ b1 ^ e1, o0, o1);
   }
   tail_2::<FIRST_XOR, ADD>(t0, c[0], td0, td1);
@@ -273,10 +273,10 @@ fn batch_4x2<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
     .zip(d0.iter_mut())
     .zip(d1.iter_mut())
   {
-    let (a0, a1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l0, a);
-    let (b0, b1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l1, b);
-    let (e0, e1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l2, cc);
-    let (f0, f1) = acc_col_2::<_, FIRST_XOR>(simd, mask, l3, dd);
+    let (a0, a1) = acc_col_2(simd, mask, l0, a);
+    let (b0, b1) = acc_col_2(simd, mask, l1, b);
+    let (e0, e1) = acc_col_2(simd, mask, l2, cc);
+    let (f0, f1) = acc_col_2(simd, mask, l3, dd);
     store_pair::<_, ADD>(simd, a0 ^ b0 ^ e0 ^ f0, a1 ^ b1 ^ e1 ^ f1, o0, o1);
   }
   tail_2::<FIRST_XOR, ADD>(t0, c[0], td0, td1);
@@ -306,7 +306,7 @@ fn batch_1x3<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
     .zip(d1.iter_mut())
     .zip(d2.iter_mut())
   {
-    let (r0, r1, r2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l0, a);
+    let (r0, r1, r2) = acc_col_3(simd, mask, l0, a);
     store_triple::<_, ADD>(simd, r0, r1, r2, o0, o1, o2);
   }
   tail_3::<FIRST_XOR, ADD>(t0, c, td0, td1, td2);
@@ -338,8 +338,8 @@ fn batch_2x3<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
     .zip(d1.iter_mut())
     .zip(d2.iter_mut())
   {
-    let (a0, a1, a2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l0, a);
-    let (b0, b1, b2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l1, b);
+    let (a0, a1, a2) = acc_col_3(simd, mask, l0, a);
+    let (b0, b1, b2) = acc_col_3(simd, mask, l1, b);
     store_triple::<_, ADD>(simd, a0 ^ b0, a1 ^ b1, a2 ^ b2, o0, o1, o2);
   }
   tail_3::<FIRST_XOR, ADD>(t0, c[0], td0, td1, td2);
@@ -375,9 +375,9 @@ fn batch_3x3<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
     .zip(d1.iter_mut())
     .zip(d2.iter_mut())
   {
-    let (a0, a1, a2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l0, a);
-    let (b0, b1, b2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l1, b);
-    let (e0, e1, e2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l2, cc);
+    let (a0, a1, a2) = acc_col_3(simd, mask, l0, a);
+    let (b0, b1, b2) = acc_col_3(simd, mask, l1, b);
+    let (e0, e1, e2) = acc_col_3(simd, mask, l2, cc);
     store_triple::<_, ADD>(simd, a0 ^ b0 ^ e0, a1 ^ b1 ^ e1, a2 ^ b2 ^ e2, o0, o1, o2);
   }
   tail_3::<FIRST_XOR, ADD>(t0, c[0], td0, td1, td2);
@@ -417,10 +417,10 @@ fn batch_4x3<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
     .zip(d1.iter_mut())
     .zip(d2.iter_mut())
   {
-    let (a0, a1, a2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l0, a);
-    let (b0, b1, b2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l1, b);
-    let (e0, e1, e2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l2, cc);
-    let (f0, f1, f2) = acc_col_3::<_, FIRST_XOR>(simd, mask, l3, dd);
+    let (a0, a1, a2) = acc_col_3(simd, mask, l0, a);
+    let (b0, b1, b2) = acc_col_3(simd, mask, l1, b);
+    let (e0, e1, e2) = acc_col_3(simd, mask, l2, cc);
+    let (f0, f1, f2) = acc_col_3(simd, mask, l3, dd);
     store_triple::<_, ADD>(
       simd,
       a0 ^ b0 ^ e0 ^ f0,
@@ -437,8 +437,8 @@ fn batch_4x3<S: Simd, const FIRST_XOR: bool, const ADD: bool>(
   tail_3::<FIRST_XOR, true>(t3, c[3], td0, td1, td2);
 }
 
-#[inline(always)]
-fn encode_2_tiled_impl<S: Simd, const FIRST_XOR: bool>(
+/// Fused L1d-tiled encoder producing 2 parity shards in register-accumulated batches of up to 4.
+pub(crate) fn encode_2_tiled_impl<S: Simd, const FIRST_XOR: bool>(
   simd: S,
   data_li: &[&[u8]],
   coeff_li: &[[u8; 2]],
@@ -522,8 +522,8 @@ fn encode_2_tiled_impl<S: Simd, const FIRST_XOR: bool>(
   }
 }
 
-#[inline(always)]
-fn encode_3_tiled_impl<S: Simd, const FIRST_XOR: bool>(
+/// Fused L1d-tiled encoder producing 3 parity shards in register-accumulated batches of up to 4.
+pub(crate) fn encode_3_tiled_impl<S: Simd, const FIRST_XOR: bool>(
   simd: S,
   data_li: &[&[u8]],
   coeff_li: &[[u8; 3]],
@@ -609,29 +609,4 @@ fn encode_3_tiled_impl<S: Simd, const FIRST_XOR: bool>(
       _ => {}
     }
   }
-}
-
-/// Fused L1d-tiled encoder producing 2 parity shards in register-accumulated batches of up to 4.
-#[inline]
-pub(crate) fn encode_2_tiled<const FIRST_XOR: bool>(
-  data_li: &[&[u8]],
-  coeff_li: &[[u8; 2]],
-  p0: &mut [u8],
-  p1: &mut [u8],
-) {
-  let level = Level::new();
-  dispatch!(level, simd => encode_2_tiled_impl::<_, FIRST_XOR>(simd, data_li, coeff_li, p0, p1));
-}
-
-/// Fused L1d-tiled encoder producing 3 parity shards in register-accumulated batches of up to 4.
-#[inline]
-pub(crate) fn encode_3_tiled<const FIRST_XOR: bool>(
-  data_li: &[&[u8]],
-  coeff_li: &[[u8; 3]],
-  p0: &mut [u8],
-  p1: &mut [u8],
-  p2: &mut [u8],
-) {
-  let level = Level::new();
-  dispatch!(level, simd => encode_3_tiled_impl::<_, FIRST_XOR>(simd, data_li, coeff_li, p0, p1, p2));
 }

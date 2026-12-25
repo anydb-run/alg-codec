@@ -1,13 +1,15 @@
 //! Systematic Cauchy Reed-Solomon encoder and in-place reconstructor over GF(2^8).
 
-use std::iter::once;
+use std::{iter::once, mem};
+
+use fearless_simd::{Level, Simd, dispatch};
 
 use crate::{
   error::{Error, Result},
-  fused::{encode_2_tiled, encode_3_tiled},
-  fused4::encode_4_tiled,
+  fused::{encode_2_tiled_impl, encode_3_tiled_impl},
+  fused4::encode_4_tiled_impl,
   gf::{inv, mul},
-  simd::{L1_TILE_BYTES, dot2, dot3, dot4, mul_add_slice, mul_slice},
+  simd::{L1_TILE_BYTES, apply_with, dot2_impl, dot3_impl, dot4_impl},
 };
 
 const MAX_SHARD: usize = u8::MAX as usize;
@@ -47,50 +49,125 @@ fn fill_recover_coeffs<const N: usize>(
   }
 }
 
-#[inline]
-fn combine<'a, const XOR: bool>(dst: &mut [u8], mut term_li: impl Iterator<Item = (u8, &'a [u8])>) {
+fn combine_with<'a, const XOR: bool, S: Simd>(
+  simd: S,
+  dst: &mut [u8],
+  mut term_li: impl Iterator<Item = (u8, &'a [u8])>,
+) {
   // Amortize setup over 2..=4 vectors in registers and overwrite on the first group.
   let mut initialized = false;
   if dst.len() >= 32 {
     while let Some(t0) = term_li.next() {
       let Some(t1) = term_li.next() else {
         if initialized {
-          mul_add_slice(t0.0, t0.1, dst);
+          apply_with::<true, _>(simd, t0.0, t0.1, dst);
         } else {
-          mul_slice(t0.0, t0.1, dst);
+          apply_with::<false, _>(simd, t0.0, t0.1, dst);
         }
         return;
       };
       let Some(t2) = term_li.next() else {
         if initialized {
-          dot2::<XOR, true>([t0, t1], dst);
+          dot2_impl::<_, XOR, true>(simd, [t0, t1], dst);
         } else {
-          dot2::<XOR, false>([t0, t1], dst);
+          dot2_impl::<_, XOR, false>(simd, [t0, t1], dst);
         }
         return;
       };
       let Some(t3) = term_li.next() else {
         if initialized {
-          dot3::<XOR, true>([t0, t1, t2], dst);
+          dot3_impl::<_, XOR, true>(simd, [t0, t1, t2], dst);
         } else {
-          dot3::<XOR, false>([t0, t1, t2], dst);
+          dot3_impl::<_, XOR, false>(simd, [t0, t1, t2], dst);
         }
         return;
       };
       if initialized {
-        dot4::<XOR, true>([t0, t1, t2, t3], dst);
+        dot4_impl::<_, XOR, true>(simd, [t0, t1, t2, t3], dst);
       } else {
-        dot4::<XOR, false>([t0, t1, t2, t3], dst);
+        dot4_impl::<_, XOR, false>(simd, [t0, t1, t2, t3], dst);
         initialized = true;
       }
     }
     return;
   }
   if let Some((coeff, src)) = term_li.next() {
-    mul_slice(coeff, src, dst);
+    apply_with::<false, _>(simd, coeff, src, dst);
   }
   for (coeff, src) in term_li {
-    mul_add_slice(coeff, src, dst);
+    apply_with::<true, _>(simd, coeff, src, dst);
+  }
+}
+
+fn recover_group<const G: usize, S: Simd>(
+  simd: S,
+  shard_li: &mut [&mut [u8]],
+  p: usize,
+  group: &[(u8, u8)],
+  source_li: &[(u8, u8, u8)],
+) {
+  let data_cnt = source_li.len();
+  let mut rem: &mut [&mut [u8]] = shard_li;
+  let mut dsts: [Option<&mut [u8]>; G] = [const { None }; G];
+  let mut src_refs = [&[][..]; MAX_SHARD];
+  let mut prev_idx = rem.len();
+
+  for (k, &(t, _)) in group.iter().enumerate().rev() {
+    let idx = t as usize - p;
+    let (left, right) = mem::take(&mut rem).split_at_mut(idx);
+    let Some((dst, after)) = right.split_first_mut() else {
+      return;
+    };
+    dsts[k] = Some(dst);
+    for (slot, &(i, ..)) in src_refs[..data_cnt].iter_mut().zip(source_li.iter()) {
+      let i = i as usize;
+      if i > idx && i < prev_idx {
+        *slot = &after[i - idx - 1][..];
+      }
+    }
+    prev_idx = idx;
+    rem = left;
+  }
+  for (slot, &(i, ..)) in src_refs[..data_cnt].iter_mut().zip(source_li.iter()) {
+    let i = i as usize;
+    if i < prev_idx {
+      *slot = &rem[i][..];
+    }
+  }
+
+  let mut it = dsts.into_iter().flatten();
+  match G {
+    2 => {
+      let mut coeffs = [[0_u8; 2]; MAX_SHARD];
+      fill_recover_coeffs(group, source_li, &mut coeffs[..data_cnt]);
+      let (Some(d0), Some(d1)) = (it.next(), it.next()) else {
+        return;
+      };
+      encode_2_tiled_impl::<_, false>(simd, &src_refs[..data_cnt], &coeffs[..data_cnt], d0, d1);
+    }
+    3 => {
+      let mut coeffs = [[0_u8; 3]; MAX_SHARD];
+      fill_recover_coeffs(group, source_li, &mut coeffs[..data_cnt]);
+      let (Some(d0), Some(d1), Some(d2)) = (it.next(), it.next(), it.next()) else {
+        return;
+      };
+      encode_3_tiled_impl::<_, false>(simd, &src_refs[..data_cnt], &coeffs[..data_cnt], d0, d1, d2);
+    }
+    4 => {
+      let mut coeffs = [[0_u8; 4]; MAX_SHARD];
+      fill_recover_coeffs(group, source_li, &mut coeffs[..data_cnt]);
+      let (Some(d0), Some(d1), Some(d2), Some(d3)) = (it.next(), it.next(), it.next(), it.next())
+      else {
+        return;
+      };
+      encode_4_tiled_impl::<_, false>(
+        simd,
+        &src_refs[..data_cnt],
+        &coeffs[..data_cnt],
+        [d0, d1, d2, d3],
+      );
+    }
+    _ => {}
   }
 }
 
@@ -132,14 +209,20 @@ impl Codec {
     self.data_cnt + self.parity_cnt
   }
 
-  #[inline]
-  fn parity_row(&self, row: usize, data_li: &[impl AsRef<[u8]>], dst: &mut [u8]) {
+  fn parity_row_with<S: Simd>(
+    &self,
+    simd: S,
+    row: usize,
+    data_li: &[impl AsRef<[u8]>],
+    dst: &mut [u8],
+  ) {
     if row == 0 {
-      combine::<true>(dst, data_li.iter().map(|s| (1, s.as_ref())));
+      combine_with::<true, _>(simd, dst, data_li.iter().map(|s| (1, s.as_ref())));
       return;
     }
     // Parity and data occupy disjoint coordinates 0..p and p..p+k.
-    combine::<false>(
+    combine_with::<false, _>(
+      simd,
       dst,
       data_li.iter().enumerate().map(|(i, src)| {
         // Scale each Cauchy column by its data coordinate, making row zero all ones.
@@ -173,6 +256,12 @@ impl Codec {
     if len == 0 {
       return Ok(());
     }
+    let level = Level::new();
+    dispatch!(level, simd => self.encode_with(simd, data_li, parity_li));
+    Ok(())
+  }
+
+  fn encode_with<S: Simd>(&self, simd: S, data_li: &[&[u8]], parity_li: &mut [&mut [u8]]) {
     let mut row = 0_usize;
     let mut rest: &mut [&mut [u8]] = parity_li;
     while rest.len() >= 4 {
@@ -188,13 +277,15 @@ impl Codec {
         slot[3] = self.cauchy_coeff(row + 3, j);
       }
       if row == 0 {
-        encode_4_tiled::<true>(
+        encode_4_tiled_impl::<_, true>(
+          simd,
           data_li,
           &coeffs[..self.data_cnt],
           [p0[0], p1[0], p2[0], p3[0]],
         );
       } else {
-        encode_4_tiled::<false>(
+        encode_4_tiled_impl::<_, false>(
+          simd,
           data_li,
           &coeffs[..self.data_cnt],
           [p0[0], p1[0], p2[0], p3[0]],
@@ -203,9 +294,8 @@ impl Codec {
       rest = tail;
       row += 4;
     }
-    while rest.len() >= 3 {
-      let (grp, tail) = rest.split_at_mut(3);
-      let (p0, r) = grp.split_at_mut(1);
+    if rest.len() == 3 {
+      let (p0, r) = rest.split_at_mut(1);
       let (p1, p2) = r.split_at_mut(1);
       let mut coeffs = [[0_u8; 3]; MAX_SHARD];
       for (j, slot) in coeffs[..self.data_cnt].iter_mut().enumerate() {
@@ -214,12 +304,25 @@ impl Codec {
         slot[2] = self.cauchy_coeff(row + 2, j);
       }
       if row == 0 {
-        encode_3_tiled::<true>(data_li, &coeffs[..self.data_cnt], p0[0], p1[0], p2[0]);
+        encode_3_tiled_impl::<_, true>(
+          simd,
+          data_li,
+          &coeffs[..self.data_cnt],
+          p0[0],
+          p1[0],
+          p2[0],
+        );
       } else {
-        encode_3_tiled::<false>(data_li, &coeffs[..self.data_cnt], p0[0], p1[0], p2[0]);
+        encode_3_tiled_impl::<_, false>(
+          simd,
+          data_li,
+          &coeffs[..self.data_cnt],
+          p0[0],
+          p1[0],
+          p2[0],
+        );
       }
-      rest = tail;
-      row += 3;
+      return;
     }
     if rest.len() == 2 {
       let (p0, p1) = rest.split_at_mut(1);
@@ -229,16 +332,15 @@ impl Codec {
         slot[1] = self.cauchy_coeff(row + 1, j);
       }
       if row == 0 {
-        encode_2_tiled::<true>(data_li, &coeffs[..self.data_cnt], p0[0], p1[0]);
+        encode_2_tiled_impl::<_, true>(simd, data_li, &coeffs[..self.data_cnt], p0[0], p1[0]);
       } else {
-        encode_2_tiled::<false>(data_li, &coeffs[..self.data_cnt], p0[0], p1[0]);
+        encode_2_tiled_impl::<_, false>(simd, data_li, &coeffs[..self.data_cnt], p0[0], p1[0]);
       }
-      return Ok(());
+      return;
     }
     if let Some(dst) = rest.first_mut() {
-      self.parity_row(row, data_li, dst);
+      self.parity_row_with(simd, row, data_li, dst);
     }
-    Ok(())
   }
 
   /// Reconstructs all absent shards marked `false` in `present_li` in place.
@@ -301,39 +403,61 @@ impl Codec {
     {
       return Ok(());
     }
+    let level = Level::new();
+    dispatch!(
+      level,
+      simd => self.rebuild_with::<FULL, _>(simd, shard_li, data_ok, parity_ok, lost, missing)
+    );
+    Ok(())
+  }
+
+  fn rebuild_with<const FULL: bool, S: Simd>(
+    &self,
+    simd: S,
+    shard_li: &mut [&mut [u8]],
+    data_ok: &[bool],
+    parity_ok: &[bool],
+    lost: usize,
+    missing: usize,
+  ) {
     if lost == 1 && parity_ok[0] {
       let Some(idx) = data_ok.iter().position(|&ok| !ok) else {
-        return Ok(());
+        return;
       };
       let (data, parity) = shard_li.split_at_mut(self.data_cnt);
       let (before, rest) = data.split_at_mut(idx);
       let Some((dst, after)) = rest.split_first_mut() else {
-        return Ok(());
+        return;
       };
-      combine::<true>(
-        dst,
-        once(&parity[0])
-          .chain(before.iter())
-          .chain(after.iter())
-          .map(|s| (1, &s[..])),
-      );
+      let full_len = dst.len();
+      for off in (0..full_len).step_by(L1_TILE_BYTES) {
+        let end = (off + L1_TILE_BYTES).min(full_len);
+        combine_with::<true, _>(
+          simd,
+          &mut dst[off..end],
+          once(&parity[0])
+            .chain(before.iter())
+            .chain(after.iter())
+            .map(|s| (1, &s[off..end])),
+        );
+      }
     } else if lost != 0 {
-      self.recover_data(shard_li, data_ok, parity_ok, lost);
+      self.recover_data_with(simd, shard_li, data_ok, parity_ok, lost);
     }
     if !FULL || missing == lost {
-      return Ok(());
+      return;
     }
     let (data_li, parity_li) = shard_li.split_at_mut(self.data_cnt);
     for (row, (dst, &ok)) in parity_li.iter_mut().zip(parity_ok).enumerate() {
       if !ok {
-        self.parity_row(row, data_li, dst);
+        self.parity_row_with(simd, row, data_li, dst);
       }
     }
-    Ok(())
   }
 
-  fn recover_data(
+  fn recover_data_with<S: Simd>(
     &self,
+    simd: S,
     shard_li: &mut [&mut [u8]],
     data_ok: &[bool],
     parity_ok: &[bool],
@@ -386,161 +510,41 @@ impl Codec {
         needed_cnt += 1;
       }
     }
-    let active = &needed[..needed_cnt];
-    if active.is_empty() {
-      return;
+    let mut rest = &needed[..needed_cnt];
+    while rest.len() >= 4 {
+      let (grp, tail) = rest.split_at(4);
+      recover_group::<4, _>(simd, shard_li, p, grp, source_li);
+      rest = tail;
     }
-
-    if active.len() == 2 {
-      let idx0 = active[0].0 as usize - p;
-      let idx1 = active[1].0 as usize - p;
-      let mut coeffs = [[0_u8; 2]; MAX_SHARD];
-      fill_recover_coeffs(active, source_li, &mut coeffs[..self.data_cnt]);
-      let (left1, right1) = shard_li.split_at_mut(idx1);
-      let Some((dst1, after1)) = right1.split_first_mut() else {
-        return;
-      };
-      let (before0, right0) = left1.split_at_mut(idx0);
-      let Some((dst0, between)) = right0.split_first_mut() else {
-        return;
-      };
-      let mut src_refs = [&[][..]; MAX_SHARD];
-      for (slot, &(i, ..)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
-        let i = i as usize;
-        *slot = if i < idx0 {
-          &before0[i][..]
-        } else if i < idx1 {
-          &between[i - idx0 - 1][..]
-        } else {
-          &after1[i - idx1 - 1][..]
-        };
-      }
-      encode_2_tiled::<false>(
-        &src_refs[..self.data_cnt],
-        &coeffs[..self.data_cnt],
-        dst0,
-        dst1,
-      );
-      return;
-    }
-
-    if active.len() == 3 {
-      let idx0 = active[0].0 as usize - p;
-      let idx1 = active[1].0 as usize - p;
-      let idx2 = active[2].0 as usize - p;
-      let mut coeffs = [[0_u8; 3]; MAX_SHARD];
-      fill_recover_coeffs(active, source_li, &mut coeffs[..self.data_cnt]);
-      let (left2, right2) = shard_li.split_at_mut(idx2);
-      let Some((dst2, after2)) = right2.split_first_mut() else {
-        return;
-      };
-      let (left1, right1) = left2.split_at_mut(idx1);
-      let Some((dst1, mid12)) = right1.split_first_mut() else {
-        return;
-      };
-      let (before0, right0) = left1.split_at_mut(idx0);
-      let Some((dst0, mid01)) = right0.split_first_mut() else {
-        return;
-      };
-      let mut src_refs = [&[][..]; MAX_SHARD];
-      for (slot, &(i, ..)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
-        let i = i as usize;
-        *slot = if i < idx0 {
-          &before0[i][..]
-        } else if i < idx1 {
-          &mid01[i - idx0 - 1][..]
-        } else if i < idx2 {
-          &mid12[i - idx1 - 1][..]
-        } else {
-          &after2[i - idx2 - 1][..]
-        };
-      }
-      encode_3_tiled::<false>(
-        &src_refs[..self.data_cnt],
-        &coeffs[..self.data_cnt],
-        dst0,
-        dst1,
-        dst2,
-      );
-      return;
-    }
-
-    if active.len() == 4 {
-      let idx0 = active[0].0 as usize - p;
-      let idx1 = active[1].0 as usize - p;
-      let idx2 = active[2].0 as usize - p;
-      let idx3 = active[3].0 as usize - p;
-      let mut coeffs = [[0_u8; 4]; MAX_SHARD];
-      fill_recover_coeffs(active, source_li, &mut coeffs[..self.data_cnt]);
-      let (left3, right3) = shard_li.split_at_mut(idx3);
-      let Some((dst3, after3)) = right3.split_first_mut() else {
-        return;
-      };
-      let (left2, right2) = left3.split_at_mut(idx2);
-      let Some((dst2, mid23)) = right2.split_first_mut() else {
-        return;
-      };
-      let (left1, right1) = left2.split_at_mut(idx1);
-      let Some((dst1, mid12)) = right1.split_first_mut() else {
-        return;
-      };
-      let (before0, right0) = left1.split_at_mut(idx0);
-      let Some((dst0, mid01)) = right0.split_first_mut() else {
-        return;
-      };
-      let mut src_refs = [&[][..]; MAX_SHARD];
-      for (slot, &(i, ..)) in src_refs[..self.data_cnt].iter_mut().zip(source_li.iter()) {
-        let i = i as usize;
-        *slot = if i < idx0 {
-          &before0[i][..]
-        } else if i < idx1 {
-          &mid01[i - idx0 - 1][..]
-        } else if i < idx2 {
-          &mid12[i - idx1 - 1][..]
-        } else if i < idx3 {
-          &mid23[i - idx2 - 1][..]
-        } else {
-          &after3[i - idx3 - 1][..]
-        };
-      }
-      encode_4_tiled::<false>(
-        &src_refs[..self.data_cnt],
-        &coeffs[..self.data_cnt],
-        [dst0, dst1, dst2, dst3],
-      );
-      return;
-    }
-
-    let full_len = source_li
-      .first()
-      .map_or(0, |&(i, ..)| shard_li[i as usize].len());
-    let tile_step = if active.len() >= 2 && full_len > L1_TILE_BYTES {
-      L1_TILE_BYTES
-    } else {
-      full_len.max(1)
-    };
-
-    for off in (0..full_len).step_by(tile_step) {
-      let end = (off + tile_step).min(full_len);
-      for &(t, scale) in active {
+    match rest.len() {
+      3 => recover_group::<3, _>(simd, shard_li, p, rest, source_li),
+      2 => recover_group::<2, _>(simd, shard_li, p, rest, source_li),
+      1 => {
+        let (t, scale) = rest[0];
         let idx = t as usize - p;
-        let (before, rest) = shard_li.split_at_mut(idx);
-        let Some((dst, after)) = rest.split_first_mut() else {
-          continue;
+        let (before, rest_shards) = shard_li.split_at_mut(idx);
+        let Some((dst, after)) = rest_shards.split_first_mut() else {
+          return;
         };
-        combine::<false>(
-          &mut dst[off..end],
-          source_li.iter().map(|&(i, z, weight)| {
-            let i = i as usize;
-            let src = if i < idx {
-              &before[i][off..end]
-            } else {
-              &after[i - idx - 1][off..end]
-            };
-            (mul(scale, mul(weight, inv(t ^ z))), src)
-          }),
-        );
+        let full_len = dst.len();
+        for off in (0..full_len).step_by(L1_TILE_BYTES) {
+          let end = (off + L1_TILE_BYTES).min(full_len);
+          combine_with::<false, _>(
+            simd,
+            &mut dst[off..end],
+            source_li.iter().map(|&(i, z, weight)| {
+              let i = i as usize;
+              let src = if i < idx {
+                &before[i][off..end]
+              } else {
+                &after[i - idx - 1][off..end]
+              };
+              (mul(scale, mul(weight, inv(t ^ z))), src)
+            }),
+          );
+        }
       }
+      _ => {}
     }
   }
 }

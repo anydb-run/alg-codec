@@ -232,7 +232,7 @@ impl<'a> TreeParser<'a> {
         LineKind::ListDict { key, val } => {
           let _ = self.lex.next_tok()?;
           self.mark_unsupported(tok.line_no, ERR_LIST_ITEM_MAP);
-          let depth = self.lex.push_inline_dict(depth, tok.line_no, key, val);
+          let depth = self.lex.push_inline_dict(depth, tok.line_no, key, val)?;
           self.indent.enter(tok.line_no)?;
           let res = skip_value(&mut self.lex, &mut self.indent, &mut self.seen_pool, depth);
           self.indent.leave();

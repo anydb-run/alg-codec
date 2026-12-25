@@ -290,3 +290,61 @@ fn fused_parity_matches_scalar_at_vector_boundary() -> Void {
   }
   OK
 }
+
+#[test]
+fn multi_output_recovery_groups_and_single_loss_without_p0() -> Void {
+  for (k, p) in [(8, 6), (12, 8), (16, 8)] {
+    let codec = Codec::new(k, p)?;
+    for shard_len in [97_usize, 4096, 16385] {
+      let mut stripe: Vec<Vec<u8>> = (0..k + p)
+        .map(|i| {
+          (0..shard_len)
+            .map(|j| (i.wrapping_mul(73) ^ j.wrapping_mul(19) ^ 0x3c) as u8)
+            .collect()
+        })
+        .collect();
+      let (data, parity) = stripe.split_at_mut(k);
+      let src: Vec<_> = data.iter().map(Vec::as_slice).collect();
+      let mut dst: Vec<_> = parity.iter_mut().map(Vec::as_mut_slice).collect();
+      codec.encode(&src, &mut dst)?;
+
+      // Single data loss with parity[0] absent (`active.len() == 1` tiled path).
+      verify_recovery(&codec, &stripe, &[2, k])?;
+
+      // Multi-output recovery (`active.len() = 5, 6, 7, 8`) grouped in 4/3/2/1 batches.
+      for loss_n in 5..=p {
+        let drop_data: Vec<usize> = (0..loss_n).map(|i| (i * 2) % k).collect();
+        verify_recovery(&codec, &stripe, &drop_data)?;
+      }
+
+      // Degraded `reconstruct_data` requesting 5 non-contiguous data shards `[0, 1, 3, 5, 7]`
+      // with parity[0] (`k`) also absent.
+      if p >= 6 {
+        let drop = [0usize, 1, 3, 5, 7, k];
+        let mut mask = vec![true; k + p];
+        for &idx in &drop {
+          mask[idx] = false;
+        }
+        let mut work: Vec<Vec<u8>> = stripe
+          .iter()
+          .enumerate()
+          .map(|(i, s)| {
+            if mask[i] {
+              s.clone()
+            } else if i < k {
+              vec![0xaa; shard_len]
+            } else {
+              Vec::new()
+            }
+          })
+          .collect();
+        let mut refs: Vec<&mut [u8]> = work.iter_mut().map(Vec::as_mut_slice).collect();
+        codec.reconstruct_data(&mut refs, &mask)?;
+        for idx in [0usize, 1, 3, 5, 7] {
+          assert_eq!(work[idx], stripe[idx], "degraded k={k} p={p} idx={idx}");
+        }
+      }
+    }
+  }
+  OK
+}

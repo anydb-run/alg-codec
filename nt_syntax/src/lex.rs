@@ -123,11 +123,6 @@ impl<'a> Lexer<'a> {
   ///
   /// The key/value of `- key: value` starts at the list item content's starting column (list indent + 2),
   /// and following keys at the same indent align with it; after expansion each parser needs no separate branch for list inline maps.
-  ///
-  /// # Panics
-  ///
-  /// A non-empty `peek` triggers an assertion: the caller must consume the list item with `next_tok()` first,
-  /// otherwise the unconsumed line would be silently overwritten.
   #[inline]
   pub fn push_inline_dict(
     &mut self,
@@ -135,15 +130,20 @@ impl<'a> Lexer<'a> {
     line_no: u32,
     key: &'a str,
     val: &'a str,
-  ) -> u32 {
-    assert!(self.peek.is_none(), "push_inline_dict before next_tok");
+  ) -> Result<u32> {
+    if self.peek.is_some() {
+      return Err(SyntaxError::line(
+        line_no,
+        "push_inline_dict before next_tok",
+      ));
+    }
     let depth = list_depth + 2;
     self.peek = Some(Tok {
       line_no,
       depth,
       kind: LineKind::Dict { key, val },
     });
-    depth
+    Ok(depth)
   }
 
   /// An inline value already exists, so no deeper content may follow
