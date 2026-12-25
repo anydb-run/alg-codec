@@ -9,6 +9,7 @@ mod fast;
 mod num;
 mod pack;
 mod simd;
+pub mod varint;
 
 pub use buffer::Buffer;
 pub use coder::{Decode, DecodeOwned, Encode};

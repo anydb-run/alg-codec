@@ -13,6 +13,7 @@ use crate::{
   Error, Result,
   fast::{ColView, FastVec},
   pack::float::FloatDec,
+  varint::{decode_var_u64_dir, push_var_u64, varint_len},
 };
 
 /// A type which can be encoded. Use `#[derive(Encode)]` to implement.
@@ -199,11 +200,6 @@ impl Node {
   }
 }
 
-#[inline]
-fn varint_len(v: u64) -> usize {
-  (v | 1).ilog2() as usize / 7 + 1
-}
-
 /// Encoder output: payload bytes, shared escape scratch, plus struct meta nodes.
 #[derive(Default)]
 pub struct Out {
@@ -361,37 +357,18 @@ impl<'a> In<'a> {
   }
 }
 
-pub(crate) fn varint_put(out: &mut Vec<u8>, mut v: u64) {
-  while v >= 0x80 {
-    out.push(v as u8 | 0x80);
-    v >>= 7;
-  }
-  out.push(v as u8);
+#[inline]
+pub(crate) fn varint_put(out: &mut Vec<u8>, v: u64) {
+  push_var_u64(out, v);
 }
 
-/// Canonical unsigned LEB128, read from either end of a frame.
 #[inline]
 fn varint_read_u64<const REV: bool>(
   inp: &mut &[u8],
   eof_err: Error,
   bad_err: Error,
 ) -> Result<u64> {
-  let mut v = 0u64;
-  for shift in (0..64).step_by(7) {
-    let b = if REV {
-      *inp.split_off_last().ok_or(eof_err)?
-    } else {
-      *inp.split_off_first().ok_or(eof_err)?
-    };
-    if (shift == 63 && b > 1) || (shift != 0 && b == 0) {
-      return Err(bad_err);
-    }
-    v |= u64::from(b & 0x7F) << shift;
-    if b < 0x80 {
-      return Ok(v);
-    }
-  }
-  Err(bad_err)
+  decode_var_u64_dir::<REV>(inp, eof_err, bad_err).map(|(v, _)| v)
 }
 
 #[inline]
