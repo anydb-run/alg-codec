@@ -1,11 +1,13 @@
 use core::cmp::Ordering;
+use std::borrow::Cow;
 
 use ordkey::{
-  Error, KeyCursor, KeyEncoder, bytes_prefix_bounds, decode_bytes, decode_bytes_desc,
-  decode_f64_arr, decode_f64_desc_arr, decode_i64_arr, decode_i64_desc_arr, encode_bytes,
-  encode_bytes_desc, encode_f64_arr, encode_f64_desc_arr, encode_i64_arr, encode_i64_desc_arr,
-  first_byte, first_byte_scalar, invert_copy, invert_copy_scalar, last_non_byte,
-  last_non_byte_scalar, next_key, prefix_end, prefix_end_in_place, prefix_end_into,
+  Error, KeyCursor, KeyEncoder, bytes_prefix_bounds, decode_bytes, decode_bytes_cow,
+  decode_bytes_desc, decode_bytes_desc_into, decode_bytes_into, decode_f64_arr,
+  decode_f64_desc_arr, decode_i64_arr, decode_i64_desc_arr, encode_bytes, encode_bytes_desc,
+  encode_f64_arr, encode_f64_desc_arr, encode_i64_arr, encode_i64_desc_arr, first_byte,
+  first_byte_scalar, invert_copy, invert_copy_scalar, last_non_byte, last_non_byte_scalar,
+  next_key, prefix_end, prefix_end_in_place, prefix_end_into,
 };
 
 struct Rng(u64);
@@ -290,6 +292,105 @@ fn simd_matches_scalar() {
         last_non_byte(&ff_buf, 0xFF),
         last_non_byte_scalar(&ff_buf, 0xFF)
       );
+      if len > 16 {
+        let mut tail_case = vec![0xFFu8; len];
+        tail_case[len - 16] = 0x11;
+        assert_eq!(
+          last_non_byte(&tail_case, 0xFF),
+          last_non_byte_scalar(&tail_case, 0xFF)
+        );
+        if len > 17 {
+          tail_case[len - 16] = 0xFF;
+          tail_case[len - 17] = 0x22;
+          assert_eq!(
+            last_non_byte(&tail_case, 0xFF),
+            last_non_byte_scalar(&tail_case, 0xFF)
+          );
+        }
+      }
     }
   }
+}
+
+#[test]
+fn zero_copy_cow_and_reusable_buffer_decode() {
+  // Ascending payloads without 0x00 must borrow directly without heap allocation.
+  for plain in [&b""[..], b"photos/2026/a.jpg", &[b'x'; 128]] {
+    let mut enc = Vec::new();
+    encode_bytes(plain, &mut enc);
+    let (cow, consumed) = decode_bytes_cow(&enc).unwrap();
+    assert_eq!(consumed, enc.len());
+    assert!(matches!(cow, Cow::Borrowed(_)));
+    assert_eq!(cow.as_ref(), plain);
+    assert_eq!(cow.as_ptr(), enc.as_ptr());
+
+    let mut scratch = vec![0xAA; 160];
+    let cap_before = scratch.capacity();
+    let into_consumed = decode_bytes_into(&enc, &mut scratch).unwrap();
+    assert_eq!(into_consumed, enc.len());
+    assert_eq!(scratch, plain);
+    assert_eq!(scratch.capacity(), cap_before);
+  }
+
+  // Payloads containing 0x00 fall back to owned decoding while preserving exact bytes.
+  let with_nul = [b"a\x00b".as_slice(), b"\x00\x00", &[0x00; 70]].concat();
+  let mut enc_nul = Vec::new();
+  encode_bytes(&with_nul, &mut enc_nul);
+  let (cow_nul, consumed_nul) = decode_bytes_cow(&enc_nul).unwrap();
+  assert_eq!(consumed_nul, enc_nul.len());
+  assert!(matches!(cow_nul, Cow::Owned(_)));
+  assert_eq!(cow_nul.as_ref(), with_nul.as_slice());
+
+  // Malformed inputs fail cleanly and clear scratch without losing capacity.
+  let mut scratch = vec![1, 2, 3, 4];
+  let cap = scratch.capacity();
+  assert_eq!(
+    decode_bytes_into(&[b'a', 0x00, 0x01], &mut scratch),
+    Err(Error::InvalidEscape)
+  );
+  assert!(scratch.is_empty());
+  assert_eq!(scratch.capacity(), cap);
+  assert_eq!(decode_bytes_cow(&[]), Err(Error::Truncated));
+  assert_eq!(decode_bytes_cow(b"ab"), Err(Error::Truncated));
+  assert_eq!(decode_bytes_cow(&[b'a', 0x00]), Err(Error::Truncated));
+  assert_eq!(
+    decode_bytes_cow(&[b'a', 0x00, 0xFF, b'b', 0x00, 0x02]),
+    Err(Error::InvalidEscape)
+  );
+
+  // Descending reuse and composite KeyCursor borrow/reuse paths.
+  let full = KeyEncoder::new()
+    .u64(42)
+    .bytes(b"bucket/key")
+    .bytes(b"has\x00nul")
+    .bytes_desc(&[0x12; 150])
+    .finish();
+  let mut cur = KeyCursor::new(&full);
+  assert_eq!(cur.u64().unwrap(), 42);
+  let first = cur.bytes_cow().unwrap();
+  assert!(matches!(first, Cow::Borrowed(_)));
+  assert_eq!(first.as_ref(), b"bucket/key");
+  let second = cur.bytes_cow().unwrap();
+  assert!(matches!(second, Cow::Owned(_)));
+  assert_eq!(second.as_ref(), b"has\x00nul");
+
+  let mut desc_buf = vec![0x55; 200];
+  let desc_cap = desc_buf.capacity();
+  cur.bytes_desc_into(&mut desc_buf).unwrap();
+  assert_eq!(desc_buf, vec![0x12; 150]);
+  assert_eq!(desc_buf.capacity(), desc_cap);
+  cur.finish().unwrap();
+
+  let mut asc_cur = KeyCursor::new(&full[8..]);
+  asc_cur.bytes_into(&mut desc_buf).unwrap();
+  assert_eq!(desc_buf, b"bucket/key");
+  assert_eq!(desc_buf.capacity(), desc_cap);
+
+  let mut desc_only = Vec::new();
+  encode_bytes_desc(b"abc\x00def", &mut desc_only);
+  assert_eq!(
+    decode_bytes_desc_into(&desc_only, &mut desc_buf),
+    Ok(desc_only.len())
+  );
+  assert_eq!(desc_buf, b"abc\x00def");
 }

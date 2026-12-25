@@ -11,8 +11,6 @@ pub enum Error {
   InvalidBool,
   /// Unconsumed trailing bytes remained when finishing a tuple cursor.
   TrailingBytes,
-  /// Prefix consists exclusively of `0xFF` bytes and has no finite successor.
-  Overflow,
 }
 
 impl fmt::Display for Error {
@@ -22,7 +20,6 @@ impl fmt::Display for Error {
       Self::InvalidEscape => "invalid escape sequence in encoded bytes",
       Self::InvalidBool => "invalid boolean byte in encoded key",
       Self::TrailingBytes => "unexpected trailing bytes in encoded key",
-      Self::Overflow => "prefix has no finite lexicographical successor",
     };
     f.write_str(msg)
   }

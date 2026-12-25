@@ -1,9 +1,11 @@
 //! Zero-copy sequential tuple decoder enforcing strict canonical boundaries.
 
-use alloc::vec::Vec;
+use alloc::{borrow::Cow, vec::Vec};
 
 use crate::{
-  bytes::{decode_bytes, decode_bytes_desc},
+  bytes::{
+    decode_bytes, decode_bytes_cow, decode_bytes_desc, decode_bytes_desc_into, decode_bytes_into,
+  },
   error::Error,
   prim::{
     decode_f32_arr, decode_f32_desc_arr, decode_f64_arr, decode_f64_desc_arr, decode_i8_arr,
@@ -228,11 +230,35 @@ impl<'a> KeyCursor<'a> {
     Ok(val)
   }
 
+  /// Decodes an ascending terminated byte field, borrowing zero-copy when free of `0x00`.
+  #[inline]
+  pub fn bytes_cow(&mut self) -> Result<Cow<'a, [u8]>, Error> {
+    let (val, consumed) = decode_bytes_cow(self.rem)?;
+    self.rem = &self.rem[consumed..];
+    Ok(val)
+  }
+
+  /// Decodes an ascending terminated byte field into a reusable buffer `out`.
+  #[inline]
+  pub fn bytes_into(&mut self, out: &mut Vec<u8>) -> Result<(), Error> {
+    let consumed = decode_bytes_into(self.rem, out)?;
+    self.rem = &self.rem[consumed..];
+    Ok(())
+  }
+
   /// Decodes a descending terminated byte field.
   #[inline]
   pub fn bytes_desc(&mut self) -> Result<Vec<u8>, Error> {
     let (val, consumed) = decode_bytes_desc(self.rem)?;
     self.rem = &self.rem[consumed..];
     Ok(val)
+  }
+
+  /// Decodes a descending terminated byte field into a reusable buffer `out`.
+  #[inline]
+  pub fn bytes_desc_into(&mut self, out: &mut Vec<u8>) -> Result<(), Error> {
+    let consumed = decode_bytes_desc_into(self.rem, out)?;
+    self.rem = &self.rem[consumed..];
+    Ok(())
   }
 }

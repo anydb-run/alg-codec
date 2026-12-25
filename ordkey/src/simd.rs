@@ -23,9 +23,12 @@ pub fn first_byte_scalar(src: &[u8], needle: u8) -> Option<usize> {
 }
 
 /// Scalar reference bitwise-complement copy from `src` into `dst`.
+///
+/// Requires `dst.len() == src.len()`.
 #[doc(hidden)]
 #[inline]
 pub fn invert_copy_scalar(src: &[u8], dst: &mut [u8]) {
+  debug_assert_eq!(src.len(), dst.len());
   for (&s, d) in src.iter().zip(dst.iter_mut()) {
     *d = !s;
   }
@@ -99,21 +102,16 @@ fn last_non_byte_impl<S: Simd>(simd: S, src: &[u8], skip: u8) -> Option<usize> {
   let (chunks32, rem) = src.as_chunks::<32>();
   let rem_base = chunks32.len() * 32;
 
-  if rem.len() >= 16 {
-    let split = rem.len() - 16;
-    if let Some(pos) = last_non_byte_scalar(&rem[split + 16..], skip) {
-      return Some(rem_base + split + 16 + pos);
-    }
+  if let Some((head, tail16)) = rem.split_last_chunk::<16>() {
     let skip16 = u8x16::splat(simd, skip);
-    let tail16: &[u8; 16] = rem[split..split + 16].try_into().ok()?;
     let v = u8x16::load_array_ref(simd, tail16);
     let eq = v.simd_eq(skip16);
     if !eq.all_true() {
       let diff = (!eq).to_bitmask();
       let lane = (u64::BITS - 1 - diff.leading_zeros()) as usize;
-      return Some(rem_base + split + lane);
+      return Some(rem_base + head.len() + lane);
     }
-    if let Some(pos) = last_non_byte_scalar(&rem[..split], skip) {
+    if let Some(pos) = last_non_byte_scalar(head, skip) {
       return Some(rem_base + pos);
     }
   } else if let Some(pos) = last_non_byte_scalar(rem, skip) {
@@ -160,13 +158,11 @@ pub fn first_zero(src: &[u8]) -> Option<usize> {
 
 /// Copies the bitwise complement of `src` into `dst` using `fearless_simd`.
 ///
-/// Processes the common prefix of `src` and `dst`.
+/// Requires `dst.len() == src.len()`.
 #[inline]
 pub fn invert_copy(src: &[u8], dst: &mut [u8]) {
-  let n = src.len().min(dst.len());
-  let src = &src[..n];
-  let dst = &mut dst[..n];
-  if n < 16 {
+  debug_assert_eq!(src.len(), dst.len());
+  if src.len() < 16 {
     invert_copy_scalar(src, dst);
     return;
   }

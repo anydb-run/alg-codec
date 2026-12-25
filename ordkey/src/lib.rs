@@ -20,8 +20,8 @@ mod simd;
 mod sink;
 
 pub use bytes::{
-  decode_bytes, decode_bytes_desc, encode_bytes, encode_bytes_desc, encode_bytes_desc_prefix,
-  encode_bytes_prefix,
+  decode_bytes, decode_bytes_cow, decode_bytes_desc, decode_bytes_desc_into, decode_bytes_into,
+  encode_bytes, encode_bytes_desc, encode_bytes_desc_prefix, encode_bytes_prefix,
 };
 pub use cursor::KeyCursor;
 pub use error::Error;
