@@ -28,7 +28,7 @@ pub(crate) fn expect_tag(r: &mut Reader<'_>, expected: u8) -> Result<()> {
 /// Decodes the `Int16` column count and every column of one `TupleData`.
 pub(crate) fn decode_tuple_data<'a>(r: &mut Reader<'a>) -> Result<TupleData<'a>> {
   let col_cnt = check_field_count(r.i16()?, "tuple column count")?;
-  let mut col_li = Vec::with_capacity(col_cnt.min(r.remaining() / 5));
+  let mut col_li = Vec::with_capacity(col_cnt.min(r.remaining()));
   for _ in 0..col_cnt {
     col_li.push(match r.u8()? {
       b'n' => TupleValue::Null,
@@ -51,7 +51,10 @@ pub(crate) fn decode_tuple_data<'a>(r: &mut Reader<'a>) -> Result<TupleData<'a>>
 
 /// Appends one `TupleData` without its `'N'`, `'K'`, or `'O'` marker.
 pub(crate) fn encode_tuple_data(tuple: &TupleData<'_>, out: &mut Vec<u8>) -> Result<()> {
-  write::i16(out, write::count_i16(tuple.col_li.len())?);
+  write::i16(
+    out,
+    write::field_count_i16(tuple.col_li.len(), "tuple column count")?,
+  );
   for value in &tuple.col_li {
     match value {
       TupleValue::Null => write::u8(out, b'n'),

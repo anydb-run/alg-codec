@@ -91,14 +91,33 @@ fn date_bc_leap_infinity_and_leading_plus_validation() -> Result<()> {
   assert_eq!(PgDate::PosInfinity.to_unix_day_sentinel(), i32::MAX);
   assert_eq!(PgDate::NegInfinity.to_unix_day_sentinel(), i32::MIN);
 
-  // Finite dates colliding with i32 Unix-day sentinels are rejected.
-  for sentinel_collision in ["5881580-07-11", "5877642-06-23 BC"] {
-    assert_eq!(parse_date(sentinel_collision), Err(Error::OutOfRange));
+  // Finite dates colliding with either Unix or PG infinity sentinels (or
+  // overflowing PG-epoch `i32` subtraction) are rejected so parsed finite dates
+  // always encode cleanly.
+  for sentinel_collision in [
+    "5881580-07-11",
+    "5877642-06-23 BC",
+    "5877642-06-24 BC",
+    "5877612-06-21 BC",
+    "5877612-06-22 BC",
+  ] {
+    assert_eq!(
+      parse_date(sentinel_collision),
+      Err(Error::OutOfRange),
+      "{sentinel_collision}"
+    );
   }
-  assert_eq!(
-    parse_date("5877642-06-24 BC")?,
-    PgDate::Finite(i32::MIN + 1)
-  );
+  let mut wire = Vec::new();
+  let min_pg_date = parse_date("5877612-06-23 BC")?;
+  assert_eq!(min_pg_date, PgDate::Finite(-2_147_472_690));
+  encode_date(min_pg_date, &mut wire)?;
+  assert_eq!(decode_date(&wire)?, min_pg_date);
+
+  wire.clear();
+  let max_unix_date = parse_date("5881580-07-10")?;
+  assert_eq!(max_unix_date, PgDate::Finite(i32::MAX - 1));
+  encode_date(max_unix_date, &mut wire)?;
+  assert_eq!(decode_date(&wire)?, max_unix_date);
   Ok(())
 }
 
@@ -114,6 +133,7 @@ fn time_end_of_day_fraction_truncation_and_leading_plus() -> Result<()> {
   // Beyond six fractional digits must truncate without rounding.
   assert_eq!(parse_time("12:34:56.123456999")?, 45_296_123_456);
   assert_eq!(parse_time("01:02:03.5")?, 3_723_500_000);
+  assert_eq!(parse_time("12:30:00.5")?, 45_000_500_000);
 
   for bad in [
     "-00:00:01",
@@ -123,6 +143,8 @@ fn time_end_of_day_fraction_truncation_and_leading_plus() -> Result<()> {
     "12:30:+00",
     "12:30:00.+1",
     "12:30:00.",
+    "12:30.5",
+    "02:03.5",
     "12",
     "24:00:00.5",
     "24:00:01",
@@ -186,8 +208,8 @@ fn timestamp_and_timestamptz_bc_infinity_offset_and_fraction() -> Result<()> {
   // 1 BC vs 1 AD: year 0 is a leap year (366 days difference).
   let bc = parse_timestamp("0001-01-01 00:00:00 BC")?;
   let ad = parse_timestamp("0001-01-01 00:00:00")?;
-  let (PgTimestamp::Finite(bc_us), PgTimestamp::Finite(ad_us)) = (bc, ad) else {
-    panic!("expected finite timestamps");
+  let (Some(bc_us), Some(ad_us)) = (bc.finite(), ad.finite()) else {
+    return Err(Error::InvalidTimestamp);
   };
   assert_eq!(ad_us - bc_us, 366 * MICRO_PER_DAY);
 
@@ -235,6 +257,7 @@ fn timestamp_and_timestamptz_bc_infinity_offset_and_fraction() -> Result<()> {
     "+2024-01-01 00:00:00",
     "2024-01-01 +12:00:00",
     "2024-01-01 12:+00:00",
+    "2024-01-01 12:30.5",
     "2018-01-01 12:00:00++1:+2",
     "2024-01-01 12:00:00+16:00",
     "99999999999999999-03-01 00:00:00",
@@ -243,6 +266,24 @@ fn timestamp_and_timestamptz_bc_infinity_offset_and_fraction() -> Result<()> {
     assert!(parse_timestamp(bad).is_err(), "{bad}");
     assert!(parse_timestamp_tz(bad).is_err(), "{bad}");
   }
+
+  // PG-epoch `i64::MIN` sentinel boundary and its +1 microsecond successor.
+  assert_eq!(
+    parse_timestamp("290279-12-22 19:59:05.224192 BC"),
+    Err(Error::OutOfRange)
+  );
+  assert_eq!(
+    parse_timestamp_tz("290279-12-22 19:59:05.224192 BC+00:00"),
+    Err(Error::OutOfRange)
+  );
+  let min_pg_ts = parse_timestamp("290279-12-22 19:59:05.224193 BC")?;
+  assert_eq!(
+    parse_timestamp_tz("290279-12-22 19:59:05.224193 BC+00:00")?,
+    min_pg_ts
+  );
+  let mut wire = Vec::new();
+  encode_timestamp(min_pg_ts, &mut wire)?;
+  assert_eq!(decode_timestamp(&wire)?, min_pg_ts);
   Ok(())
 }
 
@@ -271,6 +312,14 @@ fn interval_units_ms_us_signed_display_and_checked_overflow() -> Result<()> {
       month: 0,
       day: 0,
       micro: 253_039,
+    }
+  );
+  assert_eq!(
+    parse_interval("02:03:00.5")?,
+    PgInterval {
+      month: 0,
+      day: 0,
+      micro: 7_380_500_000,
     }
   );
   assert_eq!(
@@ -305,6 +354,7 @@ fn interval_units_ms_us_signed_display_and_checked_overflow() -> Result<()> {
     "days",
     "1 2 days",
     "1 01:02:03",
+    "02:03.5",
     "1 day 12:+00:00",
     "1 day 12:00:+00",
     "1 fortnight",

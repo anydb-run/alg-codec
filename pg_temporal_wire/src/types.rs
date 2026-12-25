@@ -123,6 +123,21 @@ impl PgDate {
     }
   }
 
+  /// Validates a finite Unix-epoch day count against both Unix and
+  /// PostgreSQL infinity sentinels and returns the corresponding PG-epoch day.
+  #[inline]
+  pub(crate) const fn validate_unix_day(unix_day: i32) -> Result<i32> {
+    if unix_day == i32::MIN || unix_day == i32::MAX {
+      return Err(Error::OutOfRange);
+    }
+    match unix_day.checked_sub(PG_EPOCH_UNIX_DAY) {
+      Some(pg_day) if pg_day != PG_DATE_NEG_INFINITY && pg_day != PG_DATE_POS_INFINITY => {
+        Ok(pg_day)
+      }
+      _ => Err(Error::OutOfRange),
+    }
+  }
+
   /// Converts this date to PostgreSQL's `2000-01-01`-based day count or wire
   /// infinity sentinel.
   #[inline]
@@ -130,12 +145,7 @@ impl PgDate {
     match self {
       Self::NegInfinity => Ok(PG_DATE_NEG_INFINITY),
       Self::PosInfinity => Ok(PG_DATE_POS_INFINITY),
-      Self::Finite(unix_day) => match unix_day.checked_sub(PG_EPOCH_UNIX_DAY) {
-        Some(pg_day) if pg_day != PG_DATE_NEG_INFINITY && pg_day != PG_DATE_POS_INFINITY => {
-          Ok(pg_day)
-        }
-        _ => Err(Error::OutOfRange),
-      },
+      Self::Finite(unix_day) => Self::validate_unix_day(unix_day),
     }
   }
 
@@ -147,10 +157,11 @@ impl PgDate {
       PG_DATE_NEG_INFINITY => Ok(Self::NegInfinity),
       PG_DATE_POS_INFINITY => Ok(Self::PosInfinity),
       finite => match finite.checked_add(PG_EPOCH_UNIX_DAY) {
-        Some(unix_day) if unix_day != i32::MIN && unix_day != i32::MAX => {
-          Ok(Self::Finite(unix_day))
-        }
-        _ => Err(Error::OutOfRange),
+        Some(unix_day) => match Self::validate_unix_day(unix_day) {
+          Ok(_) => Ok(Self::Finite(unix_day)),
+          Err(err) => Err(err),
+        },
+        None => Err(Error::OutOfRange),
       },
     }
   }
@@ -188,6 +199,24 @@ impl PgTimestamp {
     !matches!(self, Self::Finite(_))
   }
 
+  /// Validates a finite Unix-epoch microsecond count against both Unix and
+  /// PostgreSQL infinity sentinels and returns the corresponding PG-epoch
+  /// microsecond count.
+  #[inline]
+  pub(crate) const fn validate_unix_micro(unix_micro: i64) -> Result<i64> {
+    if unix_micro == i64::MIN || unix_micro == i64::MAX {
+      return Err(Error::OutOfRange);
+    }
+    match unix_micro.checked_sub(PG_EPOCH_UNIX_MICRO) {
+      Some(pg_micro)
+        if pg_micro != PG_TIMESTAMP_NEG_INFINITY && pg_micro != PG_TIMESTAMP_POS_INFINITY =>
+      {
+        Ok(pg_micro)
+      }
+      _ => Err(Error::OutOfRange),
+    }
+  }
+
   /// Converts this timestamp to PostgreSQL's `2000-01-01T00:00:00Z`-based
   /// microsecond count or wire infinity sentinel.
   #[inline]
@@ -195,14 +224,7 @@ impl PgTimestamp {
     match self {
       Self::NegInfinity => Ok(PG_TIMESTAMP_NEG_INFINITY),
       Self::PosInfinity => Ok(PG_TIMESTAMP_POS_INFINITY),
-      Self::Finite(unix_micro) => match unix_micro.checked_sub(PG_EPOCH_UNIX_MICRO) {
-        Some(pg_micro)
-          if pg_micro != PG_TIMESTAMP_NEG_INFINITY && pg_micro != PG_TIMESTAMP_POS_INFINITY =>
-        {
-          Ok(pg_micro)
-        }
-        _ => Err(Error::OutOfRange),
-      },
+      Self::Finite(unix_micro) => Self::validate_unix_micro(unix_micro),
     }
   }
 
@@ -214,10 +236,11 @@ impl PgTimestamp {
       PG_TIMESTAMP_NEG_INFINITY => Ok(Self::NegInfinity),
       PG_TIMESTAMP_POS_INFINITY => Ok(Self::PosInfinity),
       finite => match finite.checked_add(PG_EPOCH_UNIX_MICRO) {
-        Some(unix_micro) if unix_micro != i64::MIN && unix_micro != i64::MAX => {
-          Ok(Self::Finite(unix_micro))
-        }
-        _ => Err(Error::OutOfRange),
+        Some(unix_micro) => match Self::validate_unix_micro(unix_micro) {
+          Ok(_) => Ok(Self::Finite(unix_micro)),
+          Err(err) => Err(err),
+        },
+        None => Err(Error::OutOfRange),
       },
     }
   }

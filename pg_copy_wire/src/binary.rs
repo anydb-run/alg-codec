@@ -238,10 +238,8 @@ impl BinaryReader {
       return Ok(false);
     }
     if field_cnt < 0 {
-      return Err(Error::ColumnCountMismatch {
-        expected: col_cnt,
-        actual: 0,
-      });
+      out.clear();
+      return Err(Error::NegativeColumnCount(field_cnt));
     }
     let actual = usize::from(field_cnt.cast_unsigned());
     if actual != col_cnt {
@@ -270,7 +268,10 @@ impl BinaryReader {
         out.clear();
         return Err(Error::NegativeFieldLength(len));
       }
-      let size = usize::try_from(len).map_err(|_| Error::FieldLengthOverflow)?;
+      let Ok(size) = usize::try_from(len) else {
+        out.clear();
+        return Err(Error::FieldLengthOverflow);
+      };
       let Some(end) = cursor.checked_add(size) else {
         out.clear();
         return Err(Error::FieldLengthOverflow);

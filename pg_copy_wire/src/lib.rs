@@ -23,5 +23,5 @@ pub const PG_COPY_SIGNATURE: &[u8; 11] = b"PGCOPY\n\xff\r\n\0";
 /// Fixed length in bytes of the binary `COPY` header before any extension area.
 pub const PG_COPY_HEADER_LEN: usize = 19;
 
-/// Critical flag mask of the binary `COPY` header (`bits 17..=31`, clearing obsolete bit 16).
-pub const COPY_CRITICAL_FLAG_MASK: u32 = 0xFFFE_0000;
+/// Critical flag mask of the binary `COPY` header (`bits 16..=31`, rejecting unsupported flags including `WITH OIDS`).
+pub const COPY_CRITICAL_FLAG_MASK: u32 = 0xFFFF_0000;

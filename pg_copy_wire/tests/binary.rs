@@ -17,12 +17,12 @@ fn make_sample_stream(flags: u32, ext: &[u8]) -> Result<Vec<u8>, Error> {
 }
 
 #[test]
-fn header_flags_accept_with_oids_and_reject_critical_bits() -> TestResult {
-  assert_eq!(COPY_CRITICAL_FLAG_MASK, 0xFFFE_0000);
+fn header_flags_accept_non_critical_and_reject_critical_bits() -> TestResult {
+  assert_eq!(COPY_CRITICAL_FLAG_MASK, 0xFFFF_0000);
   assert_eq!(PG_COPY_HEADER_LEN, 19);
 
-  // Bit 16 (legacy WITH OIDS = 0x0001_0000) and lower non-critical bits must pass.
-  for flags in [0_u32, 0x0000_0001, 0x0000_FFFF, 0x0001_0000, 0x0001_FFFF] {
+  // Lower 16 non-critical bits must pass.
+  for flags in [0_u32, 0x0000_0001, 0x0000_FFFF] {
     let stream = make_sample_stream(flags, b"ext-hdr")?;
     let mut reader = BinaryReader::new();
     let header = reader
@@ -44,8 +44,15 @@ fn header_flags_accept_with_oids_and_reject_critical_bits() -> TestResult {
     );
   }
 
-  // Critical bits (17..=31, including bit 31) must be rejected by both reader and writer.
-  for bad_flags in [0x0002_0000_u32, 0x0003_0000, 0x8000_0000, 0xFFFE_0000] {
+  // Critical bits (16..=31, including legacy WITH OIDS 0x0001_0000 and bit 31) must be rejected.
+  for bad_flags in [
+    0x0001_0000_u32,
+    0x0001_FFFF,
+    0x0002_0000,
+    0x8000_0000,
+    0xFFFE_0000,
+    0xFFFF_0000,
+  ] {
     assert_eq!(
       BinaryWriter::write_header_with(&mut Vec::new(), bad_flags, &[]),
       Err(Error::UnsupportedCriticalFlags(bad_flags))
@@ -75,7 +82,7 @@ fn header_flags_accept_with_oids_and_reject_critical_bits() -> TestResult {
 
 #[test]
 fn arbitrary_byte_chunk_splitting_with_compaction() -> TestResult {
-  let stream = make_sample_stream(0x0001_0000, b"abcd")?;
+  let stream = make_sample_stream(0x0000_0001, b"abcd")?;
 
   // Single-byte feeding without compaction.
   let mut reader = BinaryReader::new();
@@ -230,17 +237,33 @@ fn zero_column_and_error_cases() -> TestResult {
     })
   );
 
-  // Negative field length < -1.
+  // Negative column count < -1 returns exact NegativeColumnCount and clears out.
+  let mut neg_col = Vec::new();
+  BinaryWriter::write_header(&mut neg_col);
+  neg_col.extend_from_slice(&(-2_i16).to_be_bytes());
+  let mut reader = BinaryReader::new();
+  let _ = reader.poll_header(&neg_col)?.ok_or("missing header")?;
+  let mut err_buf = vec![Some(b"stale".as_slice())];
+  assert_eq!(
+    reader.next_row_into(&neg_col, 1, &mut err_buf),
+    Err(Error::NegativeColumnCount(-2))
+  );
+  assert!(err_buf.is_empty());
+
+  // Negative field length < -1 after a valid column still clears out.
   let mut bad_len = Vec::new();
   BinaryWriter::write_header(&mut bad_len);
-  bad_len.extend_from_slice(&1_i16.to_be_bytes());
+  bad_len.extend_from_slice(&2_i16.to_be_bytes());
+  bad_len.extend_from_slice(&1_i32.to_be_bytes());
+  bad_len.push(b'x');
   bad_len.extend_from_slice(&(-2_i32).to_be_bytes());
   let mut reader = BinaryReader::new();
   let _ = reader.poll_header(&bad_len)?.ok_or("missing header")?;
   assert_eq!(
-    reader.next_row(&bad_len, 1),
+    reader.next_row_into(&bad_len, 2, &mut err_buf),
     Err(Error::NegativeFieldLength(-2))
   );
+  assert!(err_buf.is_empty());
 
   Ok(())
 }

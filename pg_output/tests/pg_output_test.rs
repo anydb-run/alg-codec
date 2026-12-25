@@ -158,32 +158,19 @@ fn pgoutput_v1_round_trip() -> Result<()> {
     flag: 1,
     lsn: 42,
     prefix: "anydb",
-    content: Some(b"payload"),
+    content: b"payload",
   };
   let raw = pg_round_trip(version, &message)?;
   assert_eq!(raw[0], b'M');
 
-  // An absent logical message body is encoded with a zero length; PostgreSQL
-  // never writes a negative payload length here.
-  let null_message = PgOutputMsg::Message {
+  let empty_message = PgOutputMsg::Message {
     stream_xid: None,
     flag: 0,
     lsn: 43,
     prefix: "anydb",
-    content: None,
+    content: b"",
   };
-  let mut null_wire = Vec::new();
-  null_message.encode(version, &mut null_wire)?;
-  assert_eq!(
-    PgOutputMsg::parse(version, &null_wire)?,
-    PgOutputMsg::Message {
-      stream_xid: None,
-      flag: 0,
-      lsn: 43,
-      prefix: "anydb",
-      content: Some(b""),
-    }
-  );
+  pg_round_trip(version, &empty_message)?;
 
   let relation = relation_msg();
   let raw = pg_round_trip(version, &relation)?;
@@ -331,7 +318,7 @@ fn pgoutput_v2_to_v4_streaming_round_trip() -> Result<()> {
     flag: 1,
     lsn: 44,
     prefix: "anydb",
-    content: Some(b"streamed"),
+    content: b"streamed",
   };
   let msg_raw = pg_round_trip_mode(version, true, &streamed_message)?;
   assert_eq!(&msg_raw[1..5], &9_u32.to_be_bytes());
@@ -720,26 +707,17 @@ fn malformed_tags_counts_and_strings_are_rejected() {
     })
   ));
 
-  // Over-limit truncate relation count.
-  let mut huge_trunc = vec![b'T'];
-  huge_trunc.extend_from_slice(&2_000_u32.to_be_bytes());
-  assert!(matches!(
-    PgOutputMsg::parse(PgOutputVersion::V1, &huge_trunc),
-    Err(Error::LengthLimit {
-      what: "truncate relation count",
-      len: 2_000
-    })
-  ));
-
-  // Negative logical message length (-1 is disallowed for text/binary tuple and < -1 for message).
-  let mut bad_msg = vec![b'M', 0];
-  bad_msg.extend_from_slice(&1_u64.to_be_bytes());
-  bad_msg.extend_from_slice(b"p\0");
-  bad_msg.extend_from_slice(&(-2_i32).to_be_bytes());
-  assert!(matches!(
-    PgOutputMsg::parse(PgOutputVersion::V1, &bad_msg),
-    Err(Error::BadNumber("logical message length", -2))
-  ));
+  // Negative logical message length (-1 and < -1) is rejected.
+  for bad_len in [-1_i32, -2_i32] {
+    let mut bad_msg = vec![b'M', 0];
+    bad_msg.extend_from_slice(&1_u64.to_be_bytes());
+    bad_msg.extend_from_slice(b"p\0");
+    bad_msg.extend_from_slice(&bad_len.to_be_bytes());
+    assert!(matches!(
+      PgOutputMsg::parse(PgOutputVersion::V1, &bad_msg),
+      Err(Error::BadNumber("logical message length", len)) if len == i64::from(bad_len)
+    ));
+  }
 
   // Null length (-1) inside tuple text value is rejected.
   let mut bad_tuple = vec![b'I'];

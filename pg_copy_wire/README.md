@@ -4,7 +4,7 @@ Zero-runtime PostgreSQL COPY binary, text, and CSV streaming wire codec shared a
 
 ## Capabilities
 
-- Binary COPY framing via `BinaryReader` and `BinaryWriter`, enforcing `COPY_CRITICAL_FLAG_MASK = 0xFFFE_0000` (accepting obsolete `WITH OIDS` bit 16 while rejecting critical bits 17..=31), skipping header extensions, and supporting allocation-free `next_row_into` reuse.
+- Binary COPY framing via `BinaryReader` and `BinaryWriter`, enforcing `COPY_CRITICAL_FLAG_MASK = 0xFFFF_0000` (rejecting critical bits 16..=31 including legacy `WITH OIDS`), skipping header extensions, and supporting allocation-free `next_row_into` reuse.
 - Streaming text and CSV framing via `TextCopyDecoder` backed by `record_boundary::Scanner`, recognizing standalone `\.` end-of-data markers, optional `HEADER` skipping, backslash/octal/hex text escapes via `pg_bytea::hex_digit`, CSV quoted fields with embedded newlines, and `FORCE_NULL` / `FORCE_NOT_NULL` overrides.
 - Reusable zero-copy `CopyField<'a>` output (borrowing plain slices directly from the caller buffer) and strictly allocation-free `TextRowBuf` decoding.
 - Text and CSV field/row writers (`write_text_field`, `write_csv_field`, `write_copy_row`).

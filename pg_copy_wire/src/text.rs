@@ -115,6 +115,120 @@ impl TextRowBuf {
   }
 }
 
+/// Static-dispatch sink shared by borrowed (`CopyField`) and pooled (`TextRowBuf`) decoders.
+pub(crate) trait FieldSink<'a> {
+  type Mark: Copy;
+
+  fn clear_row(&mut self);
+  fn begin_field(&mut self, input_start: usize) -> Self::Mark;
+  fn skip_leading(&mut self, mark: &mut Self::Mark, new_input_start: usize);
+  fn materialize_buf(
+    &mut self,
+    mark: Self::Mark,
+    line: &'a [u8],
+    prefix_end: usize,
+  ) -> &mut Vec<u8>;
+  fn push_byte(&mut self, byte: u8);
+  fn field_bytes(&self, mark: Self::Mark, line: &'a [u8], borrowed_end: usize) -> &[u8];
+  fn finish_null(&mut self, mark: Self::Mark);
+  fn finish_value(&mut self, mark: Self::Mark, line: &'a [u8], borrowed_end: usize);
+}
+
+struct BorrowFieldSink<'row, 'a> {
+  out: &'row mut Vec<CopyField<'a>>,
+  scratch: Option<Vec<u8>>,
+}
+
+impl<'row, 'a> BorrowFieldSink<'row, 'a> {
+  fn new(out: &'row mut Vec<CopyField<'a>>) -> Self {
+    Self { out, scratch: None }
+  }
+}
+
+impl<'a> FieldSink<'a> for BorrowFieldSink<'_, 'a> {
+  type Mark = usize;
+
+  fn clear_row(&mut self) {
+    self.out.clear();
+    self.scratch = None;
+  }
+
+  fn begin_field(&mut self, input_start: usize) -> usize {
+    self.scratch = None;
+    input_start
+  }
+
+  fn skip_leading(&mut self, mark: &mut usize, new_input_start: usize) {
+    *mark = new_input_start;
+  }
+
+  fn materialize_buf(&mut self, mark: usize, line: &'a [u8], prefix_end: usize) -> &mut Vec<u8> {
+    self
+      .scratch
+      .get_or_insert_with(|| line[mark..prefix_end].to_vec())
+  }
+
+  fn push_byte(&mut self, byte: u8) {
+    if let Some(buf) = self.scratch.as_mut() {
+      buf.push(byte);
+    }
+  }
+
+  fn field_bytes(&self, mark: usize, line: &'a [u8], borrowed_end: usize) -> &[u8] {
+    self.scratch.as_deref().unwrap_or(&line[mark..borrowed_end])
+  }
+
+  fn finish_null(&mut self, _mark: usize) {
+    self.scratch = None;
+    self.out.push(None);
+  }
+
+  fn finish_value(&mut self, mark: usize, line: &'a [u8], borrowed_end: usize) {
+    if let Some(buf) = self.scratch.take() {
+      self.out.push(Some(Cow::Owned(buf)));
+    } else {
+      self
+        .out
+        .push(Some(Cow::Borrowed(&line[mark..borrowed_end])));
+    }
+  }
+}
+
+impl<'a> FieldSink<'a> for TextRowBuf {
+  type Mark = usize;
+
+  fn clear_row(&mut self) {
+    self.clear();
+  }
+
+  fn begin_field(&mut self, _input_start: usize) -> usize {
+    self.data.len()
+  }
+
+  fn skip_leading(&mut self, _mark: &mut usize, _new_input_start: usize) {}
+
+  fn materialize_buf(&mut self, _mark: usize, _line: &'a [u8], _prefix_end: usize) -> &mut Vec<u8> {
+    &mut self.data
+  }
+
+  fn push_byte(&mut self, byte: u8) {
+    self.data.push(byte);
+  }
+
+  fn field_bytes(&self, mark: usize, _line: &'a [u8], _borrowed_end: usize) -> &[u8] {
+    &self.data[mark..]
+  }
+
+  fn finish_null(&mut self, mark: usize) {
+    self.data.truncate(mark);
+    self.span_li.push(None);
+  }
+
+  fn finish_value(&mut self, mark: usize, _line: &'a [u8], _borrowed_end: usize) {
+    self.span_li.push(Some((mark, self.data.len())));
+  }
+}
+
 /// Incremental text and CSV `COPY` decoder backed by [`record_boundary::Scanner`].
 #[derive(Debug, Clone)]
 pub struct TextCopyDecoder {
@@ -124,8 +238,8 @@ pub struct TextCopyDecoder {
   pub(crate) quote: u8,
   pub(crate) escape: u8,
   header: bool,
-  pub(crate) force_null_flag_li: Vec<bool>,
-  pub(crate) force_not_null_flag_li: Vec<bool>,
+  pub(crate) force_null_col_li: Vec<u32>,
+  pub(crate) force_not_null_col_li: Vec<u32>,
   scanner: Scanner,
   pos: usize,
   scan_pos: usize,
@@ -149,8 +263,8 @@ impl TextCopyDecoder {
       quote: opt.quote,
       escape: opt.escape,
       header: opt.header,
-      force_null_flag_li: Vec::new(),
-      force_not_null_flag_li: Vec::new(),
+      force_null_col_li: Vec::new(),
+      force_not_null_col_li: Vec::new(),
       scanner,
       pos: 0,
       scan_pos: 0,
@@ -162,14 +276,14 @@ impl TextCopyDecoder {
   /// Marks zero-based column indices where quoted `NULL` strings still decode as `NULL` in CSV.
   #[must_use]
   pub fn with_force_null(mut self, col_idx_li: &[u32]) -> Self {
-    self.force_null_flag_li = build_flag_li(col_idx_li);
+    self.force_null_col_li = build_sorted_cols(col_idx_li);
     self
   }
 
   /// Marks zero-based column indices where unquoted `NULL` strings decode as literal text in CSV.
   #[must_use]
   pub fn with_force_not_null(mut self, col_idx_li: &[u32]) -> Self {
-    self.force_not_null_flag_li = build_flag_li(col_idx_li);
+    self.force_not_null_col_li = build_sorted_cols(col_idx_li);
     self
   }
 
@@ -186,7 +300,7 @@ impl TextCopyDecoder {
     }
   }
 
-  /// Returns `true` after a standalone `\.` end-of-data marker has been encountered.
+  /// Returns `true` after a standalone `\.` end-of-data marker has been encountered in text mode.
   #[must_use]
   pub const fn ended(&self) -> bool {
     self.ended
@@ -200,8 +314,8 @@ impl TextCopyDecoder {
 
   /// Resets both the record start and incremental scan cursor after manual buffer compaction.
   ///
-  /// The caller must subtract `consumed()` from `buf` before calling this, and must not
-  /// drop unconsumed bytes already scanned ahead of `consumed()`.
+  /// The caller must drop `drained` bytes from the front of the same buffer previously
+  /// scanned by this decoder and must not discard unconsumed bytes ahead of `consumed()`.
   pub fn reset_cursor(&mut self, drained: usize) {
     self.pos = self.pos.saturating_sub(drained);
     self.scan_pos = self.scan_pos.saturating_sub(drained);
@@ -209,13 +323,13 @@ impl TextCopyDecoder {
 
   /// Drains all consumed bytes from `buf` and shifts internal scan offsets accordingly.
   ///
-  /// Returns the number of drained bytes.
+  /// Returns the number of drained bytes. The caller must pass the same staging buffer
+  /// previously fed to this decoder.
   pub fn drain_consumed(&mut self, buf: &mut Vec<u8>) -> usize {
     let drained = self.pos.min(buf.len());
     if drained > 0 {
       buf.drain(..drained);
-      self.pos -= drained;
-      self.scan_pos -= drained;
+      self.reset_cursor(drained);
     }
     drained
   }
@@ -229,7 +343,8 @@ impl TextCopyDecoder {
     buf: &'a [u8],
     out_field_li: &mut Vec<CopyField<'a>>,
   ) -> Result<bool> {
-    self.step_into(buf, false, out_field_li)
+    let mut sink = BorrowFieldSink::new(out_field_li);
+    self.step_with(buf, false, &mut sink)
   }
 
   /// Decodes the next record at end-of-stream, accepting a final record without trailing `\n`.
@@ -238,17 +353,18 @@ impl TextCopyDecoder {
     buf: &'a [u8],
     out_field_li: &mut Vec<CopyField<'a>>,
   ) -> Result<bool> {
-    self.step_into(buf, true, out_field_li)
+    let mut sink = BorrowFieldSink::new(out_field_li);
+    self.step_with(buf, true, &mut sink)
   }
 
   /// Decodes the next complete `\n`-terminated record into `out`, reusing `out`'s buffers.
   pub fn next_record_buf_into(&mut self, buf: &[u8], out: &mut TextRowBuf) -> Result<bool> {
-    self.step_buf_into(buf, false, out)
+    self.step_with(buf, false, out)
   }
 
   /// Decodes the next record at end-of-stream into `out`, reusing `out`'s buffers.
   pub fn next_record_final_buf_into(&mut self, buf: &[u8], out: &mut TextRowBuf) -> Result<bool> {
-    self.step_buf_into(buf, true, out)
+    self.step_with(buf, true, out)
   }
 
   fn next_framed_body<'a>(&mut self, buf: &'a [u8], final_chunk: bool) -> Option<&'a [u8]> {
@@ -278,65 +394,42 @@ impl TextCopyDecoder {
     let record = &buf[self.pos..record_end];
     self.pos = record_end;
     let body = record.strip_suffix(b"\n").unwrap_or(record);
-    if body == b"\\." || body == b"\\.\r" {
+    if !self.csv && (body == b"\\." || body == b"\\.\r") {
       self.ended = true;
       return None;
     }
     Some(body)
   }
 
-  fn step_into<'a>(
+  fn step_with<'a, S: FieldSink<'a>>(
     &mut self,
     buf: &'a [u8],
     final_chunk: bool,
-    out_field_li: &mut Vec<CopyField<'a>>,
+    sink: &mut S,
   ) -> Result<bool> {
-    out_field_li.clear();
+    sink.clear_row();
     loop {
       let Some(body) = self.next_framed_body(buf, final_chunk) else {
         return Ok(false);
       };
       if self.header && !self.header_done {
         if self.csv {
-          self.decode_csv_record(body, out_field_li)?;
-          out_field_li.clear();
+          self.decode_csv_with(body, sink)?;
+          sink.clear_row();
         }
         self.header_done = true;
         continue;
       }
       if self.csv {
-        self.decode_csv_record(body, out_field_li)?;
+        self.decode_csv_with(body, sink)?;
       } else {
-        self.decode_text_record(body, out_field_li);
+        self.decode_text_with(body, sink);
       }
       return Ok(true);
     }
   }
 
-  fn step_buf_into(&mut self, buf: &[u8], final_chunk: bool, out: &mut TextRowBuf) -> Result<bool> {
-    out.clear();
-    loop {
-      let Some(body) = self.next_framed_body(buf, final_chunk) else {
-        return Ok(false);
-      };
-      if self.header && !self.header_done {
-        if self.csv {
-          self.decode_csv_into_buf(body, out)?;
-          out.clear();
-        }
-        self.header_done = true;
-        continue;
-      }
-      if self.csv {
-        self.decode_csv_into_buf(body, out)?;
-      } else {
-        self.decode_text_into_buf(body, out);
-      }
-      return Ok(true);
-    }
-  }
-
-  fn decode_text_record<'a>(&self, line: &'a [u8], out_field_li: &mut Vec<CopyField<'a>>) {
+  fn decode_text_with<'a, S: FieldSink<'a>>(&self, line: &'a [u8], sink: &mut S) {
     let mut pos = 0_usize;
     let delimiter = self.delimiter;
     let can_fast_null = !self.null_bytes.is_empty() && !self.null_bytes.contains(&delimiter);
@@ -349,18 +442,20 @@ impl TextCopyDecoder {
         let after = pos.saturating_add(self.null_bytes.len());
         match line.get(after) {
           None => {
-            out_field_li.push(None);
+            let mark = sink.begin_field(field_start);
+            sink.finish_null(mark);
             break;
           }
           Some(&b) if b == delimiter => {
-            out_field_li.push(None);
+            let mark = sink.begin_field(field_start);
+            sink.finish_null(mark);
             pos = after.saturating_add(1);
             continue;
           }
           _ => {}
         }
       }
-      let mut unescaped: Option<Vec<u8>> = None;
+      let mark = sink.begin_field(field_start);
       let field_end;
       let hit_delim;
       loop {
@@ -376,74 +471,25 @@ impl TextCopyDecoder {
           break;
         }
         if byte == b'\r' {
-          if unescaped.is_none() {
-            unescaped = Some(line[field_start..pos].to_vec());
-          }
+          let _ = sink.materialize_buf(mark, line, pos);
           pos = pos.saturating_add(1);
           continue;
         }
         if byte == b'\\' {
-          let buf = unescaped.get_or_insert_with(|| line[field_start..pos].to_vec());
+          let esc_pos = pos;
           pos = pos.saturating_add(1);
+          let buf = sink.materialize_buf(mark, line, esc_pos);
           pos = decode_text_escape(line, pos, buf);
           continue;
         }
-        if let Some(buf) = unescaped.as_mut() {
-          buf.push(byte);
-        }
+        sink.push_byte(byte);
         pos = pos.saturating_add(1);
       }
       let raw_slice = &line[field_start..field_end];
       if text_raw_eq(raw_slice, &self.null_bytes) {
-        out_field_li.push(None);
-      } else if let Some(buf) = unescaped {
-        out_field_li.push(Some(Cow::Owned(buf)));
+        sink.finish_null(mark);
       } else {
-        out_field_li.push(Some(Cow::Borrowed(raw_slice)));
-      }
-      if !hit_delim {
-        break;
-      }
-    }
-  }
-
-  fn decode_text_into_buf(&self, line: &[u8], out: &mut TextRowBuf) {
-    let mut pos = 0_usize;
-    let delimiter = self.delimiter;
-    loop {
-      let field_start = pos;
-      let data_start = out.data.len();
-      let field_end;
-      let mut hit_delim = false;
-      loop {
-        let Some(&byte) = line.get(pos) else {
-          field_end = pos;
-          break;
-        };
-        if byte == delimiter {
-          field_end = pos;
-          pos = pos.saturating_add(1);
-          hit_delim = true;
-          break;
-        }
-        if byte == b'\r' {
-          pos = pos.saturating_add(1);
-          continue;
-        }
-        if byte == b'\\' {
-          pos = pos.saturating_add(1);
-          pos = decode_text_escape(line, pos, &mut out.data);
-          continue;
-        }
-        out.data.push(byte);
-        pos = pos.saturating_add(1);
-      }
-      let raw_slice = &line[field_start..field_end];
-      if text_raw_eq(raw_slice, &self.null_bytes) {
-        out.data.truncate(data_start);
-        out.span_li.push(None);
-      } else {
-        out.span_li.push(Some((data_start, out.data.len())));
+        sink.finish_value(mark, line, field_end);
       }
       if !hit_delim {
         break;
@@ -519,21 +565,12 @@ fn text_raw_eq(raw: &[u8], null_bytes: &[u8]) -> bool {
     .eq(null_bytes.iter().copied())
 }
 
-fn build_flag_li(col_idx_li: &[u32]) -> Vec<bool> {
-  let max_idx = col_idx_li
-    .iter()
-    .filter_map(|&idx| usize::try_from(idx).ok())
-    .max();
-  let Some(max_idx) = max_idx else {
+fn build_sorted_cols(col_idx_li: &[u32]) -> Vec<u32> {
+  if col_idx_li.is_empty() {
     return Vec::new();
-  };
-  let mut flag_li = vec![false; max_idx.saturating_add(1)];
-  for &idx in col_idx_li {
-    if let Ok(idx) = usize::try_from(idx)
-      && let Some(slot) = flag_li.get_mut(idx)
-    {
-      *slot = true;
-    }
   }
-  flag_li
+  let mut sorted = col_idx_li.to_vec();
+  sorted.sort_unstable();
+  sorted.dedup();
+  sorted
 }

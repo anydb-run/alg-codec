@@ -123,6 +123,14 @@ pub(crate) fn check_field_count(count: i16, what: &'static str) -> Result<usize>
   Ok(count)
 }
 
+/// Decodes a non-negative `Int32` byte length.
+pub(crate) fn non_neg_len(len: i32, what: &'static str) -> Result<usize> {
+  if len < 0 {
+    return Err(Error::BadNumber(what, i64::from(len)));
+  }
+  usize::try_from(len).map_err(|_| Error::BadNumber(what, i64::from(len)))
+}
+
 /// Decodes an `Int32` length where `-1` means SQL NULL.
 pub(crate) fn nullable_len(len: i32, what: &'static str) -> Result<Option<usize>> {
   match len {
@@ -181,9 +189,12 @@ pub(crate) mod write {
     Ok(())
   }
 
-  /// Converts a collection length into the signed `Int16` count field.
+  /// Validates a column count against [`super::MAX_FIELD_COUNT`] and converts it to `Int16`.
   #[inline]
-  pub(crate) fn count_i16(len: usize) -> Result<i16> {
+  pub(crate) fn field_count_i16(len: usize, what: &'static str) -> Result<i16> {
+    if len > super::MAX_FIELD_COUNT {
+      return Err(Error::LengthLimit { what, len });
+    }
     i16::try_from(len).map_err(|_| Error::TooLarge)
   }
 }

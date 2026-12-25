@@ -243,8 +243,8 @@ pub enum PgOutputMsg<'a> {
     lsn: u64,
     /// Message prefix.
     prefix: &'a str,
-    /// Message content; `None` when the publisher sent a NULL body.
-    content: Option<&'a [u8]>,
+    /// Message payload bytes.
+    content: &'a [u8],
   },
   /// Extension type announcement (`'Y'`).
   Type {

@@ -31,9 +31,7 @@ pub fn parse_date(text: &str) -> Result<PgDate> {
   let (body, bc) = split_bc(text);
   let day = parse_civil_day(body, bc)?;
   let unix_day = i32::try_from(day).map_err(|_| Error::OutOfRange)?;
-  if unix_day == i32::MIN || unix_day == i32::MAX {
-    return Err(Error::OutOfRange);
-  }
+  PgDate::validate_unix_day(unix_day)?;
   Ok(PgDate::Finite(unix_day))
 }
 
@@ -43,10 +41,6 @@ pub fn parse_date(text: &str) -> Result<PgDate> {
 /// Rejects leading `+`/`-` signs and truncates fractional digits beyond six
 /// places without rounding.
 pub fn parse_time(text: &str) -> Result<i64> {
-  let text = text.trim_ascii();
-  if text.starts_with(['+', '-']) {
-    return Err(Error::InvalidTime);
-  }
   let micro = parse_clock_parts(text, false).ok_or(Error::InvalidTime)?;
   if !(0..=MICRO_PER_DAY).contains(&micro) {
     return Err(Error::InvalidTime);
@@ -79,9 +73,7 @@ pub fn parse_timestamp(text: &str) -> Result<PgTimestamp> {
   }
   let (body, bc, _offset_sec) = parse_timestamp_parts(text)?;
   let micro = parse_local_timestamp_micro(body, bc).ok_or(Error::InvalidTimestamp)?;
-  if micro == i64::MIN || micro == i64::MAX {
-    return Err(Error::OutOfRange);
-  }
+  PgTimestamp::validate_unix_micro(micro)?;
   Ok(PgTimestamp::Finite(micro))
 }
 
@@ -100,9 +92,7 @@ pub fn parse_timestamp_tz(text: &str) -> Result<PgTimestamp> {
     .checked_mul(MICRO_PER_SEC)
     .ok_or(Error::OutOfRange)?;
   let utc_micro = local.checked_sub(offset_micro).ok_or(Error::OutOfRange)?;
-  if utc_micro == i64::MIN || utc_micro == i64::MAX {
-    return Err(Error::OutOfRange);
-  }
+  PgTimestamp::validate_unix_micro(utc_micro)?;
   Ok(PgTimestamp::Finite(utc_micro))
 }
 
@@ -281,7 +271,8 @@ fn parse_clock_parts(text: &str, wide_hour: bool) -> Option<i64> {
   let hour_text = part_iter.next()?;
   let minute_text = part_iter.next()?;
   let second_text = part_iter.next();
-  if part_iter.next().is_some()
+  if (!fraction.is_empty() && second_text.is_none())
+    || part_iter.next().is_some()
     || !is_ascii_digit_run(hour_text)
     || !is_ascii_digit_run(minute_text)
     || minute_text.len() > 2

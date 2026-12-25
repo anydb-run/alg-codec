@@ -18,6 +18,9 @@ pub enum Error {
   /// Binary `COPY` header extension length overflows `usize`.
   #[error("binary COPY header extension overflow")]
   HeaderExtensionOverflow,
+  /// Negative binary `COPY` row column count other than `-1` (`trailer`).
+  #[error("negative binary COPY row column count: {0}")]
+  NegativeColumnCount(i16),
   /// Binary `COPY` row column count does not match the caller expectation.
   #[error("binary COPY row column count mismatch: expected {expected}, got {actual}")]
   ColumnCountMismatch {

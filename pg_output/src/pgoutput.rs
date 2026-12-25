@@ -2,7 +2,7 @@
 
 use crate::{
   OldTuple, PgOutputColumn, PgOutputMsg, PgOutputVersion,
-  buf::{MAX_FIELD_COUNT, Reader, check_field_count, nullable_len, write},
+  buf::{Reader, check_field_count, non_neg_len, write},
   error::{Error, Result},
   util::{decode_tuple_data, encode_old_tuple, encode_tuple_data, expect_tag},
 };
@@ -44,10 +44,8 @@ impl<'a> PgOutputMsg<'a> {
         let flag = r.u8()?;
         let lsn = r.u64()?;
         let prefix = r.cstr()?;
-        let content = match nullable_len(r.i32()?, "logical message length")? {
-          Some(len) => Some(r.take(len)?),
-          None => None,
-        };
+        let len = non_neg_len(r.i32()?, "logical message length")?;
+        let content = r.take(len)?;
         Self::Message {
           stream_xid,
           flag,
@@ -147,12 +145,6 @@ impl<'a> PgOutputMsg<'a> {
         let rel_cnt = r.u32()?;
         let cnt = usize::try_from(rel_cnt)
           .map_err(|_| Error::BadNumber("truncate relation count", i64::from(rel_cnt)))?;
-        if cnt > MAX_FIELD_COUNT {
-          return Err(Error::LengthLimit {
-            what: "truncate relation count",
-            len: cnt,
-          });
-        }
         let opt = r.u8()?;
         let mut rel_id_li = Vec::with_capacity(cnt.min(r.remaining() / 4));
         for _ in 0..cnt {
@@ -318,17 +310,11 @@ impl<'a> PgOutputMsg<'a> {
         write::u8(out, *flag);
         write::u64(out, *lsn);
         write::cstr(out, prefix)?;
-        match content {
-          Some(content) => {
-            write::i32(
-              out,
-              i32::try_from(content.len()).map_err(|_| Error::TooLarge)?,
-            );
-            out.extend_from_slice(content);
-          }
-          // PostgreSQL never writes a negative message length here.
-          None => write::i32(out, 0),
-        }
+        write::i32(
+          out,
+          i32::try_from(content.len()).map_err(|_| Error::TooLarge)?,
+        );
+        out.extend_from_slice(content);
       }
       Self::Type {
         stream_xid,
@@ -356,7 +342,10 @@ impl<'a> PgOutputMsg<'a> {
         write::cstr(out, nspname)?;
         write::cstr(out, relname)?;
         write::u8(out, *replica_identity);
-        write::i16(out, write::count_i16(col_li.len())?);
+        write::i16(
+          out,
+          write::field_count_i16(col_li.len(), "relation column count")?,
+        );
         for col in col_li {
           write::u8(out, col.flag);
           write::cstr(out, col.name)?;
