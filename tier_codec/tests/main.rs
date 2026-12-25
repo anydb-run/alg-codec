@@ -627,8 +627,7 @@ fn crc_frame_roundtrip_and_corruption_guards() {
   let compressible = b"framed-lz4-payload-0123456789abcdef-".repeat(64);
   for magic in [&b""[..], &b"TCF1"[..]] {
     for payload in [&b""[..], &b"short"[..], compressible.as_slice()] {
-      let frame =
-        pack_crc_frame(magic, TierProfile::Hot, payload, 64 * 1024, test_crc32).unwrap();
+      let frame = pack_crc_frame(magic, TierProfile::Hot, payload, 64 * 1024, test_crc32).unwrap();
       assert!(frame.starts_with(magic));
       let decoded = unpack_crc_frame(magic, &frame, 64 * 1024, test_crc32).unwrap();
       assert_eq!(decoded, payload);
