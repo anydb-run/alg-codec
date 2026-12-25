@@ -65,22 +65,14 @@ fn scan_inner(src: &str) -> Result<Vec<Item<'_>>> {
       // Official semantics: after removing blank lines and comments, adjacent `>` lines at the same indent merge into one value (`line_iter` already skips blank lines
       // and comments, so no physical-adjacency check is needed). Consistent with `parse` / `parse_tree`, otherwise one logical value would be split into
       // several pieces sent for translation separately. A single-line block borrows with zero copies; a String is allocated only when merging multiple lines
-      let text = if let Some(next) = iter.peek()
-        && next.depth == line.depth
-        && is_block(next.rest)
-      {
-        let next = iter.next().expect("peek confirmed");
+      let text = if let Some(next) = iter.next_if(|n| n.depth == line.depth && is_block(n.rest)) {
         let second = value_of(next.rest);
         let mut buf = String::with_capacity(first.len() + 1 + second.len() + 16);
         buf.push_str(first);
         buf.push('\n');
         buf.push_str(second);
         end = next.end;
-        while let Some(next) = iter.peek() {
-          if next.depth != line.depth || !is_block(next.rest) {
-            break;
-          }
-          let next = iter.next().expect("peek confirmed");
+        while let Some(next) = iter.next_if(|n| n.depth == line.depth && is_block(n.rest)) {
           buf.push('\n');
           buf.push_str(value_of(next.rest));
           end = next.end;

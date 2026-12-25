@@ -173,7 +173,7 @@ impl<'s, 'm, 'de> de::MapAccess<'de> for StreamMapDe<'s, 'm, 'de> {
         self.st.indent.leave();
         res
       }
-      PendingVal::None => unreachable!("next_value called before next_key"),
+      PendingVal::None => Err(Error::msg("next_value called before next_key")),
     }
   }
 }

@@ -216,7 +216,7 @@ impl Kern for Vector {
             merge_f32_quad_impl(simd, quad, raw3_step, n, d, stride)
           })
         }
-        _ => unreachable!(),
+        _ => 0,
       }
     };
     // SAFETY: caller upholds bounds.
@@ -300,7 +300,7 @@ impl Kern for Vector {
             merge_f32_bit4_quad_impl(simd, quad, p3_quad, raw3_step, n, d, stride)
           })
         }
-        _ => unreachable!(),
+        _ => 0,
       }
     };
     // SAFETY: caller upholds bounds.

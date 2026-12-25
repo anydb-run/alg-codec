@@ -252,9 +252,11 @@ impl<'a, 'de: 'a> de::MapAccess<'de> for ValMapDe<'a, 'de> {
 
   #[inline]
   fn next_value_seed<V: DeserializeSeed<'de>>(&mut self, seed: V) -> Result<V::Value> {
-    seed.deserialize(ValDe {
-      value: self.val.take().expect("next_value called before next_key"),
-    })
+    let value = self
+      .val
+      .take()
+      .ok_or_else(|| Error::msg("next_value called before next_key"))?;
+    seed.deserialize(ValDe { value })
   }
 
   #[inline]
