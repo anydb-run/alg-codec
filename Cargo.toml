@@ -5,8 +5,10 @@ resolver = "3"
 members = [
   "blob_pack",
   "chunk_aead",
+  "civil_date",
   "crc32c_simd",
   "ec_simd",
+  "ec_stripe",
   "fsst_str",
   "icode",
   "icode/derive",
