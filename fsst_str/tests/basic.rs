@@ -313,3 +313,39 @@ fn large_sample_uses_stride_budget_and_round_trips() {
     assert_eq!(out, item.as_bytes());
   }
 }
+
+#[test]
+fn dictionary_iterator_matches_encoded_symbol_expansion() {
+  let item_li = make_url_li(64);
+  let comp = Compressor::train(&item_li);
+  let dec = comp.decompressor();
+
+  let comp_syms: Vec<_> = comp.symbols().collect();
+  let dec_syms: Vec<_> = dec.symbols().collect();
+  assert_eq!(comp_syms, dec_syms);
+  assert_eq!(dec_syms.len(), dec.symbol_count());
+  assert!(dec.symbol(0xFF).is_none());
+  assert!(dec.symbol(dec.symbol_count() as u8).is_none());
+  for (idx, sym) in dec_syms.iter().enumerate() {
+    assert_eq!(sym.code() as usize, idx);
+    assert!(!sym.is_empty() && sym.len() <= 8);
+    assert_eq!(dec.symbol(sym.code()), Some(*sym));
+  }
+
+  // Reconstruct compressed stream purely from dictionary symbol table + 0xFF escape.
+  let target = item_li[17].as_bytes();
+  let enc = comp.compress_vec(target);
+  let mut expanded = Vec::new();
+  let mut pos = 0;
+  while pos < enc.len() {
+    let code = enc[pos];
+    pos += 1;
+    if code == 0xFF {
+      expanded.push(enc[pos]);
+      pos += 1;
+    } else {
+      expanded.extend_from_slice(dec_syms[code as usize].as_bytes());
+    }
+  }
+  assert_eq!(expanded, target);
+}

@@ -3,7 +3,7 @@ use alloc::vec::Vec;
 use crate::{
   error::Error,
   simd::decompress_simd,
-  table::{ESCAPE_CODE, Table},
+  table::{ESCAPE_CODE, Symbol, SymbolIter, Table},
 };
 
 /// Compact FSST decompressor supporting independent single-string decoding.
@@ -22,6 +22,18 @@ impl Decompressor {
   #[inline(always)]
   pub fn symbol_count(&self) -> usize {
     self.table.symbol_count()
+  }
+
+  /// Looks up the dictionary symbol assigned to `code`, returning `None` for unused codes or `0xFF`.
+  #[inline]
+  pub fn symbol(&self, code: u8) -> Option<Symbol> {
+    self.table.symbol(code)
+  }
+
+  /// Iterates over every dictionary symbol in code order (`0..symbol_count()`).
+  #[inline]
+  pub fn symbols(&self) -> SymbolIter<'_> {
+    self.table.symbols()
   }
 
   /// Serializes the symbol table into a deterministic compact byte buffer.

@@ -2,7 +2,7 @@ use alloc::vec::Vec;
 
 use crate::{
   decompress::Decompressor,
-  table::{ESCAPE_CODE, MAX_SYMBOL_LEN, Table, len_mask},
+  table::{ESCAPE_CODE, MAX_SYMBOL_LEN, Symbol, SymbolIter, Table, len_mask},
   train,
 };
 
@@ -102,6 +102,18 @@ impl Compressor {
   #[inline(always)]
   pub fn symbol_count(&self) -> usize {
     self.table.symbol_count()
+  }
+
+  /// Looks up the dictionary symbol assigned to `code`, returning `None` for unused codes or `0xFF`.
+  #[inline]
+  pub fn symbol(&self, code: u8) -> Option<Symbol> {
+    self.table.symbol(code)
+  }
+
+  /// Iterates over every dictionary symbol in code order (`0..symbol_count()`).
+  #[inline]
+  pub fn symbols(&self) -> SymbolIter<'_> {
+    self.table.symbols()
   }
 
   /// Builds a standalone [`Decompressor`] holding a copy of this symbol table.

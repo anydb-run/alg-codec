@@ -1,4 +1,5 @@
 use alloc::vec::Vec;
+use core::{iter::FusedIterator, ops::Deref};
 
 use crate::error::Error;
 
@@ -53,6 +54,27 @@ impl Table {
   #[inline(always)]
   pub(crate) fn symbol_count(&self) -> usize {
     self.count as usize
+  }
+
+  #[inline]
+  pub(crate) fn symbol(&self, code: u8) -> Option<Symbol> {
+    let idx = code as usize;
+    if idx >= self.count as usize {
+      return None;
+    }
+    Some(Symbol {
+      code,
+      bytes: self.word_li[idx].to_le_bytes(),
+      len: self.len_li[idx],
+    })
+  }
+
+  #[inline]
+  pub(crate) fn symbols(&self) -> SymbolIter<'_> {
+    SymbolIter {
+      table: self,
+      idx: 0,
+    }
   }
 
   /// Serializes the table to a deterministic compact byte sequence.
@@ -131,3 +153,70 @@ pub(crate) const fn len_mask(len: usize) -> u64 {
     (1u64 << (len * 8)) - 1
   }
 }
+
+/// One static FSST dictionary symbol (`1..=8` bytes) with its assigned 1-byte code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Symbol {
+  code: u8,
+  bytes: [u8; MAX_SYMBOL_LEN],
+  len: u8,
+}
+
+impl Symbol {
+  /// Returns the 1-byte code (`0..255`) assigned to this symbol.
+  #[inline(always)]
+  pub const fn code(&self) -> u8 {
+    self.code
+  }
+
+  /// Returns the expanded byte sequence (`1..=8` bytes) of this symbol.
+  #[inline(always)]
+  pub fn as_bytes(&self) -> &[u8] {
+    &self.bytes[..self.len as usize]
+  }
+}
+
+impl AsRef<[u8]> for Symbol {
+  #[inline(always)]
+  fn as_ref(&self) -> &[u8] {
+    self.as_bytes()
+  }
+}
+
+impl Deref for Symbol {
+  type Target = [u8];
+
+  #[inline(always)]
+  fn deref(&self) -> &Self::Target {
+    self.as_bytes()
+  }
+}
+
+/// Ordered iterator yielding every trained [`Symbol`] (`0..symbol_count`).
+#[derive(Debug, Clone)]
+pub struct SymbolIter<'a> {
+  table: &'a Table,
+  idx: usize,
+}
+
+impl Iterator for SymbolIter<'_> {
+  type Item = Symbol;
+
+  #[inline]
+  fn next(&mut self) -> Option<Self::Item> {
+    let code = u8::try_from(self.idx).ok()?;
+    let sym = self.table.symbol(code)?;
+    self.idx += 1;
+    Some(sym)
+  }
+
+  #[inline]
+  fn size_hint(&self) -> (usize, Option<usize>) {
+    let rem = self.table.symbol_count().saturating_sub(self.idx);
+    (rem, Some(rem))
+  }
+}
+
+impl ExactSizeIterator for SymbolIter<'_> {}
+
+impl FusedIterator for SymbolIter<'_> {}

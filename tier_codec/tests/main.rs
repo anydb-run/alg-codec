@@ -8,7 +8,7 @@ use std::cell::Cell;
 
 use tier_codec::{
   CodecError, CodecKind, CodecPolicy, DecodeDict, DefaultCodecPolicy, LocalTierCodec, PreparedDict,
-  TierProfile, probe_entropy,
+  TierProfile, pack_crc_frame, probe_entropy, unpack_crc_frame, with_local_tier_codec,
 };
 
 fn block_on_simple<F: Future>(fut: F) -> F::Output {
@@ -596,4 +596,110 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
 
   codec.shrink_scratch();
   assert_eq!(codec.decode(enc_c, &saved, small.len()).unwrap(), small);
+}
+
+fn test_crc32(data: &[u8]) -> u32 {
+  let mut crc = !0_u32;
+  for &byte in data {
+    crc ^= u32::from(byte);
+    for _ in 0..8 {
+      let mask = (crc & 1).wrapping_neg();
+      crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
+    }
+  }
+  !crc
+}
+
+#[test]
+fn crc_frame_roundtrip_and_corruption_guards() {
+  // Re-entrant `with_local_tier_codec` falls back safely when the TLS cell is borrowed.
+  let nested = with_local_tier_codec(|outer| {
+    let a = outer.encode(b"outer-payload", TierProfile::Hot, false)?;
+    with_local_tier_codec(|inner| {
+      let b = inner.encode(b"inner-payload", TierProfile::Hot, false)?;
+      Ok((a, b))
+    })
+  })
+  .unwrap();
+  assert_eq!(nested.0.payload, b"outer-payload");
+  assert_eq!(nested.1.payload, b"inner-payload");
+
+  let compressible = b"framed-lz4-payload-0123456789abcdef-".repeat(64);
+  for magic in [&b""[..], &b"TCF1"[..]] {
+    for payload in [&b""[..], &b"short"[..], compressible.as_slice()] {
+      let frame =
+        pack_crc_frame(magic, TierProfile::Hot, payload, 64 * 1024, test_crc32).unwrap();
+      assert!(frame.starts_with(magic));
+      let decoded = unpack_crc_frame(magic, &frame, 64 * 1024, test_crc32).unwrap();
+      assert_eq!(decoded, payload);
+
+      // Truncated frame or wrong magic fails with CorruptInput.
+      assert!(matches!(
+        unpack_crc_frame(magic, &frame[..frame.len() - 1], 64 * 1024, test_crc32),
+        Err(CodecError::CorruptInput)
+      ));
+      if !magic.is_empty() {
+        let mut bad_magic = frame.clone();
+        bad_magic[0] ^= 0x01;
+        assert!(matches!(
+          unpack_crc_frame(magic, &bad_magic, 64 * 1024, test_crc32),
+          Err(CodecError::CorruptInput)
+        ));
+      }
+
+      // Corrupted header, payload, or CRC trailer fails verification.
+      for idx in [magic.len(), magic.len() + 1, frame.len() - 1] {
+        let mut tampered = frame.clone();
+        tampered[idx] ^= 0x01;
+        assert!(matches!(
+          unpack_crc_frame(magic, &tampered, 64 * 1024, test_crc32),
+          Err(CodecError::CorruptInput)
+        ));
+      }
+    }
+  }
+
+  // Raw length mismatch & unknown tag (with matching CRC) are rejected cleanly.
+  let small_frame = pack_crc_frame(b"TCF1", TierProfile::Hot, b"abcd", 1024, test_crc32).unwrap();
+  assert_eq!(&small_frame[..4], b"TCF1");
+  assert_eq!(small_frame[4], CodecKind::Raw.tag());
+  assert_eq!(&small_frame[5..9], &4_u32.to_le_bytes());
+
+  let mut mismatch = small_frame.clone();
+  mismatch[5..9].copy_from_slice(&5_u32.to_le_bytes());
+  let mismatch_crc = test_crc32(&mismatch[..mismatch.len() - 4]);
+  let m_end = mismatch.len() - 4;
+  mismatch[m_end..].copy_from_slice(&mismatch_crc.to_le_bytes());
+  assert!(matches!(
+    unpack_crc_frame(b"TCF1", &mismatch, 1024, test_crc32),
+    Err(CodecError::DecompressLenMismatch {
+      expected: 5,
+      actual: 4
+    })
+  ));
+
+  assert!(matches!(
+    unpack_crc_frame(b"TCF1", &small_frame, 3, test_crc32),
+    Err(CodecError::RawLenExceeded {
+      raw_len: 4,
+      max_raw_bytes: 3
+    })
+  ));
+  assert!(matches!(
+    pack_crc_frame(b"TCF1", TierProfile::Hot, b"abcd", 3, test_crc32),
+    Err(CodecError::RawLenExceeded {
+      raw_len: 4,
+      max_raw_bytes: 3
+    })
+  ));
+
+  let mut bad_tag = small_frame;
+  bad_tag[4] = 0xFE;
+  let bad_tag_crc = test_crc32(&bad_tag[..bad_tag.len() - 4]);
+  let b_end = bad_tag.len() - 4;
+  bad_tag[b_end..].copy_from_slice(&bad_tag_crc.to_le_bytes());
+  assert!(matches!(
+    unpack_crc_frame(b"TCF1", &bad_tag, 1024, test_crc32),
+    Err(CodecError::UnknownCodecTag(0xFE))
+  ));
 }

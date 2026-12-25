@@ -12,3 +12,4 @@ mod train;
 pub use compress::Compressor;
 pub use decompress::Decompressor;
 pub use error::Error;
+pub use table::{Symbol, SymbolIter};
