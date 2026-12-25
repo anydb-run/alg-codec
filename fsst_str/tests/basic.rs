@@ -349,3 +349,42 @@ fn dictionary_iterator_matches_encoded_symbol_expansion() {
   }
   assert_eq!(expanded, target);
 }
+
+#[test]
+fn multibyte_utf8_and_switched_dictionaries_round_trip() {
+  let utf8_li: Vec<String> = (0..64)
+    .map(|i| format!("租户-{:03}/区域=亚太/订单🔑/{i:04}/状态=已完成", i % 8))
+    .collect();
+  let url_li = make_url_li(64);
+
+  let comp_utf8 = Compressor::train(&utf8_li);
+  let comp_url = Compressor::train(&url_li);
+  let dec_utf8 = comp_utf8.decompressor();
+  let dec_url = comp_url.decompressor();
+
+  assert_ne!(
+    dec_utf8.symbols().collect::<Vec<_>>(),
+    dec_url.symbols().collect::<Vec<_>>()
+  );
+
+  // Switch between two distinct dictionaries and verify UTF-8 multi-byte symbols round-trip cleanly.
+  let mut enc_utf8 = Vec::new();
+  let mut enc_url = Vec::new();
+  let mut out = Vec::new();
+  for idx in 0..16 {
+    comp_utf8.compress(utf8_li[idx].as_bytes(), &mut enc_utf8);
+    comp_url.compress(url_li[idx].as_bytes(), &mut enc_url);
+
+    dec_utf8.decompress(&enc_utf8, &mut out).expect("utf8");
+    assert_eq!(out, utf8_li[idx].as_bytes());
+    assert_eq!(core::str::from_utf8(&out).unwrap(), utf8_li[idx]);
+
+    dec_url.decompress(&enc_url, &mut out).expect("url");
+    assert_eq!(out, url_li[idx].as_bytes());
+
+    // Decoding UTF-8 compressed payload under the unrelated URL dictionary must not yield the UTF-8 plaintext.
+    if let Ok(wrong) = dec_url.decompress_vec(&enc_utf8) {
+      assert_ne!(wrong, utf8_li[idx].as_bytes());
+    }
+  }
+}
