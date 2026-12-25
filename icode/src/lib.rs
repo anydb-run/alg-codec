@@ -29,15 +29,26 @@ pub fn encode<T: Encode + ?Sized>(v: &T) -> Vec<u8> {
 /// Default maximum flattened element count or string byte count per length column.
 pub const DEFAULT_LIMIT: usize = 1 << 24;
 
+/// Default total decoded allocation budget in bytes (`64 MiB`).
+pub const DEFAULT_MAX_ALLOC_BYTES: usize = 64 * 1024 * 1024;
+
 /// Decodes a `T`, borrowing strings from `raw` when `T` holds `&str`.
 pub fn decode<'a, T: Decode<'a>>(raw: &'a [u8]) -> Result<T> {
-  decode_with_limit(raw, DEFAULT_LIMIT)
+  decode_with_budget(raw, DEFAULT_LIMIT, DEFAULT_MAX_ALLOC_BYTES)
 }
 
-/// Overrides the per-column limit independently of the compression ratio.
-/// This is not a budget for the total memory occupied by the returned value.
+/// Overrides the per-column element limit while enforcing [`DEFAULT_MAX_ALLOC_BYTES`].
 pub fn decode_with_limit<'a, T: Decode<'a>>(raw: &'a [u8], max_len: usize) -> Result<T> {
-  buffer::run_decode(&mut T::Dec::default(), raw, max_len)
+  decode_with_budget(raw, max_len, DEFAULT_MAX_ALLOC_BYTES)
+}
+
+/// Decodes a `T` with explicit per-column element limit `max_len` and byte budget `max_bytes`.
+pub fn decode_with_budget<'a, T: Decode<'a>>(
+  raw: &'a [u8],
+  max_len: usize,
+  max_bytes: usize,
+) -> Result<T> {
+  buffer::run_decode(&mut T::Dec::default(), raw, max_len, max_bytes)
 }
 
 /// Items used by derive macro expansions. Not public API.

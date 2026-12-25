@@ -7,7 +7,7 @@
 //! flagged), so an older decoder can skip unknown trailing fields (and every
 //! nested struct inside them) in O(1).
 
-use std::mem::MaybeUninit;
+use std::{cell::Cell, mem::MaybeUninit, ptr::NonNull};
 
 use crate::{
   Error, Result,
@@ -260,10 +260,11 @@ pub struct In<'a> {
   pub buf: &'a [u8],
   meta: &'a [u8],
   pub(crate) cap: usize,
+  budget: NonNull<Cell<usize>>,
 }
 
 impl<'a> In<'a> {
-  pub(crate) fn frame(mut raw: &'a [u8], max_len: usize) -> Result<Self> {
+  pub(crate) fn frame(mut raw: &'a [u8], max_len: usize, budget: &Cell<usize>) -> Result<Self> {
     if max_len > MAX_LEN {
       return Err(Error::Len);
     }
@@ -275,7 +276,31 @@ impl<'a> In<'a> {
       buf,
       meta,
       cap: max_len,
+      budget: NonNull::from(budget),
     })
+  }
+
+  /// Deducts `bytes` from the remaining decode allocation budget, failing with [`Error::Len`].
+  #[inline]
+  pub(crate) fn charge_bytes(&self, bytes: usize) -> Result<()> {
+    // SAFETY: `budget` points to the stack-pinned `Cell<usize>` in `run_decode`, which outlives every `In`.
+    let cell = unsafe { self.budget.as_ref() };
+    let rem = cell.get().checked_sub(bytes).ok_or(Error::Len)?;
+    cell.set(rem);
+    Ok(())
+  }
+
+  /// Deducts `count * size_of::<T>()` bytes from the decode allocation budget.
+  #[inline]
+  pub(crate) fn charge_alloc<T>(&self, count: usize) -> Result<()> {
+    if size_of::<T>() == 0 || count == 0 {
+      return Ok(());
+    }
+    let bytes = count.checked_mul(size_of::<T>()).ok_or(Error::Len)?;
+    if bytes > isize::MAX as usize {
+      return Err(Error::Len);
+    }
+    self.charge_bytes(bytes)
   }
 
   #[inline]
@@ -351,6 +376,7 @@ impl<'a> In<'a> {
         buf: self.take(len)?,
         meta,
         cap: self.cap,
+        budget: self.budget,
       },
       field_n,
     ))

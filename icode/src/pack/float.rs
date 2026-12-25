@@ -237,6 +237,7 @@ impl<'a, F: Float> FloatDec<'a, F> {
 
   fn unpack_plane(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     let view = byte::unpack_plane::<8>(inp, n, &mut self.plane_li, 8)?;
+    inp.charge_alloc::<F::U>(n)?;
     let v = self.col.owned();
     v.reserve(n);
     // SAFETY: `unpack_plane` only runs for `f64` (`F::U::SIZE == 8`), sharing `MaybeUninit<u64>` layout.
@@ -521,6 +522,7 @@ impl<'a, F: Float> Decoder<'a, F> for FloatDec<'a, F> {
         let (base, packed, esc_li) = byte::pfor_read(inp, n)?;
         let esc_n = esc_li.len();
         if n <= u32::MAX as usize && (esc_n <= 256 || esc_n.saturating_mul(32) <= n) {
+          inp.charge_alloc::<(u32, u8)>(esc_n)?;
           simd::scan_pfor_esc(packed, n, esc_li, &mut self.patch_li)?;
           self.refresh_patch_next();
           self.p[3] = packed.as_ptr();
@@ -528,6 +530,7 @@ impl<'a, F: Float> Decoder<'a, F> for FloatDec<'a, F> {
           self.p3_idx = 0;
           self.mode = FloatMode::Bit4;
         } else {
+          inp.charge_bytes(n)?;
           let dst = &mut self.plane_li[3];
           dst.clear();
           dst.reserve(n);

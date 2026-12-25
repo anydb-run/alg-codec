@@ -224,6 +224,7 @@ pub(crate) fn unpack<'a>(
     return Ok((Some(inp.take(n)?), None));
   }
   let cap = n.checked_add(8).ok_or(Error::Len)?;
+  inp.charge_bytes(cap)?;
   dst.clear();
   dst.reserve(cap);
   let spare = &mut dst.spare_capacity_mut()[..cap];
@@ -315,6 +316,7 @@ pub(crate) fn unpack_bool_count<'a>(
       let _ = inp.byte()?;
       let packed = packed_read::<1>(inp, n)?;
       let cap = n.checked_add(8).ok_or(Error::Len)?;
+      inp.charge_bytes(cap)?;
       let dst = col.owned();
       dst.clear();
       dst.reserve(cap);
@@ -332,6 +334,7 @@ pub(crate) fn unpack_bool_count<'a>(
       if v > 1 {
         return Err(Error::BitPattern);
       }
+      inp.charge_bytes(n)?;
       let dst = col.owned();
       dst.clear();
       dst.resize(n, v);

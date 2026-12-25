@@ -93,6 +93,7 @@ impl<'a> VarDec<'a> {
       return Err(Error::Variant);
     }
     if hist {
+      inp.charge_alloc::<usize>(variant_n)?;
       self.count.clear();
       self.count.resize(variant_n, 0);
       s.iter().for_each(|&b| self.count[usize::from(b)] += 1);

@@ -17,6 +17,9 @@ members = [
   "nt_syntax",
   "ordkey",
   "pg_bytea",
+  "pg_copy_wire",
+  "pg_output",
+  "pg_temporal_wire",
   "record_boundary",
   "serde_nt",
   "tier_codec"

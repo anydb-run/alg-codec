@@ -310,6 +310,7 @@ macro_rules! impl_ptr {
     impl<'a, T: Decode<'a>> Decoder<'a, $p<T>> for FromDec<'a, T> {
 
       fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
+        inp.charge_alloc::<T>(n)?;
         self.0.populate(inp, n)
       }
 

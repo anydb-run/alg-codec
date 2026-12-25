@@ -1,9 +1,9 @@
 //! Reusable encoder / decoder state keyed by type.
 
-use std::{any::TypeId, mem::forget};
+use std::{any::TypeId, cell::Cell, mem::forget};
 
 use crate::{
-  DEFAULT_LIMIT, Result,
+  DEFAULT_LIMIT, DEFAULT_MAX_ALLOC_BYTES, Result,
   coder::{Decode, Decoder, Encode, Encoder, In, Out},
 };
 
@@ -44,19 +44,29 @@ impl Buffer {
   }
 
   pub fn decode<'a, T: Decode<'a>>(&mut self, raw: &'a [u8]) -> Result<T> {
-    self.decode_with_limit(raw, DEFAULT_LIMIT)
+    self.decode_with_budget(raw, DEFAULT_LIMIT, DEFAULT_MAX_ALLOC_BYTES)
   }
 
-  /// Reuses column buffers and applies the supplied limit to this call only.
+  /// Reuses column buffers and applies the supplied per-column limit with [`DEFAULT_MAX_ALLOC_BYTES`].
   pub fn decode_with_limit<'a, T: Decode<'a>>(
     &mut self,
     raw: &'a [u8],
     max_len: usize,
   ) -> Result<T> {
+    self.decode_with_budget(raw, max_len, DEFAULT_MAX_ALLOC_BYTES)
+  }
+
+  /// Reuses column buffers and applies both `max_len` and total allocation budget `max_bytes`.
+  pub fn decode_with_budget<'a, T: Decode<'a>>(
+    &mut self,
+    raw: &'a [u8],
+    max_len: usize,
+    max_bytes: usize,
+  ) -> Result<T> {
     // SAFETY: decoders only keep raw pointers into older inputs, which are
     // overwritten by `populate` before any read.
     let dec = unsafe { self.reg.get::<T::Dec>() };
-    run_decode(dec, raw, max_len)
+    run_decode(dec, raw, max_len, max_bytes)
   }
 
   /// Drops cached per-type column states and clears the output scratch buffer.
@@ -78,8 +88,11 @@ pub(crate) fn run_decode<'a, T: Decode<'a>>(
   dec: &mut T::Dec,
   raw: &'a [u8],
   max_len: usize,
+  max_bytes: usize,
 ) -> Result<T> {
-  let mut inp = In::frame(raw, max_len)?;
+  let budget = Cell::new(max_bytes);
+  let mut inp = In::frame(raw, max_len, &budget)?;
+  inp.charge_alloc::<T>(1)?;
   dec.populate(&mut inp, 1)?;
   inp.finish()?;
   let value = decode_one(dec);

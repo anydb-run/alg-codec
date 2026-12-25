@@ -8,22 +8,13 @@ use std::{
 
 use crate::{
   Error, Result,
-  coder::{BATCH, Decode, Decoder, Encode, Encoder, In, MAX_LEN, Out},
+  coder::{BATCH, Decode, Decoder, Encode, Encoder, In, Out},
   fast::copy_small_unaligned,
   pack::len::{LenDec, LenEnc},
 };
 
 /// Minimum vector length where strided `decode_to` beats per-item `decode_in`.
 const DEC_MIN: usize = 2;
-
-/// Ordinary element types fit even at the wire limit.
-#[inline]
-fn check_capacity<T>(n: usize) -> Result<()> {
-  if size_of::<T>() > isize::MAX as usize / MAX_LEN {
-    Layout::array::<T>(n).map_err(|_| Error::Len)?;
-  }
-  Ok(())
-}
 
 /// Picks an encode chunk size keeping the struct batch inside L1 data cache.
 #[inline(always)]
@@ -322,7 +313,7 @@ impl<'a, T: Decode<'a>> VecDec<'a, T> {
   #[inline(always)]
   fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     self.len_dec.populate(inp, n)?;
-    check_capacity::<T>(self.len_dec.sum)?;
+    inp.charge_alloc::<T>(self.len_dec.sum)?;
     self.el.populate(inp, self.len_dec.sum)
   }
 
@@ -408,32 +399,17 @@ impl<'a, T: Decode<'a>> Decoder<'a, Vec<T>> for VecDec<'a, T> {
   #[inline(always)]
   unsafe fn decode_to(&mut self, out: *mut Vec<T>, stride: usize, n: usize) {
     #[inline(always)]
-    unsafe fn take_prim_vec<T>(cp: &mut *const T, c_end: *const T, len: usize) -> Vec<T> {
+    unsafe fn take_prim_vec<T>(cp: &mut *const T, _c_end: *const T, len: usize) -> Vec<T> {
       if len == 0 {
         return Vec::new();
       }
       let sz = size_of::<T>();
-      let min_cap = if sz > 0 && sz <= 16 {
-        16usize.div_ceil(sz)
-      } else {
-        0
-      };
-      let mut vec = Vec::<T>::with_capacity(len.max(min_cap));
+      let mut vec = Vec::<T>::with_capacity(len);
       // SAFETY: caller guarantees `len` elements at `*cp` within `*cp..c_end` and fresh `vec`.
       unsafe {
         let src = (*cp).cast::<u8>();
         let dst = vec.as_mut_ptr().cast::<u8>();
-        if sz > 0
-          && sz <= 16
-          && len <= min_cap
-          && (c_end as usize).saturating_sub(src as usize) >= 16
-        {
-          dst
-            .cast::<[u8; 16]>()
-            .write_unaligned(src.cast::<[u8; 16]>().read_unaligned());
-        } else {
-          copy_small_unaligned(src, dst, len * sz);
-        }
+        copy_small_unaligned(src, dst, len * sz);
         *cp = (*cp).add(len);
         vec.set_len(len);
       }
@@ -683,7 +659,7 @@ impl<'a, T: Decode<'a>, const N: usize> Decoder<'a, [T; N]> for ArrDec<'a, T, N>
   fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     let total = n.checked_mul(N).ok_or(Error::Len)?;
     inp.check_len(total)?;
-    check_capacity::<T>(total)?;
+    Layout::array::<T>(total).map_err(|_| Error::Len)?;
     self.0.populate(inp, total)
   }
 

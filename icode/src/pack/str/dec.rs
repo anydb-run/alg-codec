@@ -184,12 +184,7 @@ impl<'a> StrDec<'a> {
       }
     }
   }
-}
-
-impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
-  const BATCH_DECODE: bool = true;
-
-  fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
+  fn populate_inner(&mut self, inp: &mut In<'a>, n: usize, charge_owned: bool) -> Result<()> {
     if n == 0 {
       self.mode = Mode::Raw;
       return Ok(());
@@ -198,6 +193,9 @@ impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
       RAW => {
         self.mode = Mode::Raw;
         self.len_dec.populate(inp, n)?;
+        if charge_owned {
+          inp.charge_bytes(self.len_dec.sum)?;
+        }
         let b = inp.take(self.len_dec.sum)?;
         check_utf8(b, &self.len_dec, n)?;
         // SAFETY: bytes are plain `u8`.
@@ -213,14 +211,19 @@ impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
         let raw = inp.take(self.len_dec.sum)?;
         if k == 1 {
           from_utf8(raw).map_err(|_| Error::Utf8)?;
-          if raw.len().saturating_mul(n) > inp.cap {
+          let expanded = raw.len().checked_mul(n).ok_or(Error::Len)?;
+          if expanded > inp.cap {
             return Err(Error::Len);
+          }
+          if charge_owned {
+            inp.charge_bytes(expanded)?;
           }
           // SAFETY: the only entry spans all validated UTF-8 bytes.
           unsafe { self.raw.borrow(raw) };
           self.mode = Mode::Single;
           return Ok(());
         }
+        inp.charge_alloc::<Span>(k)?;
         let longest = self.read_dict(raw, k)?;
         self.mode = Mode::Dict;
         let (s, bound) = byte::unpack_col(inp, n, &mut self.idx)?;
@@ -228,18 +231,31 @@ impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
         let fits = longest.saturating_mul(n) <= inp.cap;
         let bounded = k == DICT_MAX || bound.is_some_and(|m| usize::from(m) < k);
         let mut left = inp.cap;
+        let mut total_owned = 0usize;
         let mut next = 0;
         for (pos, &id) in s.iter().enumerate() {
           let i = usize::from(id);
           if i > next || i >= k {
             return Err(Error::Packing);
           }
+          let entry_len = self.entry[i].1;
           if !fits {
-            left = left.checked_sub(self.entry[i].1).ok_or(Error::Len)?;
+            left = left.checked_sub(entry_len).ok_or(Error::Len)?;
+          }
+          if charge_owned {
+            total_owned = total_owned.checked_add(entry_len).ok_or(Error::Len)?;
           }
           if i == next {
             next += 1;
             if next == k && bounded && (fits || longest.saturating_mul(n - pos - 1) <= left) {
+              if charge_owned {
+                for &rem_id in &s[pos + 1..] {
+                  total_owned = total_owned
+                    .checked_add(self.entry[usize::from(rem_id)].1)
+                    .ok_or(Error::Len)?;
+                }
+                inp.charge_bytes(total_owned)?;
+              }
               return Ok(());
             }
           }
@@ -247,10 +263,21 @@ impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
         if next != k {
           return Err(Error::Packing);
         }
+        if charge_owned {
+          inp.charge_bytes(total_owned)?;
+        }
         Ok(())
       }
       _ => Err(Error::Packing),
     }
+  }
+}
+
+impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
+  const BATCH_DECODE: bool = true;
+
+  fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
+    self.populate_inner(inp, n, false)
   }
 
   #[inline(always)]
@@ -266,12 +293,12 @@ impl<'a> Decoder<'a, &'a str> for StrDec<'a> {
 }
 
 macro_rules! forward_str_dec {
-  ($($t:ty => $conv:expr),+ $(,)?) => {$(
+  ($($t:ty => ($conv:expr, $charge:expr)),+ $(,)?) => {$(
     impl<'a> Decoder<'a, $t> for StrDec<'a> {
       const BATCH_DECODE: bool = true;
 
       fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
-        <Self as Decoder<'a, &'a str>>::populate(self, inp, n)
+        self.populate_inner(inp, n, $charge)
       }
 
       #[inline(always)]
@@ -289,7 +316,7 @@ macro_rules! forward_str_dec {
 }
 
 forward_str_dec!(
-  String => fast_to_owned,
-  Box<str> => Into::into,
-  Cow<'a, str> => Cow::Borrowed,
+  String => (fast_to_owned, true),
+  Box<str> => (Into::into, true),
+  Cow<'a, str> => (Cow::Borrowed, false),
 );

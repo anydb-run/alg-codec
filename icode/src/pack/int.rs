@@ -180,6 +180,7 @@ pub(crate) fn unpack_raw<'a, U: UInt>(
     // SAFETY: any bit pattern is a valid integer; native layout is LE.
     unsafe { col.borrow(b) };
   } else {
+    inp.charge_alloc::<U>(n)?;
     let v = col.owned();
     v.extend(b.chunks_exact(U::SIZE).map(U::get_le));
     col.seal();
@@ -213,6 +214,7 @@ pub(crate) fn unpack<'a, U: UInt>(
     }
     let raw = byte::unpack(inp, n, &mut tmp.plane)?.0;
     let src = raw.unwrap_or(&tmp.plane);
+    inp.charge_bytes(n)?;
     let v = col.owned();
     v.reserve(n);
     // SAFETY: `U::SIZE == 1` ensures `MaybeUninit<U>` and `MaybeUninit<u8>` share size and alignment.
@@ -235,6 +237,7 @@ pub(crate) fn unpack<'a, U: UInt>(
     RAW => unpack_raw(inp, n, col),
     CONST => {
       let base = U::get_le(inp.take(U::SIZE)?);
+      inp.charge_alloc::<U>(n)?;
       let v = col.owned();
       v.resize(n, base);
       col.seal();
@@ -252,6 +255,7 @@ pub(crate) fn unpack<'a, U: UInt>(
         U::ZERO
       };
       let view = byte::unpack_plane::<16>(inp, n, &mut tmp.plane_li, w)?;
+      inp.charge_alloc::<U>(n)?;
       let v = col.owned();
       v.reserve(n);
       simd::merge_add(&view[..w], n, base, &mut v.spare_capacity_mut()[..n]);
