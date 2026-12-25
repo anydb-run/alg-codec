@@ -36,7 +36,7 @@ impl<T> Drop for FastVec<T> {
 
 impl<T> FastVec<T> {
   fn from_vec(v: Vec<T>) -> Self {
-    assert!(size_of::<T>() > 0, "FastVec does not support ZSTs");
+    const { assert!(size_of::<T>() > 0, "FastVec does not support ZSTs") };
     let mut v = ManuallyDrop::new(v);
     let start = v.as_mut_ptr();
     // SAFETY: len / capacity are within the allocation.
