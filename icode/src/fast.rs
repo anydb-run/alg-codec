@@ -92,13 +92,41 @@ impl<T> FastVec<T> {
   #[cold]
   #[inline(never)]
   fn grow(&mut self, n: usize) {
+    // Generic encoders monomorphize `FastVec::reserve` inside dead ZST branches (`prim()` returns `None`).
+    // Avoid `Default`/`from_vec` here so `from_vec`'s compile-time ZST assertion still triggers on construction.
+    if size_of::<T>() == 0 {
+      return;
+    }
     // SAFETY: `self` is reset to empty before `v.reserve` so an allocation panic cannot double-free.
     let mut v = unsafe { self.as_vec() };
-    // SAFETY: old fields were moved into `v`.
-    unsafe { ptr::write(self, Self::default()) };
+    let dangling = ptr::NonNull::<T>::dangling().as_ptr();
+    // SAFETY: old fields were moved into `v`; dangling pointers match an empty `Vec<T>` allocation.
+    unsafe {
+      ptr::write(
+        self,
+        Self {
+          start: dangling,
+          end: dangling,
+          cap: dangling,
+          _own: PhantomData,
+        },
+      );
+    }
     v.reserve(n);
-    // SAFETY: `self` was reset above and owns no live buffer.
-    unsafe { ptr::write(self, Self::from_vec(v)) };
+    let mut v = ManuallyDrop::new(v);
+    let start = v.as_mut_ptr();
+    // SAFETY: `self` was reset above and owns no live buffer; len / capacity are within the allocation.
+    unsafe {
+      ptr::write(
+        self,
+        Self {
+          start,
+          end: start.add(v.len()),
+          cap: start.add(v.capacity()),
+          _own: PhantomData,
+        },
+      );
+    }
   }
 
   /// Current write cursor (at most `cap`).
