@@ -25,15 +25,16 @@ fn test_key(seed: u8) -> [u8; 32] {
 
 #[test]
 fn multipart_index_container_roundtrip_and_integrity_checks() -> Result<(), Error> {
+  assert_eq!(MP_MIN_HDR_LEN, 10);
   assert_eq!(MP_ENTRY_LEN, 20);
 
   let tag = b"upload-id-9f8e7d6c";
   let part_cnt = 3u32;
-  let hdr_bytes = encode_mp_header(tag, part_cnt)?;
+  let hdr_bytes = encode_mp_header(tag)?;
   assert_eq!(mp_header_len(&hdr_bytes[..10])?, hdr_bytes.len());
-  let (decoded_tag, decoded_cnt, hdr_len) = decode_mp_header(&hdr_bytes)?;
+  assert_eq!(hdr_bytes.len(), MP_MIN_HDR_LEN + tag.len());
+  let (decoded_tag, hdr_len) = decode_mp_header(&hdr_bytes)?;
   assert_eq!(decoded_tag, tag);
-  assert_eq!(decoded_cnt, part_cnt);
   assert_eq!(hdr_len, hdr_bytes.len());
 
   let mut blob = hdr_bytes.clone();
@@ -89,7 +90,7 @@ fn multipart_index_container_roundtrip_and_integrity_checks() -> Result<(), Erro
   assert_eq!(decoded_entries, entries);
 
   // DF2_03: verify 10,000-part index + trailer occupies 200,024 bytes.
-  let hdr_10k = encode_mp_header(b"up-10k", 10_000)?;
+  let hdr_10k = encode_mp_header(b"up-10k")?;
   let mut entries_10k = Vec::with_capacity(10_000);
   let mut off_10k = hdr_10k.len() as u64;
   let mut poff_10k = 0u64;
@@ -115,14 +116,17 @@ fn multipart_index_container_roundtrip_and_integrity_checks() -> Result<(), Erro
     Err(Error::CorruptIndex)
   );
 
-  // DF2_03: header/trailer part_cnt mismatch must return InvalidTrailer.
-  let mismatch_hdr = encode_mp_header(tag, part_cnt + 1)?;
+  // Header exceeding trailer.index_off must return InvalidTrailer.
+  let overlap_tr = MpTrailer {
+    index_off: (hdr_len - 1) as u64,
+    ..tr
+  };
   assert_eq!(
-    verify_mp_header_trailer(&mismatch_hdr, &tr),
+    verify_mp_header_trailer(&hdr_bytes, &overlap_tr),
     Err(Error::InvalidTrailer)
   );
   assert_eq!(
-    decode_mp_index(&mismatch_hdr, idx_slice, &tr),
+    decode_mp_index(&hdr_bytes, idx_slice, &overlap_tr),
     Err(Error::InvalidTrailer)
   );
 

@@ -10,8 +10,8 @@ pub const MP_MAGIC: &[u8; 8] = b"CHKMP001";
 /// Magic bytes identifying the trailing multipart directory footer.
 pub const IDX_MAGIC: &[u8; 8] = b"CHKIDX01";
 
-/// Minimum header length in bytes (`magic(8) || tag_len(2) || part_cnt(4)`).
-pub const MP_MIN_HDR_LEN: usize = 14;
+/// Minimum header length in bytes (`magic(8) || tag_len(2)`).
+pub const MP_MIN_HDR_LEN: usize = 10;
 
 /// Fixed disk byte width of each part record in `CHKIDX01` (`part_num(4) || stored_len(8) || plain_len(8)`).
 pub const MP_ENTRY_LEN: usize = 20;
@@ -79,14 +79,13 @@ fn compute_index_crc(hdr_bytes: &[u8], index_bytes: &[u8], index_off: u64, part_
   hasher.finalize()
 }
 
-/// Encodes the variable-length multipart container header (`magic || tag_len || tag || part_cnt`).
-pub fn encode_mp_header(tag: &[u8], part_cnt: u32) -> Result<Vec<u8>, Error> {
+/// Encodes the variable-length multipart container header (`magic || tag_len || tag`).
+pub fn encode_mp_header(tag: &[u8]) -> Result<Vec<u8>, Error> {
   let tag_len = u16::try_from(tag.len()).map_err(|_| Error::TagTooLong)?;
   let mut hdr = Vec::with_capacity(MP_MIN_HDR_LEN + usize::from(tag_len));
   hdr.extend_from_slice(MP_MAGIC);
   hdr.extend_from_slice(&tag_len.to_be_bytes());
   hdr.extend_from_slice(tag);
-  hdr.extend_from_slice(&part_cnt.to_be_bytes());
   Ok(hdr)
 }
 
@@ -105,17 +104,13 @@ pub fn mp_header_len(prefix: &[u8]) -> Result<usize, Error> {
     .ok_or(Error::ArithmeticOverflow)
 }
 
-/// Decodes a multipart header, borrowing `(tag, part_cnt, hdr_len)` from `raw`.
-pub fn decode_mp_header(raw: &[u8]) -> Result<(&[u8], u32, usize), Error> {
+/// Decodes a multipart header, borrowing `(tag, hdr_len)` from `raw`.
+pub fn decode_mp_header(raw: &[u8]) -> Result<(&[u8], usize), Error> {
   let hdr_len = mp_header_len(raw)?;
   if raw.len() < hdr_len {
     return Err(Error::Truncated);
   }
-  let tag_end = hdr_len - 4;
-  let tag = &raw[10..tag_end];
-  let mut cnt_cur = &raw[tag_end..hdr_len];
-  let part_cnt = take_be_u32(&mut cnt_cur)?;
-  Ok((tag, part_cnt, hdr_len))
+  Ok((&raw[MP_MIN_HDR_LEN..hdr_len], hdr_len))
 }
 
 /// Serializes the compact 20B-per-part directory table followed by the 24-byte CRC32C trailer.
@@ -127,14 +122,11 @@ pub fn encode_mp_index_trailer(
   entries: &[PartSpan],
   index_off: u64,
 ) -> Result<Vec<u8>, Error> {
-  let (_, hdr_part_cnt, hdr_len) = decode_mp_header(hdr_bytes)?;
+  let (_, hdr_len) = decode_mp_header(hdr_bytes)?;
   if hdr_bytes.len() != hdr_len {
     return Err(Error::InvalidHeader);
   }
   let part_cnt = u32::try_from(entries.len()).map_err(|_| Error::ArithmeticOverflow)?;
-  if part_cnt != hdr_part_cnt {
-    return Err(Error::InvalidTrailer);
-  }
 
   let idx_bytes_len = entries
     .len()
@@ -223,11 +215,8 @@ pub fn verify_mp_header_trailer<'a>(
   hdr_bytes: &'a [u8],
   trailer: &MpTrailer,
 ) -> Result<(&'a [u8], usize), Error> {
-  let (tag, hdr_part_cnt, hdr_len) = decode_mp_header(hdr_bytes)?;
-  if hdr_bytes.len() != hdr_len
-    || hdr_part_cnt != trailer.part_cnt
-    || (hdr_len as u64) > trailer.index_off
-  {
+  let (tag, hdr_len) = decode_mp_header(hdr_bytes)?;
+  if hdr_bytes.len() != hdr_len || (hdr_len as u64) > trailer.index_off {
     return Err(Error::InvalidTrailer);
   }
   Ok((tag, hdr_len))
