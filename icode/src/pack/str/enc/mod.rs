@@ -158,20 +158,30 @@ impl StrEnc {
   pub(super) fn const_to_raw(&mut self, b: &[u8]) {
     let n = self.const_count;
     let clen = self.const_buf.len();
-    let total = n.saturating_mul(clen).saturating_add(b.len());
     self.len_enc.reserve(n.saturating_add(1));
     for _ in 0..n {
       self.len_enc.push(clen);
     }
     self.len_enc.push(b.len());
     self.raw_buf.clear();
-    self.raw_buf.reserve(total);
-    for _ in 0..n {
-      // SAFETY: capacity reserved.
-      unsafe { self.raw_buf.extend_copy(&self.const_buf) };
+    if let Some(total) = n.checked_mul(clen).and_then(|v| v.checked_add(b.len())) {
+      self.raw_buf.reserve(total);
+      for _ in 0..n {
+        // SAFETY: `total` covers all `n` copies plus `b`.
+        unsafe { self.raw_buf.extend_copy(&self.const_buf) };
+      }
+      // SAFETY: `b.len()` bytes remain in reserved `total`.
+      unsafe { self.raw_buf.extend_copy(b) };
+    } else {
+      for _ in 0..n {
+        self.raw_buf.reserve(clen);
+        // SAFETY: `clen` reserved above.
+        unsafe { self.raw_buf.extend_copy(&self.const_buf) };
+      }
+      self.raw_buf.reserve(b.len());
+      // SAFETY: `b.len()` reserved above.
+      unsafe { self.raw_buf.extend_copy(b) };
     }
-    // SAFETY: capacity reserved.
-    unsafe { self.raw_buf.extend_copy(b) };
     self.raw_w = 0;
     self.state = EncState::Raw;
   }
@@ -179,25 +189,45 @@ impl StrEnc {
   #[cold]
   pub(super) fn dict_to_raw(&mut self, b: &[u8]) {
     let n = self.idx.len();
-    let raw_byte_n = dict_raw_byte_n(self.idx.as_slice(), &self.dict.span_li)
-      .map_or(0, |v| v.saturating_add(b.len()));
     self.len_enc.reserve(n + 1);
     self.raw_buf.clear();
-    self.raw_buf.reserve(raw_byte_n);
-    // SAFETY: `raw_byte_n + b.len()` reserved in `self.raw_buf`.
-    let dst = unsafe {
-      write_dict_raw(
-        self.idx.as_slice(),
-        &self.dict,
-        &mut self.len_enc,
-        self.raw_buf.end_ptr(),
-      )
-    };
-    self.len_enc.push(b.len());
-    // SAFETY: `b.len()` reserved past `raw_byte_n`.
-    unsafe {
-      copy_small_unaligned(b.as_ptr(), dst, b.len());
-      self.raw_buf.set_end_ptr(dst.add(b.len()));
+    if let Some(raw_byte_n) =
+      dict_raw_byte_n(self.idx.as_slice(), &self.dict.span_li).and_then(|v| v.checked_add(b.len()))
+    {
+      self.raw_buf.reserve(raw_byte_n);
+      // SAFETY: `raw_byte_n` reserved in `self.raw_buf`.
+      let dst = unsafe {
+        write_dict_raw(
+          self.idx.as_slice(),
+          &self.dict,
+          &mut self.len_enc,
+          self.raw_buf.end_ptr(),
+        )
+      };
+      self.len_enc.push(b.len());
+      // SAFETY: `b.len()` reserved past the dictionary payload.
+      unsafe {
+        copy_small_unaligned(b.as_ptr(), dst, b.len());
+        self.raw_buf.set_end_ptr(dst.add(b.len()));
+      }
+    } else {
+      for &id in self.idx.as_slice() {
+        // SAFETY: every `id < span_li.len()` and `off..off + l` lies inside `arena`.
+        let (off, len) = unsafe { *self.dict.span_li.get_unchecked(usize::from(id)) };
+        let l = len as usize;
+        self.len_enc.push(l);
+        self.raw_buf.reserve(l);
+        // SAFETY: `l` bytes reserved above.
+        unsafe {
+          self
+            .raw_buf
+            .extend_copy(&self.dict.arena[off as usize..off as usize + l]);
+        }
+      }
+      self.len_enc.push(b.len());
+      self.raw_buf.reserve(b.len());
+      // SAFETY: `b.len()` bytes reserved above.
+      unsafe { self.raw_buf.extend_copy(b) };
     }
     self.clear_dict();
     self.raw_w = match self.state {
@@ -332,27 +362,26 @@ impl Encoder<str> for StrEnc {
       EncState::Const => {
         let n = self.const_count;
         let len = self.const_buf.len();
-        let raw_bytes = n.checked_mul(len);
-        if raw_bytes.is_none()
-          || (n >= byte::SMALL && len.saturating_add(3) < n.saturating_mul(len.saturating_add(1)))
+        if let Some(raw_byte_n) = n.checked_mul(len)
+          && !(n >= byte::SMALL && len.saturating_add(3) < n.saturating_mul(len.saturating_add(1)))
         {
-          out.buf.push(DICT);
-          out.buf.push(0);
-          self.len_enc.reserve(1);
-          self.len_enc.push(len);
-          self.len_enc.collect(out);
-          out.buf.extend_from_slice(&self.const_buf);
-        } else {
           out.buf.push(RAW);
           self.len_enc.reserve(n);
           for _ in 0..n {
             self.len_enc.push(len);
           }
           self.len_enc.collect(out);
-          out.buf.reserve(raw_bytes.unwrap_or(0));
+          out.buf.reserve(raw_byte_n);
           for _ in 0..n {
             out.buf.extend_from_slice(&self.const_buf);
           }
+        } else {
+          out.buf.push(DICT);
+          out.buf.push(0);
+          self.len_enc.reserve(1);
+          self.len_enc.push(len);
+          self.len_enc.collect(out);
+          out.buf.extend_from_slice(&self.const_buf);
         }
       }
       EncState::Dict8 | EncState::Dict16 | EncState::Dict48 | EncState::DictLong => {
@@ -361,47 +390,24 @@ impl Encoder<str> for StrEnc {
         let ent = self.dict.arena.len() + k;
         let bit_w = (usize::BITS - (k - 1).leading_zeros()) as usize;
         let idx_est = (n / 8) * bit_w + ((n & 7) * bit_w).div_ceil(8);
-        let (mut min_len, mut max_len) = (usize::MAX, 0usize);
+        let mut min_len = usize::MAX;
         for &(_, l) in &self.dict.span_li {
-          let l = l as usize;
-          min_len = min_len.min(l);
-          max_len = max_len.max(l);
+          min_len = min_len.min(l as usize);
         }
         let lhs = ent.saturating_add(idx_est).saturating_add(2);
-        let mut raw_byte_cache: Option<usize> = None;
-        let use_dict = if n >= byte::SMALL && lhs < n.saturating_mul(min_len.saturating_add(1)) {
-          true
-        } else if n >= byte::SMALL && lhs >= n.saturating_mul(max_len.saturating_add(1)) {
-          false
-        } else if let Some(raw_byte_n) = dict_raw_byte_n(self.idx.as_slice(), &self.dict.span_li) {
-          raw_byte_cache = Some(raw_byte_n);
-          n >= byte::SMALL && lhs < raw_byte_n.saturating_add(n)
+        // Only emit `RAW` when `dict_raw_byte_n` succeeds without overflow and `DICT` does not beat it.
+        let raw_byte_opt = if n >= byte::SMALL && lhs < n.saturating_mul(min_len.saturating_add(1))
+        {
+          None
         } else {
-          // Expanded raw payload exceeds `usize::MAX`; emit valid `DICT` instead.
-          true
+          match dict_raw_byte_n(self.idx.as_slice(), &self.dict.span_li) {
+            Some(raw_byte_n) if !(n >= byte::SMALL && lhs < raw_byte_n.saturating_add(n)) => {
+              Some(raw_byte_n)
+            }
+            _ => None,
+          }
         };
-        if use_dict {
-          out.buf.push(DICT);
-          out.buf.push((k - 1) as u8);
-          self.len_enc.reserve(k);
-          for &(_, len) in &self.dict.span_li {
-            self.len_enc.push(len as usize);
-          }
-          self.len_enc.collect(out);
-          out.buf.extend_from_slice(&self.dict.arena);
-          if k > 1 {
-            byte::pack_with_range(
-              self.idx.as_slice(),
-              0,
-              (k - 1) as u8,
-              &mut out.buf,
-              &mut out.esc,
-            );
-          }
-        } else {
-          let raw_byte_n = raw_byte_cache
-            .or_else(|| dict_raw_byte_n(self.idx.as_slice(), &self.dict.span_li))
-            .unwrap_or(0);
+        if let Some(raw_byte_n) = raw_byte_opt {
           out.buf.push(RAW);
           self.len_enc.reserve(n);
           self.raw_buf.clear();
@@ -420,6 +426,24 @@ impl Encoder<str> for StrEnc {
           self.len_enc.collect(out);
           out.buf.extend_from_slice(self.raw_buf.as_slice());
           self.raw_buf.clear();
+        } else {
+          out.buf.push(DICT);
+          out.buf.push((k - 1) as u8);
+          self.len_enc.reserve(k);
+          for &(_, len) in &self.dict.span_li {
+            self.len_enc.push(len as usize);
+          }
+          self.len_enc.collect(out);
+          out.buf.extend_from_slice(&self.dict.arena);
+          if k > 1 {
+            byte::pack_with_range(
+              self.idx.as_slice(),
+              0,
+              (k - 1) as u8,
+              &mut out.buf,
+              &mut out.esc,
+            );
+          }
         }
         self.clear_dict();
       }

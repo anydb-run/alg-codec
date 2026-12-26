@@ -1,7 +1,6 @@
 //! Single-core `!Send` tiered compressor/decompressor reusing LZ4 and Zstd state.
 
-use core::{future::Future, marker::PhantomData, time::Duration};
-use std::time::Instant;
+use core::marker::PhantomData;
 
 use lz4_flex::block::{CompressTable, decompress as lz4_decompress};
 use mzstd::{Compressor, Decompressor};
@@ -568,55 +567,5 @@ impl LocalTierCodec {
       return decode_into_buf(dec, codec, src, raw_len, out, dict);
     }
     decode_lz4_or_raw(codec, src, raw_len, out)
-  }
-
-  /// Cooperatively encodes a batch of payloads, yielding via `yield_fn` whenever
-  /// elapsed execution exceeds `policy.time_budget()`.
-  pub async fn encode_batch_coop<'a, P, F, Fut>(
-    &'a mut self,
-    items: &'a [(&'a [u8], TierProfile, bool)],
-    policy: &'a P,
-    mut yield_fn: F,
-  ) -> Result<Vec<EncodedFrame>, CodecError>
-  where
-    P: CodecPolicy,
-    F: FnMut() -> Fut + 'a,
-    Fut: Future<Output = ()> + 'a,
-  {
-    let budget = policy.time_budget();
-    let mut slice_start = Instant::now();
-    let mut out = Vec::with_capacity(items.len());
-    for &(data, tier, inherited) in items {
-      out.push(self.encode_with_policy(data, tier, inherited, policy, None)?);
-      if !budget.is_zero() && slice_start.elapsed() >= budget {
-        yield_fn().await;
-        slice_start = Instant::now();
-      }
-    }
-    Ok(out)
-  }
-
-  /// Cooperatively decodes a batch of frames, yielding via `yield_fn` whenever
-  /// elapsed execution exceeds `time_budget`.
-  pub async fn decode_batch_coop<'a, F, Fut>(
-    &'a mut self,
-    items: &'a [(CodecKind, &'a [u8], usize)],
-    time_budget: Duration,
-    mut yield_fn: F,
-  ) -> Result<Vec<Vec<u8>>, CodecError>
-  where
-    F: FnMut() -> Fut + 'a,
-    Fut: Future<Output = ()> + 'a,
-  {
-    let mut slice_start = Instant::now();
-    let mut out = Vec::with_capacity(items.len());
-    for &(codec, src, raw_len) in items {
-      out.push(self.decode(codec, src, raw_len)?);
-      if !time_budget.is_zero() && slice_start.elapsed() >= time_budget {
-        yield_fn().await;
-        slice_start = Instant::now();
-      }
-    }
-    Ok(out)
   }
 }

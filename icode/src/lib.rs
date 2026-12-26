@@ -43,6 +43,9 @@ pub fn decode_with_limit<'a, T: Decode<'a>>(raw: &'a [u8], max_len: usize) -> Re
 }
 
 /// Decodes a `T` with explicit per-column element limit `max_len` and byte budget `max_bytes`.
+///
+/// The byte budget accounts for logical decoded allocations (including conservative node overhead
+/// for ordered trees and minimum heap block bounds for short owned buffers), not process RSS.
 pub fn decode_with_budget<'a, T: Decode<'a>>(
   raw: &'a [u8],
   max_len: usize,
@@ -61,11 +64,4 @@ pub mod __private {
     fast::{ColView, FastVec},
     pack::float::FloatDec,
   };
-}
-
-/// Internal parity verification hook for Q01 tests. Not public API.
-#[cfg(feature = "verify")]
-#[doc(hidden)]
-pub fn __verify_simd_parity(data: &[u8]) -> std::result::Result<(), &'static str> {
-  simd::verify_kernel_parity(data)
 }

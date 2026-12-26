@@ -2,8 +2,6 @@ use std::rc::Rc;
 #[cfg(feature = "arc")]
 use std::sync::Arc;
 
-#[cfg(feature = "verify")]
-use icode::__verify_simd_parity;
 use icode::{Decode, Encode, decode, encode};
 
 #[derive(Debug, PartialEq, Encode, Decode)]
@@ -25,21 +23,32 @@ enum FixedEvent {
   Pair { key: String, val: i64 },
 }
 
-#[cfg(feature = "verify")]
 #[test]
-fn scalar_vs_vector_kernel_parity() {
+fn vector_boundary_lengths_roundtrip() {
   for len in [0_usize, 1, 2, 15, 16, 17, 31, 32, 63, 64, 129, 513] {
     let mut seed = 0x9E37_79B9_7F4A_7C15_u64 ^ len as u64;
-    let data: Vec<u8> = (0..len)
+    let bytes: Vec<u8> = (0..len)
       .map(|_| {
         seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
         (seed >> 32) as u8
       })
       .collect();
-    __verify_simd_parity(&data).expect("scalar vs vector parity");
+    assert_eq!(decode::<Vec<u8>>(&encode(&bytes)).unwrap(), bytes);
 
-    let ascii: Vec<u8> = (0..len).map(|i| b'a' + (i % 26) as u8).collect();
-    __verify_simd_parity(&ascii).expect("ascii scalar vs vector parity");
+    let ints: Vec<u32> = bytes
+      .iter()
+      .enumerate()
+      .map(|(i, &b)| (i as u32).wrapping_mul(17) ^ u32::from(b))
+      .collect();
+    assert_eq!(decode::<Vec<u32>>(&encode(&ints)).unwrap(), ints);
+
+    let floats: Vec<f32> = ints.iter().map(|&v| v as f32 * 0.125 - 1.5).collect();
+    assert_eq!(decode::<Vec<f32>>(&encode(&floats)).unwrap(), floats);
+
+    let ascii: Vec<String> = (0..len)
+      .map(|i| format!("k-{:02}-{}", i % 11, (b'a' + (i % 26) as u8) as char))
+      .collect();
+    assert_eq!(decode::<Vec<String>>(&encode(&ascii)).unwrap(), ascii);
   }
 }
 

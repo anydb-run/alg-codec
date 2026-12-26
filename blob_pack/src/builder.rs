@@ -1,4 +1,4 @@
-//! Immutable pack volume builder using `ptr_mph` and `eliasfano`.
+//! Immutable pack volume builder using `ptr_mph`, `eliasfano`, and bit-packed tables.
 
 use alloc::{vec, vec::Vec};
 
@@ -8,7 +8,10 @@ use ptr_mph::PtrMph;
 
 use crate::{
   error::Error,
-  format::{MAX_ALIGN_SHIFT, MIN_ALIGN_SHIFT, NEEDLE_HDR_LEN, PackTrailer, VERSION, align_up},
+  format::{
+    INDEX_HDR_LEN, MAX_ALIGN_SHIFT, MIN_ALIGN_SHIFT, NEEDLE_HDR_LEN, PackTrailer, TRAILER_LEN,
+    VERSION, align_up, append_packed_u32, bits_for_max, packed_table_bytes, slot_bits,
+  },
 };
 
 /// Builder producing an aligned, checksummed, immutable small-file pack volume.
@@ -41,7 +44,12 @@ impl PackBuilder {
   /// Appends one `(blob_id, payload)` needle into the aligned body buffer.
   pub fn push(&mut self, blob_id: u64, payload: &[u8]) -> Result<(), Error> {
     let raw_len = u32::try_from(payload.len()).map_err(|_| Error::LimitExceeded)?;
-    let _ = u32::try_from(self.id_li.len() + 1).map_err(|_| Error::LimitExceeded)?;
+    let _ = self
+      .id_li
+      .len()
+      .checked_add(1)
+      .and_then(|n| u32::try_from(n).ok())
+      .ok_or(Error::LimitExceeded)?;
 
     let align = 1u64 << self.align_shift;
     let offset = self.body.len() as u64;
@@ -91,9 +99,9 @@ impl PackBuilder {
   /// Finalizes the pack into immutable bytes containing aligned body, index, and trailer.
   pub fn finish(mut self) -> Result<Vec<u8>, Error> {
     let entry_n = self.id_li.len();
-    if entry_n == 0 {
+    let Some(&first_len) = self.raw_len_li.first() else {
       return Err(Error::EmptyPack);
-    }
+    };
     let entry_n_u32 = u32::try_from(entry_n).map_err(|_| Error::LimitExceeded)?;
 
     let mph = PtrMph::from_hashes(&self.id_li).map_err(|err| match err {
@@ -116,30 +124,51 @@ impl PackBuilder {
       slot_to_phys[slot] = phys_idx as u32;
     }
 
+    let (min_raw_len, max_raw_len) = self
+      .raw_len_li
+      .iter()
+      .copied()
+      .fold((first_len, first_len), |(lo, hi), len| {
+        (lo.min(len), hi.max(len))
+      });
+    let len_bits = bits_for_max(max_raw_len - min_raw_len);
+    let phys_bits = slot_bits(entry_n);
+
+    let slot_tab_len = packed_table_bytes(entry_n, phys_bits).ok_or(Error::LimitExceeded)?;
+    let raw_tab_len = packed_table_bytes(entry_n, len_bits).ok_or(Error::LimitExceeded)?;
+    let index_cap = INDEX_HDR_LEN
+      .checked_add(mph_byte.len())
+      .and_then(|n| n.checked_add(ef_byte.len()))
+      .and_then(|n| n.checked_add(slot_tab_len))
+      .and_then(|n| n.checked_add(raw_tab_len))
+      .ok_or(Error::LimitExceeded)?;
+    let reserve_total = index_cap
+      .checked_add(TRAILER_LEN)
+      .ok_or(Error::LimitExceeded)?;
+
     let index_offset = self.body.len();
-    let index_cap = 8 + mph_byte.len() + ef_byte.len() + entry_n * 8;
-    self.body.reserve(index_cap + crate::format::TRAILER_LEN);
+    self.body.reserve(reserve_total);
     self.body.extend_from_slice(&mph_len_u32.to_le_bytes());
     self.body.extend_from_slice(&ef_len_u32.to_le_bytes());
+    self.body.extend_from_slice(&min_raw_len.to_le_bytes());
+    self.body.push(len_bits);
     self.body.extend_from_slice(&mph_byte);
     self.body.extend_from_slice(&ef_byte);
-    for &phys_idx in &slot_to_phys {
-      self.body.extend_from_slice(&phys_idx.to_le_bytes());
-    }
-    for &raw_len in &self.raw_len_li {
-      self.body.extend_from_slice(&raw_len.to_le_bytes());
-    }
+    append_packed_u32(&mut self.body, slot_to_phys.into_iter(), phys_bits);
+    append_packed_u32(
+      &mut self.body,
+      self.raw_len_li.iter().map(|&len| len - min_raw_len),
+      len_bits,
+    );
 
-    let index_len = (self.body.len() - index_offset) as u64;
     let index_crc32c = crc32c(&self.body[index_offset..]);
-
     let trailer = PackTrailer {
       version: VERSION,
       align_shift: self.align_shift,
+      flags: 0,
       pack_id: self.pack_id,
       entry_n: entry_n_u32,
       index_offset: index_offset as u64,
-      index_len,
       index_crc32c,
     };
 

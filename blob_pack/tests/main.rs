@@ -51,7 +51,7 @@ fn remote_range_read_and_header_mismatch() {
   let t_start = raw.len() - TRAILER_LEN;
   let trailer = PackTrailer::decode(&raw[t_start..]).unwrap();
   let idx_start = trailer.index_offset as usize;
-  let idx_end = idx_start + trailer.index_len as usize;
+  let idx_end = t_start;
   let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end]).unwrap();
 
   let span = index.locate(42).unwrap();
@@ -205,7 +205,7 @@ fn needle_header_bitflip_is_checksum_mismatch_and_index_rejects_bad_layout() {
   let t_start = raw.len() - TRAILER_LEN;
   let trailer = PackTrailer::decode(&raw[t_start..]).unwrap();
   let idx_start = trailer.index_offset as usize;
-  let idx_end = idx_start + trailer.index_len as usize;
+  let idx_end = t_start;
   let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end]).unwrap();
   let span = index.locate(42).unwrap();
   let rec_start = span.offset as usize;
@@ -246,13 +246,12 @@ fn needle_header_bitflip_is_checksum_mismatch_and_index_rejects_bad_layout() {
     None
   );
 
-  // Tamper `slot_to_phys` with duplicate `phys_idx` (recomputing index CRC).
+  // Tamper bit-packed `slot_to_phys` (2 bits/slot for 4 entries) with duplicate `phys_idx = 0`.
   let mph_len = u32::from_le_bytes(raw[idx_start..idx_start + 4].try_into().unwrap()) as usize;
   let ef_len = u32::from_le_bytes(raw[idx_start + 4..idx_start + 8].try_into().unwrap()) as usize;
-  let slot_tab_off = 8 + mph_len + ef_len;
+  let slot_tab_off = 13 + mph_len + ef_len;
   let mut dup_idx = raw[idx_start..idx_end].to_vec();
-  dup_idx[slot_tab_off..slot_tab_off + 4].copy_from_slice(&0u32.to_le_bytes());
-  dup_idx[slot_tab_off + 4..slot_tab_off + 8].copy_from_slice(&0u32.to_le_bytes());
+  dup_idx[slot_tab_off] = 0;
   let mut dup_trailer = trailer;
   dup_trailer.index_crc32c = crc32c_simd::crc32c(&dup_idx);
   assert_eq!(
@@ -260,14 +259,108 @@ fn needle_header_bitflip_is_checksum_mismatch_and_index_rejects_bad_layout() {
     Some(Error::InvalidLayout)
   );
 
-  // Tamper `raw_len_tab` so record 0 overlaps record 1's aligned start (`offset + 16 + raw_len > 64`).
-  let raw_len_off = slot_tab_off + (trailer.entry_n as usize) * 4;
-  let mut overlap_idx = raw[idx_start..idx_end].to_vec();
-  overlap_idx[raw_len_off..raw_len_off + 4].copy_from_slice(&100u32.to_le_bytes());
-  let mut overlap_trailer = trailer;
+  // Tamper bit-packed `raw_len_tab` so record 0 overlaps record 1's aligned start (`offset + 16 + raw_len > 64`).
+  let mut overlap_builder = PackBuilder::new(78, 6).unwrap();
+  overlap_builder.push(1, &[0x11u8; 10]).unwrap();
+  overlap_builder.push(2, &[0x22u8; 74]).unwrap();
+  let overlap_raw = overlap_builder.finish().unwrap();
+  let ov_t_start = overlap_raw.len() - TRAILER_LEN;
+  let ov_trailer = PackTrailer::decode(&overlap_raw[ov_t_start..]).unwrap();
+  let ov_idx_start = ov_trailer.index_offset as usize;
+  let ov_mph_len = u32::from_le_bytes(
+    overlap_raw[ov_idx_start..ov_idx_start + 4]
+      .try_into()
+      .unwrap(),
+  ) as usize;
+  let ov_ef_len = u32::from_le_bytes(
+    overlap_raw[ov_idx_start + 4..ov_idx_start + 8]
+      .try_into()
+      .unwrap(),
+  ) as usize;
+  // For 2 entries (`slot_bits = 1`), `slot_to_phys` occupies 1 byte and `raw_len` delta occupies 7 bits (`max_delta = 64`).
+  let ov_raw_len_off = 13 + ov_mph_len + ov_ef_len + 1;
+  let mut overlap_idx = overlap_raw[ov_idx_start..ov_t_start].to_vec();
+  overlap_idx[ov_raw_len_off] = (overlap_idx[ov_raw_len_off] & !0x7F) | 64;
+  let mut overlap_trailer = ov_trailer;
   overlap_trailer.index_crc32c = crc32c_simd::crc32c(&overlap_idx);
   assert_eq!(
     PackIndexRef::from_parts(overlap_trailer, &overlap_idx).err(),
     Some(Error::InvalidLayout)
   );
+}
+
+#[test]
+fn df1_05_trailer_is_compact_and_validates_flags_version_and_single_entry()
+-> Result<(), Box<dyn std::error::Error>> {
+  const { assert!(TRAILER_LEN <= 36) };
+  assert_eq!(TRAILER_LEN, 34);
+
+  let mut single = PackBuilder::new(501, 6)?;
+  single.push(42, b"only-needle")?;
+  let raw = single.finish()?;
+  let t_start = raw.len() - TRAILER_LEN;
+  let view = PackView::from_bytes(&raw)?;
+  assert_eq!(view.get(42), Ok(Some(&b"only-needle"[..])));
+  assert_eq!(view.get(43), Ok(None));
+
+  // Non-zero flags in v1 trailer must fail with InvalidFormat.
+  let mut bad_flags = raw[t_start..].to_vec();
+  bad_flags[5] = 0x01;
+  let fcrc = crc32c_simd::crc32c(&bad_flags[0..30]);
+  bad_flags[30..34].copy_from_slice(&fcrc.to_le_bytes());
+  assert_eq!(PackTrailer::decode(&bad_flags), Err(Error::InvalidFormat));
+
+  // Unsupported version nibble must fail with UnsupportedVersion.
+  let mut bad_ver = raw[t_start..].to_vec();
+  bad_ver[4] = (2 << 4) | (bad_ver[4] & 0x0F);
+  let vcrc = crc32c_simd::crc32c(&bad_ver[0..30]);
+  bad_ver[30..34].copy_from_slice(&vcrc.to_le_bytes());
+  assert_eq!(
+    PackTrailer::decode(&bad_ver),
+    Err(Error::UnsupportedVersion)
+  );
+  Ok(())
+}
+
+#[test]
+fn df1_05_4096_small_objects_index_shrinks_over_40_percent_and_locate_batch_matches()
+-> Result<(), Box<dyn std::error::Error>> {
+  for varied in [false, true] {
+    let mut builder = PackBuilder::new(900 + u64::from(varied), 6)?;
+    let count = 4096usize;
+    let mut id_li = Vec::with_capacity(count);
+    for i in 0..count {
+      let id = (i as u64) * 13 + 3;
+      let len = if varied { 512 + (i % 1024) } else { 1024 };
+      let payload = vec![(i & 0xFF) as u8; len];
+      builder.push(id, &payload)?;
+      id_li.push(id);
+    }
+    let raw = builder.finish()?;
+    let t_start = raw.len() - TRAILER_LEN;
+    let trailer = PackTrailer::decode(&raw[t_start..])?;
+    let idx_start = trailer.index_offset as usize;
+    let new_index_len = t_start - idx_start;
+
+    let mph_arr: [u8; 4] = raw[idx_start..idx_start + 4].try_into()?;
+    let ef_arr: [u8; 4] = raw[idx_start + 4..idx_start + 8].try_into()?;
+    let mph_len = u32::from_le_bytes(mph_arr) as usize;
+    let ef_len = u32::from_le_bytes(ef_arr) as usize;
+    let old_index_len = 8 + mph_len + ef_len + count * 8;
+    assert!(
+      new_index_len * 100 <= old_index_len * 60,
+      "varied={varied}: expected >=40% index reduction, new={new_index_len} old={old_index_len}"
+    );
+
+    let view = PackView::from_bytes(&raw)?;
+    let mut batch_out = vec![None; count];
+    view.index().locate_batch(&id_li, &mut batch_out);
+    for (i, &id) in id_li.iter().enumerate() {
+      let single = view.index().locate(id);
+      assert_eq!(batch_out[i], single);
+      let expected_len = if varied { 512 + (i % 1024) } else { 1024 };
+      assert_eq!(single.map(|s| s.raw_len as usize), Some(expected_len));
+    }
+  }
+  Ok(())
 }

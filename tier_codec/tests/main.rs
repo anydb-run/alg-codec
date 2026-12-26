@@ -1,25 +1,7 @@
-use core::{
-  future::Future,
-  pin::pin,
-  task::{Context, Poll, Waker},
-  time::Duration,
-};
-use std::cell::Cell;
-
 use tier_codec::{
-  CodecError, CodecKind, CodecPolicy, DecodeDict, DefaultCodecPolicy, LocalTierCodec, PreparedDict,
-  TierProfile, pack_crc_frame, probe_entropy, unpack_crc_frame, with_local_tier_codec,
+  CodecError, CodecKind, DecodeDict, DefaultCodecPolicy, LocalTierCodec, PreparedDict, TierProfile,
+  pack_crc_frame, probe_entropy, unpack_crc_frame, with_local_tier_codec,
 };
-
-fn block_on_simple<F: Future>(fut: F) -> F::Output {
-  let mut fut = pin!(fut);
-  let mut cx = Context::from_waker(Waker::noop());
-  loop {
-    if let Poll::Ready(out) = fut.as_mut().poll(&mut cx) {
-      return out;
-    }
-  }
-}
 
 fn lcg_random(len: usize) -> Vec<u8> {
   let mut x = 0x9E37_79B9_7F4A_7C15_u64;
@@ -162,51 +144,6 @@ fn decompression_bomb_limit_and_shared_dictionary() {
     )
     .unwrap();
   assert_eq!(dec_sub, sub_data);
-}
-
-#[test]
-fn cooperative_batch_yields_when_time_budget_elapsed() {
-  struct TightBudgetPolicy;
-  impl CodecPolicy for TightBudgetPolicy {
-    fn time_budget(&self) -> Duration {
-      Duration::from_nanos(1)
-    }
-  }
-
-  let mut codec = LocalTierCodec::new().unwrap();
-  let row = b"cooperative-batch-item-compressible-payload-".repeat(32);
-  let items: Vec<(&[u8], TierProfile, bool)> = (0..8)
-    .map(|_| (row.as_slice(), TierProfile::Hot, false))
-    .collect();
-  let yield_cnt = Cell::new(0_usize);
-  let policy = TightBudgetPolicy;
-
-  let encoded = block_on_simple(codec.encode_batch_coop(&items, &policy, || {
-    yield_cnt.set(yield_cnt.get() + 1);
-    async {}
-  }))
-  .unwrap();
-  assert_eq!(encoded.len(), 8);
-  assert!(yield_cnt.get() >= 1);
-
-  let dec_items: Vec<(CodecKind, &[u8], usize)> = encoded
-    .iter()
-    .map(|f| (f.codec, f.payload.as_slice(), f.raw_len))
-    .collect();
-  let dec_yields = Cell::new(0_usize);
-  let decoded =
-    block_on_simple(
-      codec.decode_batch_coop(&dec_items, Duration::from_nanos(1), || {
-        dec_yields.set(dec_yields.get() + 1);
-        async {}
-      }),
-    )
-    .unwrap();
-  assert_eq!(decoded.len(), 8);
-  assert!(dec_yields.get() >= 1);
-  for d in decoded {
-    assert_eq!(d, row);
-  }
 }
 
 #[test]

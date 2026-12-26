@@ -193,6 +193,30 @@ impl<'a> LenDec<'a> {
   pub(crate) fn next_large(&mut self) -> usize {
     self.large.decode() as usize
   }
+
+  /// Extra allocator chunk overhead for non-empty elements smaller than `min_block`.
+  #[inline]
+  pub(crate) fn small_block_overhead(
+    &self,
+    n: usize,
+    elem_sz: usize,
+    min_block: usize,
+  ) -> Option<usize> {
+    if elem_sz == 0 || elem_sz >= min_block || self.sum == 0 || n == 0 {
+      return Some(0);
+    }
+    let min_len = min_block.div_ceil(elem_sz);
+    // SAFETY: `populate` filled `n` byte entries inside `self.small` with 1-byte alignment.
+    let small = unsafe { self.small.as_slice(n) };
+    let mut extra = 0usize;
+    for &b in small {
+      let len = usize::from(b);
+      if len != 0 && len < min_len {
+        extra = extra.checked_add(min_block - len * elem_sz)?;
+      }
+    }
+    Some(extra)
+  }
 }
 
 pub(crate) struct LenCursor<'c> {

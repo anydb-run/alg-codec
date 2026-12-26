@@ -1,14 +1,13 @@
 //! Sequences, sets, maps and fixed arrays.
 
 use std::{
-  alloc::Layout,
   collections::{BTreeMap, BTreeSet, VecDeque},
   mem::MaybeUninit,
 };
 
 use crate::{
   Error, Result,
-  coder::{BATCH, Decode, Decoder, Encode, Encoder, In, Out},
+  coder::{BATCH, Decode, Decoder, Encode, Encoder, In, MIN_HEAP_BLOCK, Out},
   fast::copy_small_unaligned,
   pack::len::{LenDec, LenEnc},
 };
@@ -314,6 +313,13 @@ impl<'a, T: Decode<'a>> VecDec<'a, T> {
   fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     self.len_dec.populate(inp, n)?;
     inp.charge_alloc::<T>(self.len_dec.sum)?;
+    let extra = self
+      .len_dec
+      .small_block_overhead(n, size_of::<T>(), MIN_HEAP_BLOCK)
+      .ok_or(Error::Len)?;
+    if extra != 0 {
+      inp.charge_bytes(extra)?;
+    }
     self.el.populate(inp, self.len_dec.sum)
   }
 
@@ -544,12 +550,46 @@ impl<T: Ord> Tree<T> for BTreeSet<T> {
   }
 }
 
+/// Conservative `std::collections::BTree*` node overhead beyond `total * size_of::<T>()`.
+///
+/// Rust's `BTree` (`B = 6`, capacity `11`) averages ~6 items per leaf under ordered
+/// insertion; each leaf carries a 2-word header and ~1 internal node spans 11 leaves
+/// with 12 child pointers.
+#[inline]
+fn tree_node_overhead<T>(total: usize) -> Option<usize> {
+  const NODE_CAP: usize = 11;
+  const LEAF_FILL: usize = 6;
+  const INTERNAL_EDGES: usize = 12;
+  let word = size_of::<usize>();
+  let leaf_hdr = 2 * word;
+  let raw_leaf = NODE_CAP
+    .checked_mul(size_of::<T>())?
+    .checked_add(leaf_hdr)?;
+  let leaf_sz = raw_leaf.checked_add(word - 1)? & !(word - 1);
+  let internal_sz = leaf_sz.checked_add(INTERNAL_EDGES * word)?;
+  let leaves = total.div_ceil(LEAF_FILL);
+  let internal = leaves / NODE_CAP;
+  let tree_bytes = leaves
+    .checked_mul(leaf_sz)?
+    .checked_add(internal.checked_mul(internal_sz)?)?;
+  let elem_bytes = total.checked_mul(size_of::<T>())?;
+  Some(tree_bytes.saturating_sub(elem_bytes))
+}
+
 impl<'a, T: Decode<'a>, C: Tree<T>> Decoder<'a, C> for TreeDec<'a, T> {
   const BATCH_DECODE: bool = true;
 
   fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     self.duplicate = false;
-    self.seq.populate(inp, n)
+    self.seq.populate(inp, n)?;
+    let total = self.seq.len_dec.sum;
+    if total != 0 {
+      let extra = tree_node_overhead::<T>(total).ok_or(Error::Len)?;
+      if extra != 0 {
+        inp.charge_bytes(extra)?;
+      }
+    }
+    Ok(())
   }
 
   #[inline]
@@ -659,7 +699,6 @@ impl<'a, T: Decode<'a>, const N: usize> Decoder<'a, [T; N]> for ArrDec<'a, T, N>
   fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     let total = n.checked_mul(N).ok_or(Error::Len)?;
     inp.check_len(total)?;
-    Layout::array::<T>(total).map_err(|_| Error::Len)?;
     self.0.populate(inp, total)
   }
 

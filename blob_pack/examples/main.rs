@@ -26,7 +26,7 @@ fn main() {
   let trailer_start = raw.len() - TRAILER_LEN;
   let trailer = PackTrailer::decode(&raw[trailer_start..]).expect("decode trailer");
   let idx_start = trailer.index_offset as usize;
-  let idx_end = idx_start + trailer.index_len as usize;
+  let idx_end = trailer_start;
   let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end]).expect("open index");
   let span = index.locate(1002).expect("locate span");
   let slice = &raw[span.offset as usize..(span.offset as usize + span.record_len as usize)];

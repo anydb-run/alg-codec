@@ -178,6 +178,20 @@ pub(crate) const MAX_LEN: usize = if usize::BITS == 32 {
 } else {
   (1 << 30) - 1
 };
+/// Minimum allocator chunk size (32B on 64-bit, 16B on 32-bit) for non-empty heap objects.
+pub(crate) const MIN_HEAP_BLOCK: usize = 4 * size_of::<usize>();
+
+/// Returns budgeted heap bytes for one owned buffer of `len` payload bytes.
+#[inline(always)]
+pub(crate) const fn heap_block_bytes(len: usize) -> usize {
+  if len == 0 {
+    0
+  } else if len < MIN_HEAP_BLOCK {
+    MIN_HEAP_BLOCK
+  } else {
+    len
+  }
+}
 
 /// One preorder entry. Lengths hold starting offsets until the node closes.
 struct Node {

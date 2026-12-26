@@ -325,6 +325,97 @@ impl<T: TwoArm<A, B>, A: Encode, B: Encode> Encoder<T> for TwoArmEnc<A, B> {
     }
   }
 
+  #[inline(always)]
+  fn encode_iter<'v>(&mut self, it: impl Iterator<Item = &'v T> + Clone)
+  where
+    T: 'v,
+  {
+    let mut dst = self.tag.end_ptr();
+    if let (lo, Some(hi)) = it.size_hint()
+      && lo == hi
+      && hi <= 128
+    {
+      if hi == 0 {
+        return;
+      }
+      // SAFETY: uninitialized `MaybeUninit` arrays require no initialization.
+      let mut a_li: [MaybeUninit<*const A>; 128] = unsafe { MaybeUninit::uninit().assume_init() };
+      let mut b_li: [MaybeUninit<*const B>; 128] = unsafe { MaybeUninit::uninit().assume_init() };
+      let mut a_n = 0usize;
+      let mut b_n = 0usize;
+      for v in it {
+        match v.split() {
+          Ok(a) => {
+            // SAFETY: caller reserved `hi` entries in `self.tag`.
+            unsafe {
+              dst.write(true);
+              dst = dst.add(1);
+            }
+            a_li[a_n].write(a);
+            a_n += 1;
+          }
+          Err(b) => {
+            // SAFETY: caller reserved `hi` entries in `self.tag`.
+            unsafe {
+              dst.write(false);
+              dst = dst.add(1);
+            }
+            b_li[b_n].write(b);
+            b_n += 1;
+          }
+        }
+      }
+      // SAFETY: wrote one bool per item within reserved capacity.
+      unsafe { self.tag.set_end_ptr(dst) };
+      if a_n != 0 {
+        self.a.reserve(a_n);
+        // SAFETY: `a_li[..a_n]` point to live `A` values from `it` for the duration of this call.
+        self
+          .a
+          .encode_iter(a_li[..a_n].iter().map(|r| unsafe { &*r.assume_init() }));
+      }
+      if b_n != 0 {
+        self.b.reserve(b_n);
+        // SAFETY: `b_li[..b_n]` point to live `B` values from `it` for the duration of this call.
+        self
+          .b
+          .encode_iter(b_li[..b_n].iter().map(|r| unsafe { &*r.assume_init() }));
+      }
+      return;
+    }
+    let mut a_n = 0usize;
+    let mut b_n = 0usize;
+    for v in it.clone() {
+      let is_a = match v.split() {
+        Ok(_) => {
+          a_n += 1;
+          true
+        }
+        Err(_) => {
+          b_n += 1;
+          false
+        }
+      };
+      // SAFETY: caller reserved entries in `self.tag`.
+      unsafe {
+        dst.write(is_a);
+        dst = dst.add(1);
+      }
+    }
+    // SAFETY: wrote one bool per item within reserved capacity.
+    unsafe { self.tag.set_end_ptr(dst) };
+    if a_n != 0 {
+      self.a.reserve(a_n);
+      self
+        .a
+        .encode_iter(it.clone().filter_map(|v| v.split().ok()));
+    }
+    if b_n != 0 {
+      self.b.reserve(b_n);
+      self.b.encode_iter(it.filter_map(|v| v.split().err()));
+    }
+  }
+
   fn collect(&mut self, out: &mut Out) {
     self.tag.collect(out);
     self.a.collect(out);

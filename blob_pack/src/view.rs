@@ -9,9 +9,12 @@ use ptr_mph::PtrMphRef;
 use crate::{
   error::Error,
   format::{
-    INDEX_HDR_LEN, NEEDLE_HDR_LEN, NeedleSpan, PackTrailer, TRAILER_LEN, read_u32_le, read_u64_le,
+    INDEX_HDR_LEN, NEEDLE_HDR_LEN, NeedleSpan, PackTrailer, TRAILER_LEN, packed_table_bytes,
+    read_le_u32, read_le_u64, read_packed_u32, slot_bits,
   },
 };
+
+const SEEN_STACK_WORDS: usize = 256;
 
 /// Validates a raw needle record fetched via a single remote range read.
 ///
@@ -25,20 +28,48 @@ pub fn decode_needle_record(
   let expected_total = NEEDLE_HDR_LEN
     .checked_add(expected_raw_len as usize)
     .ok_or(Error::LimitExceeded)?;
-  if raw.len() < expected_total {
-    return Err(Error::Truncated);
-  }
-  let stored_crc = read_u32_le(raw, 12);
-  let payload = &raw[NEEDLE_HDR_LEN..expected_total];
-  if crc32c_append(crc32c(&raw[..12]), payload) != stored_crc {
+  let record = raw.get(..expected_total).ok_or(Error::Truncated)?;
+  let stored_crc = read_le_u32(&record[12..16])?;
+  let payload = &record[NEEDLE_HDR_LEN..expected_total];
+  if crc32c_append(crc32c(&record[..12]), payload) != stored_crc {
     return Err(Error::ChecksumMismatch);
   }
-  let stored_id = read_u64_le(raw, 0);
-  let stored_len = read_u32_le(raw, 8);
+  let stored_id = read_le_u64(&record[..8])?;
+  let stored_len = read_le_u32(&record[8..12])?;
   if stored_id != expected_blob_id || stored_len != expected_raw_len {
     return Err(Error::BlobIdMismatch);
   }
   Ok(payload)
+}
+
+#[inline]
+fn slice_needle_record(body: &[u8], span: NeedleSpan) -> Result<&[u8], Error> {
+  let start = usize::try_from(span.offset).map_err(|_| Error::InvalidLayout)?;
+  let end = start
+    .checked_add(span.record_len as usize)
+    .ok_or(Error::InvalidLayout)?;
+  body.get(start..end).ok_or(Error::Truncated)
+}
+
+fn validate_slot_bijection(
+  slot_to_phys: &[u8],
+  entry_n: usize,
+  phys_bits: u8,
+  seen: &mut [u64],
+) -> Result<(), Error> {
+  for slot in 0..entry_n {
+    let phys_idx = read_packed_u32(slot_to_phys, slot, phys_bits) as usize;
+    if phys_idx >= entry_n {
+      return Err(Error::InvalidLayout);
+    }
+    let word = &mut seen[phys_idx >> 6];
+    let bit = 1u64 << (phys_idx & 63);
+    if (*word & bit) != 0 {
+      return Err(Error::InvalidLayout);
+    }
+    *word |= bit;
+  }
+  Ok(())
 }
 
 /// Zero-copy borrowed view over a pack's validated index section and trailer.
@@ -52,31 +83,42 @@ pub struct PackIndexRef<'a> {
   ef: EliasFanoRef<'a>,
   slot_to_phys: &'a [u8],
   raw_len_tab: &'a [u8],
+  phys_bits: u8,
+  len_bits: u8,
+  min_raw_len: u32,
 }
 
 impl<'a> PackIndexRef<'a> {
-  /// Strictly validates the index CRC32C, `ptr_mph`, `eliasfano`, and dense tables.
+  /// Strictly validates the index CRC32C, `ptr_mph`, `eliasfano`, and bit-packed tables.
   pub fn from_parts(trailer: PackTrailer, index_byte: &'a [u8]) -> Result<Self, Error> {
-    let expected_len = usize::try_from(trailer.index_len).map_err(|_| Error::LimitExceeded)?;
-    if index_byte.len() != expected_len {
-      return Err(Error::Truncated);
-    }
     if crc32c(index_byte) != trailer.index_crc32c {
       return Err(Error::ChecksumMismatch);
     }
     if index_byte.len() < INDEX_HDR_LEN {
       return Err(Error::Truncated);
     }
-    let mph_len = read_u32_le(index_byte, 0) as usize;
-    let ef_len = read_u32_le(index_byte, 4) as usize;
+    let mph_len = read_le_u32(&index_byte[0..4])? as usize;
+    let ef_len = read_le_u32(&index_byte[4..8])? as usize;
+    let min_raw_len = read_le_u32(&index_byte[8..12])?;
+    let len_bits = index_byte[12];
+    if len_bits > 32 {
+      return Err(Error::InvalidLayout);
+    }
+
     let entry_n = trailer.entry_n as usize;
-    let table_len = entry_n.checked_mul(4).ok_or(Error::LimitExceeded)?;
+    let phys_bits = slot_bits(entry_n);
+    let slot_tab_len = packed_table_bytes(entry_n, phys_bits).ok_or(Error::LimitExceeded)?;
+    let raw_tab_len = packed_table_bytes(entry_n, len_bits).ok_or(Error::LimitExceeded)?;
 
     let mph_start = INDEX_HDR_LEN;
     let mph_end = mph_start.checked_add(mph_len).ok_or(Error::InvalidLayout)?;
     let ef_end = mph_end.checked_add(ef_len).ok_or(Error::InvalidLayout)?;
-    let map_end = ef_end.checked_add(table_len).ok_or(Error::InvalidLayout)?;
-    let total_end = map_end.checked_add(table_len).ok_or(Error::InvalidLayout)?;
+    let map_end = ef_end
+      .checked_add(slot_tab_len)
+      .ok_or(Error::InvalidLayout)?;
+    let total_end = map_end
+      .checked_add(raw_tab_len)
+      .ok_or(Error::InvalidLayout)?;
     if total_end != index_byte.len() {
       return Err(Error::InvalidLayout);
     }
@@ -95,20 +137,16 @@ impl<'a> PackIndexRef<'a> {
     let slot_to_phys = &index_byte[ef_end..map_end];
     let raw_len_tab = &index_byte[map_end..total_end];
 
-    // Validate slot->phys bijection (`0..entry_n`) and strictly non-overlapping physical spans.
-    let mut seen = vec![0u64; entry_n.div_ceil(64)];
-    for slot in 0..entry_n {
-      let phys_idx = read_u32_le(slot_to_phys, slot * 4) as usize;
-      if phys_idx >= entry_n {
-        return Err(Error::InvalidLayout);
-      }
-      let word = &mut seen[phys_idx >> 6];
-      let bit = 1u64 << (phys_idx & 63);
-      if (*word & bit) != 0 {
-        return Err(Error::InvalidLayout);
-      }
-      *word |= bit;
+    // Validate slot->phys bijection (`0..entry_n`) without heap allocation for typical packs.
+    let word_n = entry_n.div_ceil(64);
+    if word_n <= SEEN_STACK_WORDS {
+      let mut seen = [0u64; SEEN_STACK_WORDS];
+      validate_slot_bijection(slot_to_phys, entry_n, phys_bits, &mut seen[..word_n])?;
+    } else {
+      let mut seen = vec![0u64; word_n];
+      validate_slot_bijection(slot_to_phys, entry_n, phys_bits, &mut seen)?;
     }
+
     let mut prev_end = 0u64;
     for phys_idx in 0..entry_n {
       let unit = ef.get(phys_idx).ok_or(Error::InvalidLayout)?;
@@ -118,7 +156,8 @@ impl<'a> PackIndexRef<'a> {
       if byte_off < prev_end {
         return Err(Error::InvalidLayout);
       }
-      let raw_len = read_u32_le(raw_len_tab, phys_idx * 4);
+      let delta = read_packed_u32(raw_len_tab, phys_idx, len_bits);
+      let raw_len = min_raw_len.checked_add(delta).ok_or(Error::InvalidLayout)?;
       let record_len = (NEEDLE_HDR_LEN as u32)
         .checked_add(raw_len)
         .ok_or(Error::InvalidLayout)?;
@@ -137,6 +176,9 @@ impl<'a> PackIndexRef<'a> {
       ef,
       slot_to_phys,
       raw_len_tab,
+      phys_bits,
+      len_bits,
+      min_raw_len,
     })
   }
 
@@ -165,7 +207,7 @@ impl<'a> PackIndexRef<'a> {
   #[inline]
   pub fn locate(&self, blob_id: u64) -> Option<NeedleSpan> {
     let slot = self.mph.index_hash(blob_id);
-    let phys_idx = read_u32_le(self.slot_to_phys, slot * 4) as usize;
+    let phys_idx = read_packed_u32(self.slot_to_phys, slot, self.phys_bits) as usize;
     self.span_at_phys(phys_idx)
   }
 
@@ -190,15 +232,18 @@ impl<'a> PackIndexRef<'a> {
         .mph
         .index_batch(&id_li[offset..offset + n], &mut slot_buf[..n]);
       for k in 0..n {
-        phys_buf[k] = read_u32_le(self.slot_to_phys, slot_buf[k] * 4) as usize;
+        phys_buf[k] = read_packed_u32(self.slot_to_phys, slot_buf[k], self.phys_bits) as usize;
       }
       self.ef.get_batch(&phys_buf[..n], &mut unit_buf[..n]);
       for k in 0..n {
-        let raw_len = read_u32_le(self.raw_len_tab, phys_buf[k] * 4);
-        out[offset + k] = unit_buf[k].map(|unit| NeedleSpan {
-          offset: unit << shift,
-          raw_len,
-          record_len: (NEEDLE_HDR_LEN as u32) + raw_len,
+        out[offset + k] = unit_buf[k].and_then(|unit| {
+          let raw_len = self.raw_len_at(phys_buf[k])?;
+          let record_len = (NEEDLE_HDR_LEN as u32).checked_add(raw_len)?;
+          Some(NeedleSpan {
+            offset: unit << shift,
+            raw_len,
+            record_len,
+          })
         });
       }
       offset += n;
@@ -209,12 +254,19 @@ impl<'a> PackIndexRef<'a> {
   #[inline]
   pub fn span_at_phys(&self, phys_idx: usize) -> Option<NeedleSpan> {
     let unit = self.ef.get(phys_idx)?;
-    let raw_len = read_u32_le(self.raw_len_tab, phys_idx * 4);
+    let raw_len = self.raw_len_at(phys_idx)?;
+    let record_len = (NEEDLE_HDR_LEN as u32).checked_add(raw_len)?;
     Some(NeedleSpan {
       offset: unit << self.trailer.align_shift,
       raw_len,
-      record_len: (NEEDLE_HDR_LEN as u32) + raw_len,
+      record_len,
     })
+  }
+
+  #[inline]
+  fn raw_len_at(&self, phys_idx: usize) -> Option<u32> {
+    let delta = read_packed_u32(self.raw_len_tab, phys_idx, self.len_bits);
+    self.min_raw_len.checked_add(delta)
   }
 }
 
@@ -234,12 +286,10 @@ impl<'a> PackView<'a> {
     let trailer_start = raw.len() - TRAILER_LEN;
     let trailer = PackTrailer::decode(&raw[trailer_start..])?;
     let idx_start = usize::try_from(trailer.index_offset).map_err(|_| Error::InvalidLayout)?;
-    let idx_len = usize::try_from(trailer.index_len).map_err(|_| Error::InvalidLayout)?;
-    let idx_end = idx_start.checked_add(idx_len).ok_or(Error::InvalidLayout)?;
-    if idx_end != trailer_start {
+    if idx_start >= trailer_start {
       return Err(Error::InvalidLayout);
     }
-    let index = PackIndexRef::from_parts(trailer, &raw[idx_start..idx_end])?;
+    let index = PackIndexRef::from_parts(trailer, &raw[idx_start..trailer_start])?;
     Ok(Self {
       body: &raw[..idx_start],
       index,
@@ -263,11 +313,7 @@ impl<'a> PackView<'a> {
     let Some(span) = self.index.locate(blob_id) else {
       return Ok(None);
     };
-    let start = usize::try_from(span.offset).map_err(|_| Error::InvalidLayout)?;
-    let end = start
-      .checked_add(span.record_len as usize)
-      .ok_or(Error::InvalidLayout)?;
-    let record = self.body.get(start..end).ok_or(Error::Truncated)?;
+    let record = slice_needle_record(self.body, span)?;
     match decode_needle_record(record, blob_id, span.raw_len) {
       Ok(payload) => Ok(Some(payload)),
       Err(Error::BlobIdMismatch) => Ok(None),
@@ -303,18 +349,14 @@ impl<'a> Iterator for PackIter<'a> {
     let Some(span) = self.view.index.span_at_phys(idx) else {
       return Some(Err(Error::InvalidLayout));
     };
-    let start = match usize::try_from(span.offset) {
-      Ok(v) => v,
-      Err(_) => return Some(Err(Error::InvalidLayout)),
+    let record = match slice_needle_record(self.view.body, span) {
+      Ok(slice) => slice,
+      Err(err) => return Some(Err(err)),
     };
-    let end = match start.checked_add(span.record_len as usize) {
-      Some(v) => v,
-      None => return Some(Err(Error::InvalidLayout)),
+    let blob_id = match read_le_u64(&record[..8]) {
+      Ok(id) => id,
+      Err(err) => return Some(Err(err)),
     };
-    let Some(record) = self.view.body.get(start..end) else {
-      return Some(Err(Error::Truncated));
-    };
-    let blob_id = read_u64_le(record, 0);
     Some(decode_needle_record(record, blob_id, span.raw_len).map(|payload| (blob_id, payload)))
   }
 }

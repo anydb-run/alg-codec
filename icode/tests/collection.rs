@@ -1,5 +1,6 @@
 use std::{
   collections::{BTreeMap, BTreeSet},
+  net::{IpAddr, Ipv4Addr, Ipv6Addr},
   rc::Rc,
 };
 
@@ -83,4 +84,35 @@ fn vec_vec_str_const_to_dict_chunked_capacity() {
   data.push((0..193).map(|i| format!("b{i}")).collect());
   let raw = encode(&data);
   assert_eq!(decode::<Vec<Vec<String>>>(&raw), Ok(data));
+}
+
+#[test]
+fn two_arm_encode_iter_batches_ok_err_and_ip() {
+  let all_ok: Vec<Result<String, Vec<u32>>> = (0..200).map(|i| Ok(format!("ok-{i}"))).collect();
+  assert_eq!(decode(&encode(&all_ok)), Ok(all_ok));
+
+  let all_err: Vec<Result<String, Vec<u32>>> = (0..200).map(|i| Err(vec![i, i + 1])).collect();
+  assert_eq!(decode(&encode(&all_err)), Ok(all_err));
+
+  let mixed: Vec<Result<String, Vec<u32>>> = (0..300)
+    .map(|i| {
+      if i % 3 == 0 {
+        Ok(format!("v-{}", i % 7))
+      } else {
+        Err(vec![i as u32, (i * 2) as u32])
+      }
+    })
+    .collect();
+  assert_eq!(decode(&encode(&mixed)), Ok(mixed));
+
+  let ips: Vec<IpAddr> = (0..260u16)
+    .map(|i| {
+      if i % 2 == 0 {
+        IpAddr::V4(Ipv4Addr::new(10, 0, (i >> 8) as u8, i as u8))
+      } else {
+        IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, i))
+      }
+    })
+    .collect();
+  assert_eq!(decode(&encode(&ips)), Ok(ips));
 }

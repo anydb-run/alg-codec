@@ -9,7 +9,7 @@ use std::{
 use super::{DICT, DICT_MAX, RAW, any_hash};
 use crate::{
   Error, Result,
-  coder::{Decoder, In},
+  coder::{Decoder, In, MIN_HEAP_BLOCK, heap_block_bytes},
   fast::{Col, copy_small_unaligned},
   pack::{byte, len::LenDec},
   simd,
@@ -194,7 +194,12 @@ impl<'a> StrDec<'a> {
         self.mode = Mode::Raw;
         self.len_dec.populate(inp, n)?;
         if charge_owned {
-          inp.charge_bytes(self.len_dec.sum)?;
+          let extra = self
+            .len_dec
+            .small_block_overhead(n, 1, MIN_HEAP_BLOCK)
+            .ok_or(Error::Len)?;
+          let owned = self.len_dec.sum.checked_add(extra).ok_or(Error::Len)?;
+          inp.charge_bytes(owned)?;
         }
         let b = inp.take(self.len_dec.sum)?;
         check_utf8(b, &self.len_dec, n)?;
@@ -216,7 +221,10 @@ impl<'a> StrDec<'a> {
             return Err(Error::Len);
           }
           if charge_owned {
-            inp.charge_bytes(expanded)?;
+            let owned = heap_block_bytes(raw.len())
+              .checked_mul(n)
+              .ok_or(Error::Len)?;
+            inp.charge_bytes(owned)?;
           }
           // SAFETY: the only entry spans all validated UTF-8 bytes.
           unsafe { self.raw.borrow(raw) };
@@ -243,7 +251,9 @@ impl<'a> StrDec<'a> {
             left = left.checked_sub(entry_len).ok_or(Error::Len)?;
           }
           if charge_owned {
-            total_owned = total_owned.checked_add(entry_len).ok_or(Error::Len)?;
+            total_owned = total_owned
+              .checked_add(heap_block_bytes(entry_len))
+              .ok_or(Error::Len)?;
           }
           if i == next {
             next += 1;
@@ -251,7 +261,7 @@ impl<'a> StrDec<'a> {
               if charge_owned {
                 for &rem_id in &s[pos + 1..] {
                   total_owned = total_owned
-                    .checked_add(self.entry[usize::from(rem_id)].1)
+                    .checked_add(heap_block_bytes(self.entry[usize::from(rem_id)].1))
                     .ok_or(Error::Len)?;
                 }
                 inp.charge_bytes(total_owned)?;
