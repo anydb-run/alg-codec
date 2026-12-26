@@ -6,16 +6,16 @@ use syn::Lifetime;
 
 use crate::shared::{
   Body, Field, Input, Style, Variant, coder_struct, is_unit_enum, live, pattern, repr_u8_prim,
-  unit_pattern,
+  slots, unit_pattern,
 };
 
 /// Fully qualified `Encoder` trait path of a field column.
-fn tr(p: &TokenStream, f: &Field) -> TokenStream {
+pub(crate) fn tr(p: &TokenStream, f: &Field) -> TokenStream {
   let ty = &f.ty;
   quote!(<<#ty as #p::Encode>::Enc as #p::Encoder<#ty>>)
 }
 
-fn column(p: &TokenStream, f: &Field) -> TokenStream {
+pub(crate) fn column(p: &TokenStream, f: &Field) -> TokenStream {
   let ty = &f.ty;
   quote!(<#ty as #p::Encode>::Enc)
 }
@@ -94,20 +94,20 @@ fn emit_struct_batch(p: &TokenStream, field_li: &[Field], slice_mode: bool) -> T
 }
 
 /// Expansion pieces: columns `(name, type)` plus method bodies.
-struct Part {
-  col_li: Vec<(TokenStream, TokenStream)>,
-  has_prim: TokenStream,
-  reserve: TokenStream,
-  encode: TokenStream,
+pub(crate) struct Part {
+  pub(crate) col_li: Vec<(TokenStream, TokenStream)>,
+  pub(crate) has_prim: TokenStream,
+  pub(crate) reserve: TokenStream,
+  pub(crate) encode: TokenStream,
   /// Optional field-by-field batch body (structs and unit enums).
-  batch: Option<TokenStream>,
+  pub(crate) batch: Option<TokenStream>,
   /// Optional nested-slice projection batch body (structs).
-  slice_map: Option<TokenStream>,
-  prim: TokenStream,
-  collect: TokenStream,
+  pub(crate) slice_map: Option<TokenStream>,
+  pub(crate) prim: TokenStream,
+  pub(crate) collect: TokenStream,
 }
 
-fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], style: Style) -> Part {
+fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], _style: Style) -> Part {
   let ident = &input.ident;
   let (_, ty_g, _) = input.generic.split_for_impl();
   let self_ty = quote!(#ident #ty_g);
@@ -119,10 +119,10 @@ fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], style: Style)
     .collect();
   let name_li: Vec<_> = live(field_li).map(|f| &f.bind).collect();
   let tr_li: Vec<_> = live(field_li).map(|f| tr(p, f)).collect();
-  let pat = pattern(&quote!(#ident), field_li, style);
-  let field_n = col_li.len();
+  let pat = pattern(&quote!(#ident), field_li, _style);
+  let field_n = slots(field_li).count();
+  let has_live = !name_li.is_empty();
   col_li.push((quote!(__any), quote!(bool)));
-  let has_live = field_n != 0;
   let batch = has_live.then(|| {
     let body = emit_struct_batch(p, field_li, false);
     quote! {
@@ -151,6 +151,22 @@ fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], style: Style)
       }
     }
   });
+  let collect = if field_n == 0 {
+    quote! {
+      let _ = _out;
+      self.__any = false;
+    }
+  } else {
+    quote! {
+      if !self.__any {
+        return;
+      }
+      self.__any = false;
+      let node = _out.node(#field_n);
+      #(#tr_li::collect(&mut self.#name_li, _out);)*
+      _out.node_end(node);
+    }
+  };
   Part {
     has_prim: quote!(false),
     batch,
@@ -158,7 +174,7 @@ fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], style: Style)
     prim: TokenStream::new(),
     col_li,
     reserve: quote!(#(#tr_li::reserve(&mut self.#name_li, _n);)*),
-    encode: if has_live || !matches!(style, Style::Unit) {
+    encode: if has_live {
       quote! {
         self.__any = true;
         let #pat = _v;
@@ -167,15 +183,7 @@ fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], style: Style)
     } else {
       quote!(self.__any = true;)
     },
-    collect: quote! {
-      if !self.__any {
-        return;
-      }
-      self.__any = false;
-      let node = _out.node(#field_n);
-      #(#tr_li::collect(&mut self.#name_li, _out);)*
-      _out.node_end(node);
-    },
+    collect,
   }
 }
 
@@ -299,7 +307,17 @@ pub fn derive(input: &Input) -> TokenStream {
     collect,
   } = match &input.body {
     Body::Struct(field_li, style) => part_struct(&p, input, field_li, *style),
-    Body::Enum(variant_li, repr_u8_unit) => part_enum(&p, input, variant_li, *repr_u8_unit),
+    Body::Enum {
+      variant_li,
+      repr_u8_unit,
+      extensible,
+    } => {
+      if *extensible {
+        crate::ext_enum::part_encode(&p, input, variant_li)
+      } else {
+        part_enum(&p, input, variant_li, *repr_u8_unit)
+      }
+    }
   };
   let borrow = if input.life.as_ref().is_some_and(|l| l.ident == "__v") {
     Lifetime::new("'__batch", ident.span())

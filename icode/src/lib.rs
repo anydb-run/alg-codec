@@ -59,7 +59,7 @@ pub fn decode_with_budget<'a, T: Decode<'a>>(
 pub mod __private {
   pub use crate::{
     Result,
-    builtin::{VarDec, VarEnc, never},
+    builtin::{EXTENSIBLE_OTHER_TAG, VarDec, VarEnc, never},
     coder::{Decode, Decoder, Encode, Encoder, In, Out},
     fast::{ColView, FastVec},
     pack::float::FloatDec,

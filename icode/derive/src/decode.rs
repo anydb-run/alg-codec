@@ -6,29 +6,30 @@ use syn::{Lifetime, Member};
 
 use crate::shared::{
   Body, DefaultMode, Field, Input, Variant, coder_struct, is_unit_enum, live, repr_u8_prim,
+  slot_layout,
 };
 
-struct Ctx<'a> {
-  p: TokenStream,
-  de: Lifetime,
-  self_ty: &'a TokenStream,
-  init_trait: TokenStream,
+pub(crate) struct Ctx<'a> {
+  pub(crate) p: TokenStream,
+  pub(crate) de: Lifetime,
+  pub(crate) self_ty: &'a TokenStream,
+  pub(crate) init_trait: TokenStream,
 }
 
 impl Ctx<'_> {
-  fn col(&self, f: &Field) -> TokenStream {
+  pub(crate) fn col(&self, f: &Field) -> TokenStream {
     let (p, de, ty) = (&self.p, &self.de, &f.ty);
     quote!(<#ty as #p::Decode<#de>>::Dec)
   }
 
   /// Fully qualified `Decoder` trait for a field.
-  fn tr(&self, f: &Field) -> TokenStream {
+  pub(crate) fn tr(&self, f: &Field) -> TokenStream {
     let (p, de, ty) = (&self.p, &self.de, &f.ty);
     let c = self.col(f);
     quote!(<#c as #p::Decoder<#de, #ty>>)
   }
 
-  fn populate(&self, f: &Field, inp: TokenStream, n: TokenStream) -> TokenStream {
+  pub(crate) fn populate(&self, f: &Field, inp: TokenStream, n: TokenStream) -> TokenStream {
     let (b, tr) = (&f.bind, self.tr(f));
     quote!(#tr::populate(&mut self.#b, #inp, #n)?;)
   }
@@ -37,7 +38,7 @@ impl Ctx<'_> {
     format_ident!("__init_{}", f.bind)
   }
 
-  fn default_expr(&self, f: &Field) -> TokenStream {
+  pub(crate) fn default_expr(&self, f: &Field) -> TokenStream {
     match &f.default {
       DefaultMode::Expr(_) => {
         let name = Self::init_name(f);
@@ -49,8 +50,8 @@ impl Ctx<'_> {
   }
 
   /// Value expression for a field.
-  fn value(&self, f: &Field) -> TokenStream {
-    if f.skip {
+  pub(crate) fn value(&self, f: &Field) -> TokenStream {
+    if f.skip || f.reserved {
       self.default_expr(f)
     } else {
       let (b, tr) = (&f.bind, self.tr(f));
@@ -60,7 +61,7 @@ impl Ctx<'_> {
 }
 
 /// `Path { member: value, .. }` (braces also work for tuple and unit shapes).
-fn build(cx: &Ctx<'_>, path: TokenStream, field_li: &[Field]) -> TokenStream {
+pub(crate) fn build(cx: &Ctx<'_>, path: TokenStream, field_li: &[Field]) -> TokenStream {
   let li = field_li.iter().map(|f| {
     let m = &f.member;
     let v = cx.value(f);
@@ -69,14 +70,14 @@ fn build(cx: &Ctx<'_>, path: TokenStream, field_li: &[Field]) -> TokenStream {
   quote!(#path { #(#li),* })
 }
 
-struct Part {
-  col_li: Vec<(TokenStream, TokenStream)>,
-  validate: TokenStream,
-  populate: TokenStream,
-  decode: TokenStream,
-  has_prim: TokenStream,
-  f32_n: TokenStream,
-  batch_decode: TokenStream,
+pub(crate) struct Part {
+  pub(crate) col_li: Vec<(TokenStream, TokenStream)>,
+  pub(crate) validate: TokenStream,
+  pub(crate) populate: TokenStream,
+  pub(crate) decode: TokenStream,
+  pub(crate) has_prim: TokenStream,
+  pub(crate) f32_n: TokenStream,
+  pub(crate) batch_decode: TokenStream,
 }
 
 fn emit_single_dec(cx: &Ctx<'_>, f: &Field) -> TokenStream {
@@ -219,7 +220,7 @@ fn emit_struct_batch_dec(cx: &Ctx<'_>, field_li: &[Field]) -> TokenStream {
     run.clear();
   };
   for f in field_li {
-    if f.skip {
+    if f.skip || f.reserved {
       flush(&mut out, &mut run);
       let m: &Member = &f.member;
       let skip_v = cx.default_expr(f);
@@ -236,13 +237,9 @@ fn part_struct(cx: &Ctx<'_>, self_ty: &TokenStream, field_li: &[Field]) -> Part 
   let p = &cx.p;
   let de = &cx.de;
   let live_li: Vec<_> = live(field_li).collect();
-  let field_n = live_li.len();
-  let required = live_li
-    .iter()
-    .take_while(|f| matches!(f.default, DefaultMode::None))
-    .count();
-  let has_default = required < field_n;
-  let mut col_li = Vec::with_capacity(field_n + usize::from(has_default || !live_li.is_empty()));
+  let (field_n, required, has_default) = slot_layout(field_li);
+  let mut col_li =
+    Vec::with_capacity(live_li.len() + usize::from(has_default || !live_li.is_empty()));
   let mut pop = TokenStream::new();
   let mut validate = TokenStream::new();
   let mut write = TokenStream::new();
@@ -251,11 +248,14 @@ fn part_struct(cx: &Ctx<'_>, self_ty: &TokenStream, field_li: &[Field]) -> Part 
   for f in field_li {
     let m = &f.member;
     let slot = quote!((&raw mut (*out_p).#m));
-    if f.skip {
+    if f.skip || f.reserved {
       let v = cx.default_expr(f);
       write.extend(quote!(#slot.write(#v);));
       if has_default {
         partial_batch.extend(emit_fill_default(m, &v));
+      }
+      if f.reserved {
+        index += 1;
       }
       continue;
     }
@@ -343,7 +343,7 @@ fn part_struct(cx: &Ctx<'_>, self_ty: &TokenStream, field_li: &[Field]) -> Part 
     let tr = cx.tr(f);
     quote!(#tr::BATCH_DECODE)
   });
-  let has_skip = field_li.iter().any(|f| f.skip);
+  let has_skip = field_li.iter().any(|f| f.skip || f.reserved);
   let live_bind: Vec<_> = live_li.iter().map(|f| &f.bind).collect();
   let live_mem: Vec<_> = live_li.iter().map(|f| &f.member).collect();
   let live_tr: Vec<_> = live_li.iter().map(|f| cx.tr(f)).collect();
@@ -421,16 +421,21 @@ fn part_struct(cx: &Ctx<'_>, self_ty: &TokenStream, field_li: &[Field]) -> Part 
   } else {
     quote!(false #(|| #batch_flag_li)*)
   };
-  Part {
-    col_li,
-    validate,
-    populate: quote! {
+  let populate = if field_n == 0 {
+    quote!(let _ = (_inp, _n);)
+  } else {
+    quote! {
       #empty_guard
       let (mut sub, field_n) = _inp.node(#required)?;
       #remember
       #pop
       sub.finish_node(field_n, #field_n)?;
-    },
+    }
+  };
+  Part {
+    col_li,
+    validate,
+    populate,
     decode: quote! {
       #[inline(always)]
       unsafe fn decode_to(&mut self, out: *mut #self_ty, stride: usize, n: usize) {
@@ -646,8 +651,16 @@ pub fn derive(input: &Input) -> TokenStream {
     batch_decode,
   } = match &input.body {
     Body::Struct(field_li, _) => part_struct(&cx, &self_ty, field_li),
-    Body::Enum(variant_li, repr_u8_unit) => {
-      part_enum(&cx, &self_ty, ident, variant_li, *repr_u8_unit)
+    Body::Enum {
+      variant_li,
+      repr_u8_unit,
+      extensible,
+    } => {
+      if *extensible {
+        crate::ext_enum::part_decode(&cx, ident, variant_li)
+      } else {
+        part_enum(&cx, &self_ty, ident, variant_li, *repr_u8_unit)
+      }
     }
   };
   // Isolate initializer control flow and bind Self to the source type.

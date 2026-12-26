@@ -19,6 +19,7 @@ use crate::{
   fast::Col,
   num::UInt,
   simd,
+  varint::varint_len,
 };
 
 /// Columns shorter than this are stored raw without a mode byte.
@@ -30,6 +31,7 @@ const BIT1: u8 = 2;
 const BIT2: u8 = 3;
 pub(crate) const BIT4: u8 = 4;
 pub(crate) const PFOR: u8 = 5;
+const SPARSE: u8 = 6;
 
 const ESC: u8 = 15;
 const LO: u64 = 0x0101_0101_0101_0101;
@@ -56,11 +58,81 @@ const LUT1: [u64; 256] = {
   t
 };
 
-fn pack_pfor_or_raw(src: &[u8], out: &mut Vec<u8>, esc_buf: &mut Vec<u8>) {
-  if !pfor(src, out, esc_buf) {
-    out.push(RAW);
-    out.extend_from_slice(src);
+fn write_sparse(src: &[u8], dom: u8, outlier_cnt: usize, out: &mut Vec<u8>) {
+  out.push(SPARSE);
+  out.push(dom);
+  varint_put(out, outlier_cnt as u64);
+  let mut prev = 0usize;
+  for (i, &b) in src.iter().enumerate() {
+    if b != dom {
+      varint_put(out, (i - prev) as u64);
+      prev = i + 1;
+    }
   }
+  for &b in src {
+    if b != dom {
+      out.push(b);
+    }
+  }
+}
+
+fn try_sparse(src: &[u8], target_len: usize, out: &mut Vec<u8>) -> bool {
+  let n = src.len();
+  if n < SMALL || target_len <= 5 {
+    return false;
+  }
+  let head = &src[..n.min(PROBE)];
+  let mut dom = head[0];
+  let mut votes = 0i32;
+  for &b in head {
+    if votes == 0 {
+      dom = b;
+      votes = 1;
+    } else if b == dom {
+      votes += 1;
+    } else {
+      votes -= 1;
+    }
+  }
+  if head.iter().filter(|&&b| b != dom).count() * 2 > head.len() {
+    return false;
+  }
+  let outlier_cnt = src.iter().filter(|&&b| b != dom).count();
+  if outlier_cnt == 0 || outlier_cnt * 4 > n || 3 + outlier_cnt * 2 >= target_len {
+    return false;
+  }
+  let mut len = 2 + varint_len(outlier_cnt as u64) + outlier_cnt;
+  let mut prev = 0usize;
+  for (i, &b) in src.iter().enumerate() {
+    if b != dom {
+      len += varint_len((i - prev) as u64);
+      prev = i + 1;
+      if len >= target_len {
+        return false;
+      }
+    }
+  }
+  write_sparse(src, dom, outlier_cnt, out);
+  true
+}
+
+fn pack_pfor_or_raw(src: &[u8], out: &mut Vec<u8>, esc_buf: &mut Vec<u8>) {
+  let mark = out.len();
+  if pfor(src, out, esc_buf) {
+    let pfor_len = out.len() - mark;
+    let sparse_mark = out.len();
+    if try_sparse(src, pfor_len, out) {
+      let sparse_len = out.len() - sparse_mark;
+      out.copy_within(sparse_mark.., mark);
+      out.truncate(mark + sparse_len);
+    }
+    return;
+  }
+  if try_sparse(src, 1 + src.len(), out) {
+    return;
+  }
+  out.push(RAW);
+  out.extend_from_slice(src);
 }
 
 pub(crate) fn pack(src: &[u8], out: &mut Vec<u8>, esc_buf: &mut Vec<u8>) {
@@ -139,15 +211,28 @@ pub(crate) fn pack_with_range(
   out: &mut Vec<u8>,
   esc_buf: &mut Vec<u8>,
 ) {
-  if src.len() < SMALL {
+  let n = src.len();
+  if n < SMALL {
     out.extend_from_slice(src);
     return;
   }
   match hi - lo {
     0 => out.extend_from_slice(&[CONST, lo]),
-    1 => bit1(src, lo, out),
-    2..=3 => bit2(src, lo, out),
-    4..=15 => bit4(src, lo, out),
+    1 => {
+      if !try_sparse(src, 2 + n.div_ceil(8), out) {
+        bit1(src, lo, out);
+      }
+    }
+    2..=3 => {
+      if !try_sparse(src, 2 + n.div_ceil(4), out) {
+        bit2(src, lo, out);
+      }
+    }
+    4..=15 => {
+      if !try_sparse(src, 2 + n.div_ceil(2), out) {
+        bit4(src, lo, out);
+      }
+    }
     _ => pack_pfor_or_raw(src, out, esc_buf),
   }
 }
@@ -206,6 +291,32 @@ pub(crate) fn pack_bool(src: &[u8], out: &mut Vec<u8>) {
   } else {
     // SAFETY: all `len` bytes of `spare` were initialized above.
     unsafe { out.set_len(out.len() + len) };
+    if n >= 24 {
+      let ones_cnt = count_packed_bit(&out[mark + 2..]);
+      let (dom, out_cnt) = if ones_cnt * 2 <= n {
+        (0u8, ones_cnt)
+      } else {
+        (1u8, n - ones_cnt)
+      };
+      let bit1_len = 2 + len;
+      if out_cnt > 0 && 3 + out_cnt * 2 < bit1_len {
+        let mut sparse_len = 2 + varint_len(out_cnt as u64) + out_cnt;
+        let mut prev = 0usize;
+        for (i, &b) in src.iter().enumerate() {
+          if b != dom {
+            sparse_len += varint_len((i - prev) as u64);
+            prev = i + 1;
+            if sparse_len >= bit1_len {
+              break;
+            }
+          }
+        }
+        if sparse_len < bit1_len {
+          out.truncate(mark);
+          write_sparse(src, dom, out_cnt, out);
+        }
+      }
+    }
   }
 }
 
@@ -246,6 +357,7 @@ pub(crate) fn unpack<'a>(
       unpfor(inp, n, spare)?;
       None
     }
+    SPARSE => Some(unsparse(inp, n, spare)?),
     _ => return Err(Error::Packing),
   };
   // SAFETY: every branch initialized `n` bytes.
@@ -648,4 +760,37 @@ fn unpfor(inp: &mut In<'_>, n: usize, dst: &mut [MaybeUninit<u8>]) -> Result<()>
     return Err(Error::Packing);
   }
   Ok(())
+}
+
+fn unsparse(inp: &mut In<'_>, n: usize, dst: &mut [MaybeUninit<u8>]) -> Result<u8> {
+  let dominant = inp.byte()?;
+  let outlier_cnt = varint_get_with(&mut inp.buf, Error::Eof, Error::Packing)?;
+  if outlier_cnt == 0 || outlier_cnt >= n {
+    return Err(Error::Packing);
+  }
+  let mut delta_slice = inp.buf;
+  let mut pos = 0usize;
+  for _ in 0..outlier_cnt {
+    let d = varint_get_with(&mut inp.buf, Error::Eof, Error::Packing)?;
+    let idx = pos.checked_add(d).ok_or(Error::Packing)?;
+    if idx >= n {
+      return Err(Error::Packing);
+    }
+    pos = idx + 1;
+  }
+  let vals = inp.take(outlier_cnt)?;
+  dst[..n].fill(MaybeUninit::new(dominant));
+  let mut max_b = dominant;
+  let mut pos = 0usize;
+  for &val in vals {
+    if val == dominant {
+      return Err(Error::Packing);
+    }
+    let d = varint_get_with(&mut delta_slice, Error::Eof, Error::Packing)?;
+    let idx = pos + d;
+    dst[idx].write(val);
+    max_b = max_b.max(val);
+    pos = idx + 1;
+  }
+  Ok(max_b)
 }

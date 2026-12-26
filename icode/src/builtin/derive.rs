@@ -56,6 +56,9 @@ impl VarEnc {
   }
 }
 
+/// Sentinel wire discriminant reserved for `#[icode(other)]` fallback variants.
+pub const EXTENSIBLE_OTHER_TAG: u8 = u8::MAX;
+
 /// Validated discriminants plus per-variant counts.
 #[derive(Default)]
 pub struct VarDec<'a> {
@@ -97,6 +100,47 @@ impl<'a> VarDec<'a> {
       self.count.clear();
       self.count.resize(variant_n, 0);
       s.iter().for_each(|&b| self.count[usize::from(b)] += 1);
+    }
+    Ok(())
+  }
+
+  /// Reads `n` extensible-enum discriminants, validating bounds against `normal_n` / `written`
+  /// and counting normal tags `< normal_n` when `hist`.
+  pub fn populate_extensible(
+    &mut self,
+    inp: &mut In<'a>,
+    n: usize,
+    normal_n: usize,
+    written: usize,
+    allow_unknown: bool,
+    hist: bool,
+  ) -> Result<()> {
+    let (s, bound) = byte::unpack_col(inp, n, &mut self.col)?;
+    if n != 0 {
+      if !allow_unknown {
+        if bound.is_none_or(|m| usize::from(m) >= normal_n)
+          && usize::from(simd::minmax(s).1) >= normal_n
+        {
+          return Err(Error::Variant);
+        }
+      } else if bound.is_none_or(|m| usize::from(m) >= written)
+        && s
+          .iter()
+          .any(|&b| usize::from(b) >= written && b != EXTENSIBLE_OTHER_TAG)
+      {
+        return Err(Error::Variant);
+      }
+    }
+    if hist {
+      inp.charge_alloc::<usize>(normal_n)?;
+      self.count.clear();
+      self.count.resize(normal_n, 0);
+      for &b in s {
+        let idx = usize::from(b);
+        if idx < normal_n {
+          self.count[idx] += 1;
+        }
+      }
     }
     Ok(())
   }

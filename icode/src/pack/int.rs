@@ -27,6 +27,9 @@ use crate::{
 const RAW: u8 = 0;
 const CONST: u8 = 1;
 const PLANAR: u8 = 2;
+/// Compact mode tags used only for short wide-integer runs (`U::SIZE >= 4`, `2 <= n < SMALL`).
+const SHORT_ZERO: u8 = 2;
+const SHORT_U8: u8 = 3;
 
 /// Primitive integer with an unsigned wire representation of equal size.
 pub trait Int: Copy + Send + Sync + 'static {
@@ -67,6 +70,24 @@ pub(crate) fn pack<U: UInt>(
 ) {
   let n = v.len();
   if n < SMALL {
+    if U::SIZE >= 4 && n >= 2 {
+      let first = v[0];
+      if v[1..].iter().all(|&x| x == first) {
+        if first == U::ZERO {
+          out.push(SHORT_ZERO);
+        } else {
+          out.push(CONST);
+          first.put_le(out);
+        }
+      } else if v.iter().all(|&x| x.width() <= 1) {
+        out.push(SHORT_U8);
+        out.extend(v.iter().map(|&x| x.byte(0)));
+      } else {
+        out.push(RAW);
+        simd::put_le(v, out);
+      }
+      return;
+    }
     simd::put_le(v, out);
     return;
   }
@@ -197,6 +218,33 @@ pub(crate) fn unpack<'a, U: UInt>(
   tmp: &mut Scratch,
 ) -> Result<()> {
   if n < SMALL {
+    if U::SIZE >= 4 && n >= 2 {
+      return match inp.byte()? {
+        RAW => unpack_raw(inp, n, col),
+        SHORT_ZERO => {
+          inp.charge_alloc::<U>(n)?;
+          col.owned().resize(n, U::ZERO);
+          col.seal();
+          Ok(())
+        }
+        CONST => {
+          let base = U::get_le(inp.take(U::SIZE)?);
+          inp.charge_alloc::<U>(n)?;
+          col.owned().resize(n, base);
+          col.seal();
+          Ok(())
+        }
+        SHORT_U8 => {
+          let b = inp.take(n)?;
+          inp.charge_alloc::<U>(n)?;
+          let dst = col.owned();
+          dst.extend(b.iter().map(|&x| U::from_byte(x, 0)));
+          col.seal();
+          Ok(())
+        }
+        _ => Err(Error::Packing),
+      };
+    }
     return unpack_raw(inp, n, col);
   }
   if U::SIZE == 1 {

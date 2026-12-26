@@ -112,12 +112,12 @@ fn charge_only_consumed_entry_bytes() {
 
 #[test]
 fn length_escape_before_total_limit() {
-  let mut raw = vec![3, 1, 2, 1, 255, 255];
+  let mut raw = vec![3, 1, 2, 1, 255, 255, 0];
   raw.extend(u64::MAX.to_le_bytes());
   raw.extend(0u64.to_le_bytes());
   raw.push(0);
   assert_eq!(decode::<Vec<&str>>(&raw), Err(Error::Packing));
-  raw[14] = 255;
+  raw[15] = 255;
   assert_eq!(decode::<Vec<&str>>(&raw), Err(Error::Len));
   // A value below 255 must use the inline length byte.
   assert_eq!(

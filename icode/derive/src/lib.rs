@@ -2,6 +2,7 @@
 
 mod decode;
 mod encode;
+mod ext_enum;
 mod shared;
 
 use proc_macro::TokenStream;

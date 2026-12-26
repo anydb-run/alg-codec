@@ -19,7 +19,7 @@ use std::{
   rc::Rc,
 };
 
-pub use derive::{VarDec, VarEnc};
+pub use derive::{EXTENSIBLE_OTHER_TAG, VarDec, VarEnc};
 
 use crate::{
   Error, Result,

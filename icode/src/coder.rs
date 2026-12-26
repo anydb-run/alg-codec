@@ -202,10 +202,11 @@ struct Node {
 
 impl Node {
   #[inline]
-  fn write(&self, mut put: impl FnMut(u64)) {
-    let flag = (u64::from(self.payload > 0) << 1) | u64::from(self.child > 0);
+  fn write(&self, omit_payload: bool, mut put: impl FnMut(u64)) {
+    let write_payload = !omit_payload && self.payload > 0;
+    let flag = (u64::from(write_payload) << 1) | u64::from(self.child > 0);
     put(((self.field_n as u64) << 2) | flag);
-    if self.payload > 0 {
+    if write_payload {
       put(self.payload as u64);
     }
     if self.child > 0 {
@@ -242,7 +243,7 @@ impl Out {
     let node = &mut self.meta[i];
     node.payload = self.buf.len() - node.payload;
     node.child = self.meta_len - node.child;
-    node.write(|v| self.meta_len += varint_len(v));
+    node.write(false, |v| self.meta_len += varint_len(v));
   }
 
   pub(crate) fn clear(&mut self) {
@@ -256,14 +257,24 @@ impl Out {
       self.buf.push(0);
       return;
     }
-    self
-      .buf
-      .reserve(self.meta_len + varint_len(self.meta_len as u64));
-    for node in &self.meta {
-      node.write(|v| varint_put(&mut self.buf, v));
+    let root = &self.meta[0];
+    let mut root_own_len = 0usize;
+    root.write(false, |v| root_own_len += varint_len(v));
+    let sole_root = root.payload > 0
+      && root.payload == self.buf.len()
+      && root_own_len + root.child == self.meta_len;
+    let meta_len = if sole_root {
+      self.meta_len - varint_len(root.payload as u64)
+    } else {
+      self.meta_len
+    };
+    self.buf.reserve(meta_len + varint_len(meta_len as u64));
+    root.write(sole_root, |v| varint_put(&mut self.buf, v));
+    for node in &self.meta[1..] {
+      node.write(false, |v| varint_put(&mut self.buf, v));
     }
     let mark = self.buf.len();
-    varint_put(&mut self.buf, self.meta_len as u64);
+    varint_put(&mut self.buf, meta_len as u64);
     self.buf[mark..].reverse();
   }
 }
@@ -275,6 +286,7 @@ pub struct In<'a> {
   meta: &'a [u8],
   pub(crate) cap: usize,
   budget: NonNull<Cell<usize>>,
+  is_root: bool,
 }
 
 impl<'a> In<'a> {
@@ -291,6 +303,7 @@ impl<'a> In<'a> {
       meta,
       cap: max_len,
       budget: NonNull::from(budget),
+      is_root: true,
     })
   }
 
@@ -337,11 +350,13 @@ impl<'a> In<'a> {
 
   #[inline]
   pub fn take(&mut self, n: usize) -> Result<&'a [u8]> {
+    self.is_root = false;
     self.buf.split_off(..n).ok_or(Error::Eof)
   }
 
   #[inline]
   pub fn byte(&mut self) -> Result<u8> {
+    self.is_root = false;
     self.buf.split_off_first().copied().ok_or(Error::Eof)
   }
 
@@ -357,13 +372,16 @@ impl<'a> In<'a> {
 
   /// Reads one compact struct node header and checks required prefix + bounds.
   pub fn node(&mut self, required: usize) -> Result<(Self, usize)> {
+    let was_root = self.is_root;
+    self.is_root = false;
     let hdr = varint_read_u64::<false>(&mut self.meta, Error::Meta, Error::Meta)?;
     let field_n_u64 = hdr >> 2;
     if field_n_u64 > u64::from(u32::MAX) {
       return Err(Error::Meta);
     }
     let field_n = field_n_u64 as usize;
-    let len = if (hdr & 2) != 0 {
+    let has_len = (hdr & 2) != 0;
+    let mut len = if has_len {
       let v = varint_get(&mut self.meta)?;
       if v == 0 {
         return Err(Error::Meta);
@@ -381,6 +399,9 @@ impl<'a> In<'a> {
     } else {
       0
     };
+    if !has_len && was_root {
+      len = self.buf.len();
+    }
     let meta = self.meta.split_off(..child).ok_or(Error::Meta)?;
     if field_n < required {
       return Err(Error::Eof);
@@ -391,6 +412,7 @@ impl<'a> In<'a> {
         meta,
         cap: self.cap,
         budget: self.budget,
+        is_root: false,
       },
       field_n,
     ))

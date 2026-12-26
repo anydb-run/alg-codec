@@ -19,6 +19,7 @@ pub struct Field {
   /// Local binding / column name.
   pub bind: Ident,
   pub skip: bool,
+  pub reserved: bool,
   pub default: DefaultMode,
 }
 
@@ -26,6 +27,7 @@ pub struct Variant {
   pub ident: Ident,
   pub field_li: Vec<Field>,
   pub style: Style,
+  pub other: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -37,7 +39,11 @@ pub enum Style {
 
 pub enum Body {
   Struct(Vec<Field>, Style),
-  Enum(Vec<Variant>, bool),
+  Enum {
+    variant_li: Vec<Variant>,
+    repr_u8_unit: bool,
+    extensible: bool,
+  },
 }
 
 pub struct Input {
@@ -62,9 +68,19 @@ impl Input {
         "icode supports at most one lifetime parameter",
       ));
     }
-    let (crate_path, struct_default) = parse_container_attr(&input.attrs)?;
+    let ContainerAttr {
+      crate_path,
+      all_default: struct_default,
+      extensible,
+    } = parse_container_attr(&input.attrs)?;
     let body = match input.data {
       Data::Struct(s) => {
+        if extensible {
+          return Err(Error::new_spanned(
+            &input.ident,
+            "#[icode(extensible)] is only supported on enums",
+          ));
+        }
         if parse_repr(&input.attrs).packed {
           return Err(Error::new_spanned(
             &input.ident,
@@ -72,10 +88,10 @@ impl Input {
           ));
         }
         let style = style(&s.fields);
-        let mut li = field_li(s.fields, "f", false)?;
+        let mut li = field_li(s.fields, "f", false, false)?;
         if struct_default {
           for f in &mut li {
-            if !f.skip && matches!(f.default, DefaultMode::None) {
+            if !f.skip && !f.reserved && matches!(f.default, DefaultMode::None) {
               f.default = DefaultMode::Std;
             }
           }
@@ -90,31 +106,81 @@ impl Input {
             "#[icode(default)] on container is only supported for structs",
           ));
         }
-        if e.variants.len() > MAX_VARIANT {
-          return Err(Error::new_spanned(
-            &input.ident,
-            "icode supports at most 256 enum variants",
-          ));
-        }
-        let repr_u8_unit = parse_repr(&input.attrs).u8_unaligned()
+        let repr_u8_unit = !extensible
+          && parse_repr(&input.attrs).u8_unaligned()
           && e.variants.len() >= 2
           && e
             .variants
             .iter()
             .all(|v| matches!(v.fields, Fields::Unit) && v.discriminant.is_none());
+        let mut seen_other = false;
+        let mut normal_n = 0usize;
         let variant_li = e
           .variants
           .into_iter()
           .enumerate()
           .map(|(i, v)| {
+            let other = parse_variant_other(&v.attrs)?;
+            if other {
+              if !extensible {
+                return Err(Error::new_spanned(
+                  &v.ident,
+                  "#[icode(other)] requires #[icode(extensible)] on the enum",
+                ));
+              }
+              if seen_other {
+                return Err(Error::new_spanned(
+                  &v.ident,
+                  "at most one variant may be marked #[icode(other)]",
+                ));
+              }
+              seen_other = true;
+            } else {
+              normal_n += 1;
+            }
+            let v_style = style(&v.fields);
+            let fields = field_li(v.fields, &format!("v{i}_"), true, extensible)?;
+            if other && fields.iter().any(|f| !f.skip) {
+              return Err(Error::new_spanned(
+                &v.ident,
+                "#[icode(other)] variant cannot have non-skipped fields",
+              ));
+            }
+            if extensible {
+              check_trailing_default(&fields)?;
+            }
             Ok(Variant {
               ident: v.ident,
-              style: style(&v.fields),
-              field_li: field_li(v.fields, &format!("v{i}_"), true)?,
+              style: v_style,
+              field_li: fields,
+              other,
             })
           })
-          .collect::<Result<_>>()?;
-        Body::Enum(variant_li, repr_u8_unit)
+          .collect::<Result<Vec<_>>>()?;
+        if extensible {
+          if seen_other && normal_n >= MAX_VARIANT {
+            return Err(Error::new_spanned(
+              &input.ident,
+              "#[icode(extensible)] enum with #[icode(other)] supports at most 255 normal variants",
+            ));
+          }
+          if !seen_other && normal_n > MAX_VARIANT {
+            return Err(Error::new_spanned(
+              &input.ident,
+              "icode supports at most 256 enum variants",
+            ));
+          }
+        } else if variant_li.len() > MAX_VARIANT {
+          return Err(Error::new_spanned(
+            &input.ident,
+            "icode supports at most 256 enum variants",
+          ));
+        }
+        Body::Enum {
+          variant_li,
+          repr_u8_unit,
+          extensible,
+        }
       }
       Data::Union(u) => {
         return Err(Error::new_spanned(
@@ -141,7 +207,7 @@ impl Input {
   pub fn field_li(&self) -> impl Iterator<Item = &Field> {
     let (field_li, variant_li): (&[Field], &[Variant]) = match &self.body {
       Body::Struct(li, _) => (li, &[]),
-      Body::Enum(li, _) => (&[], li),
+      Body::Enum { variant_li, .. } => (&[], variant_li),
     };
     field_li
       .iter()
@@ -149,7 +215,7 @@ impl Input {
   }
 
   /// Keep user bounds and constrain the actual columns, including associated
-  /// types. Skipped fields need only their initializer.
+  /// types. Skipped and reserved fields need only their initializer.
   pub fn coder_generic(&self, de: Option<&Lifetime>) -> Generics {
     let mut generic = self.generic.clone();
     if let Some(de) = de
@@ -163,15 +229,15 @@ impl Input {
       for f in self.field_li() {
         let ty = &f.ty;
         if let Some(de) = de {
-          if !f.skip {
+          if !f.skip && !f.reserved {
             pred.push(parse_quote!(#ty: #p::Decode<#de>));
           }
-          if (f.skip && matches!(f.default, DefaultMode::None))
+          if ((f.skip || f.reserved) && matches!(f.default, DefaultMode::None))
             || matches!(f.default, DefaultMode::Std)
           {
             pred.push(parse_quote!(#ty: ::core::default::Default));
           }
-        } else if !f.skip {
+        } else if !f.skip && !f.reserved {
           pred.push(parse_quote!(#ty: #p::Encode));
         }
       }
@@ -241,9 +307,16 @@ fn parse_repr(attr_li: &[Attribute]) -> ReprInfo {
   info
 }
 
-fn parse_container_attr(attr_li: &[Attribute]) -> Result<(Path, bool)> {
+struct ContainerAttr {
+  crate_path: Path,
+  all_default: bool,
+  extensible: bool,
+}
+
+fn parse_container_attr(attr_li: &[Attribute]) -> Result<ContainerAttr> {
   let mut crate_path: Path = parse_quote!(::icode);
   let mut all_default = false;
+  let mut extensible = false;
   for a in attr_li.iter().filter(|a| a.path().is_ident("icode")) {
     a.parse_nested_meta(|m| {
       if m.path.is_ident("crate") {
@@ -252,25 +325,47 @@ fn parse_container_attr(attr_li: &[Attribute]) -> Result<(Path, bool)> {
       } else if m.path.is_ident("default") && !m.input.peek(Token![=]) {
         all_default = true;
         Ok(())
+      } else if m.path.is_ident("extensible") && !m.input.peek(Token![=]) {
+        extensible = true;
+        Ok(())
       } else {
-        Err(m.error("expected `crate = ...` or `default`"))
+        Err(m.error("expected `crate = ...`, `default`, or `extensible`"))
       }
     })?;
   }
-  Ok((crate_path, all_default))
+  Ok(ContainerAttr {
+    crate_path,
+    all_default,
+    extensible,
+  })
+}
+
+fn parse_variant_other(attr_li: &[Attribute]) -> Result<bool> {
+  let mut other = false;
+  for a in attr_li.iter().filter(|a| a.path().is_ident("icode")) {
+    a.parse_nested_meta(|m| {
+      if m.path.is_ident("other") && !m.input.peek(Token![=]) {
+        other = true;
+        Ok(())
+      } else {
+        Err(m.error("expected `other` on enum variant"))
+      }
+    })?;
+  }
+  Ok(other)
 }
 
 fn check_trailing_default(li: &[Field]) -> Result<()> {
   let mut seen_default = false;
   for f in li {
-    if f.skip {
+    if f.skip || f.reserved {
       continue;
     }
     if matches!(f.default, DefaultMode::None) {
       if seen_default {
         return Err(Error::new_spanned(
           &f.ty,
-          "fields after `#[icode(default)]` must also be marked `#[icode(default)]` or `#[icode(skip)]`",
+          "fields after `#[icode(default)]` must also be marked `#[icode(default)]`, `#[icode(reserved)]`, or `#[icode(skip)]`",
         ));
       }
     } else {
@@ -280,16 +375,20 @@ fn check_trailing_default(li: &[Field]) -> Result<()> {
   Ok(())
 }
 
-fn field_li(f: Fields, prefix: &str, in_enum: bool) -> Result<Vec<Field>> {
+fn field_li(f: Fields, prefix: &str, in_enum: bool, extensible: bool) -> Result<Vec<Field>> {
   f.into_iter()
     .enumerate()
     .map(|(i, f)| {
       let mut skip = false;
+      let mut reserved = false;
       let mut default = DefaultMode::None;
       for a in f.attrs.iter().filter(|a| a.path().is_ident("icode")) {
         a.parse_nested_meta(|m| {
           if m.path.is_ident("skip") {
             skip = true;
+            Ok(())
+          } else if m.path.is_ident("reserved") && !m.input.peek(Token![=]) {
+            reserved = true;
             Ok(())
           } else if m.path.is_ident("default") {
             default = if m.input.peek(Token![=]) {
@@ -299,14 +398,26 @@ fn field_li(f: Fields, prefix: &str, in_enum: bool) -> Result<Vec<Field>> {
             };
             Ok(())
           } else {
-            Err(m.error("expected `skip`, `default`, or `default = ...`"))
+            Err(m.error("expected `skip`, `reserved`, `default`, or `default = ...`"))
           }
         })?;
       }
-      if in_enum && !skip && !matches!(default, DefaultMode::None) {
+      if skip && reserved {
         return Err(Error::new_spanned(
           &f.ty,
-          "enum variant fields do not support #[icode(default)]; combine with #[icode(skip)] to initialize skipped fields",
+          "#[icode(reserved)] cannot be combined with #[icode(skip)]",
+        ));
+      }
+      if in_enum && !extensible && reserved {
+        return Err(Error::new_spanned(
+          &f.ty,
+          "non-extensible enum variant fields do not support #[icode(reserved)]; mark the enum #[icode(extensible)] or wrap variant fields in a struct",
+        ));
+      }
+      if in_enum && !extensible && !skip && !matches!(default, DefaultMode::None) {
+        return Err(Error::new_spanned(
+          &f.ty,
+          "non-extensible enum variant fields do not support #[icode(default)]; mark the enum #[icode(extensible)] or wrap variant fields in a struct",
         ));
       }
       let member = f
@@ -318,6 +429,7 @@ fn field_li(f: Fields, prefix: &str, in_enum: bool) -> Result<Vec<Field>> {
         ty: f.ty,
         bind: Ident::new(&format!("{prefix}{i}"), Span::call_site()),
         skip,
+        reserved,
         default,
       })
     })
@@ -325,13 +437,38 @@ fn field_li(f: Fields, prefix: &str, in_enum: bool) -> Result<Vec<Field>> {
 }
 
 pub fn live(field_li: &[Field]) -> impl Iterator<Item = &Field> {
+  field_li.iter().filter(|f| !f.skip && !f.reserved)
+}
+
+pub fn slots(field_li: &[Field]) -> impl Iterator<Item = &Field> {
   field_li.iter().filter(|f| !f.skip)
 }
 
-/// Pattern binding live fields of a struct / variant by reference (skipped fields match `_`).
+/// Returns `(slot_count, required_slot_prefix, has_live_default)`.
+pub fn slot_layout(field_li: &[Field]) -> (usize, usize, bool) {
+  let mut field_n = 0usize;
+  let mut required = 0usize;
+  let mut has_default = false;
+  for f in field_li {
+    if f.skip {
+      continue;
+    }
+    if !f.reserved {
+      if matches!(f.default, DefaultMode::None) {
+        required = field_n + 1;
+      } else {
+        has_default = true;
+      }
+    }
+    field_n += 1;
+  }
+  (field_n, required, has_default)
+}
+
+/// Pattern binding live fields of a struct / variant by reference (skipped/reserved fields match `_`).
 pub fn pattern(path: &TokenStream, field_li: &[Field], style: Style) -> TokenStream {
   let bind = field_li.iter().map(|f| {
-    let pat = if f.skip {
+    let pat = if f.skip || f.reserved {
       quote!(_)
     } else {
       let b = &f.bind;

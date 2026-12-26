@@ -185,8 +185,8 @@ fn zero_byte_tail() {
   // The marker has no payload and no node. Only the live field count changes.
   let old = encode(&Single(5));
   let new = encode(&Marked(5, 7, Marker::Only(42)));
-  assert_eq!(old, [5, 6, 1, 2]);
-  assert_eq!(new, [5, 10, 1, 2]);
+  assert_eq!(old, [5, 4, 1]);
+  assert_eq!(new, [5, 8, 1]);
   assert_eq!(decode::<Single>(&new), Ok(Single(5)));
   let mut buf = Buffer::new();
   for (raw, value) in [(&new, 42), (&old, 9), (&new, 42)] {
@@ -208,8 +208,8 @@ fn nested_tail_before_sibling() {
     tail: NonDefault(8),
   };
   let raw = encode(&new);
-  // Payload, root, first child, grandchild, second child, trailer.
-  assert_eq!(raw, [5, 42, 0, 8, 0, 11, 5, 7, 11, 3, 2, 6, 2, 6, 2, 10]);
+  // Payload, root (omits sole-root payload_len), first child, grandchild, second child, trailer.
+  assert_eq!(raw, [5, 42, 0, 8, 0, 9, 7, 11, 3, 2, 6, 2, 6, 2, 9]);
   assert_eq!(decode(&encode(&old)), Ok(new));
   assert_eq!(decode(&raw), Ok(old));
 }
@@ -219,10 +219,10 @@ struct Quad<T>(T, T, T, T);
 
 #[test]
 fn multibyte_meta_length() {
-  // 84 descendants use 188 meta bytes; root adds 4 bytes, making 192 (0xc0) in total.
+  // 84 descendants use 188 meta bytes; sole root omits payload_len (3 bytes), making 191 (0xbf) in total.
   let raw = common::roundtrip(&Quad::<Quad<Quad<Single>>>::default());
-  assert_eq!(&raw[64..68], [19, 64, 0xbc, 1]);
-  assert_eq!(&raw[raw.len() - 2..], [1, 0xc0]);
+  assert_eq!(&raw[64..67], [17, 0xbc, 1]);
+  assert_eq!(&raw[raw.len() - 2..], [1, 0xbf]);
 }
 
 #[derive(Encode, Decode, Debug, PartialEq)]
