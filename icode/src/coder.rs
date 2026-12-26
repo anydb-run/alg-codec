@@ -202,8 +202,11 @@ struct Node {
 
 impl Node {
   #[inline]
-  fn write(&self, omit_payload: bool, mut put: impl FnMut(u64)) {
-    let write_payload = !omit_payload && self.payload > 0;
+  fn write(&self, force_len: Option<bool>, mut put: impl FnMut(u64)) {
+    let write_payload = match force_len {
+      Some(v) => v,
+      None => self.payload > 0,
+    };
     let flag = (u64::from(write_payload) << 1) | u64::from(self.child > 0);
     put(((self.field_n as u64) << 2) | flag);
     if write_payload {
@@ -243,7 +246,7 @@ impl Out {
     let node = &mut self.meta[i];
     node.payload = self.buf.len() - node.payload;
     node.child = self.meta_len - node.child;
-    node.write(false, |v| self.meta_len += varint_len(v));
+    node.write(None, |v| self.meta_len += varint_len(v));
   }
 
   pub(crate) fn clear(&mut self) {
@@ -259,19 +262,24 @@ impl Out {
     }
     let root = &self.meta[0];
     let mut root_own_len = 0usize;
-    root.write(false, |v| root_own_len += varint_len(v));
-    let sole_root = root.payload > 0
-      && root.payload == self.buf.len()
-      && root_own_len + root.child == self.meta_len;
-    let meta_len = if sole_root {
-      self.meta_len - varint_len(root.payload as u64)
+    root.write(None, |v| root_own_len += varint_len(v));
+    let sole_root = root.payload == self.buf.len() && root_own_len + root.child == self.meta_len;
+    let (force_len, meta_len) = if sole_root {
+      let saved = if root.payload > 0 {
+        varint_len(root.payload as u64)
+      } else {
+        0
+      };
+      (Some(false), self.meta_len - saved)
+    } else if root.payload == 0 {
+      (Some(true), self.meta_len + 1)
     } else {
-      self.meta_len
+      (None, self.meta_len)
     };
     self.buf.reserve(meta_len + varint_len(meta_len as u64));
-    root.write(sole_root, |v| varint_put(&mut self.buf, v));
+    root.write(force_len, |v| varint_put(&mut self.buf, v));
     for node in &self.meta[1..] {
-      node.write(false, |v| varint_put(&mut self.buf, v));
+      node.write(None, |v| varint_put(&mut self.buf, v));
     }
     let mark = self.buf.len();
     varint_put(&mut self.buf, meta_len as u64);
@@ -286,7 +294,8 @@ pub struct In<'a> {
   meta: &'a [u8],
   pub(crate) cap: usize,
   budget: NonNull<Cell<usize>>,
-  is_root: bool,
+  root_meta: bool,
+  buf_untouched: bool,
 }
 
 impl<'a> In<'a> {
@@ -303,7 +312,8 @@ impl<'a> In<'a> {
       meta,
       cap: max_len,
       budget: NonNull::from(budget),
-      is_root: true,
+      root_meta: true,
+      buf_untouched: true,
     })
   }
 
@@ -350,13 +360,13 @@ impl<'a> In<'a> {
 
   #[inline]
   pub fn take(&mut self, n: usize) -> Result<&'a [u8]> {
-    self.is_root = false;
+    self.buf_untouched = false;
     self.buf.split_off(..n).ok_or(Error::Eof)
   }
 
   #[inline]
   pub fn byte(&mut self) -> Result<u8> {
-    self.is_root = false;
+    self.buf_untouched = false;
     self.buf.split_off_first().copied().ok_or(Error::Eof)
   }
 
@@ -372,8 +382,10 @@ impl<'a> In<'a> {
 
   /// Reads one compact struct node header and checks required prefix + bounds.
   pub fn node(&mut self, required: usize) -> Result<(Self, usize)> {
-    let was_root = self.is_root;
-    self.is_root = false;
+    let is_first_meta = self.root_meta;
+    let at_buf_start = self.buf_untouched;
+    self.root_meta = false;
+    self.buf_untouched = false;
     let hdr = varint_read_u64::<false>(&mut self.meta, Error::Meta, Error::Meta)?;
     let field_n_u64 = hdr >> 2;
     if field_n_u64 > u64::from(u32::MAX) {
@@ -381,14 +393,10 @@ impl<'a> In<'a> {
     }
     let field_n = field_n_u64 as usize;
     let has_len = (hdr & 2) != 0;
-    let mut len = if has_len {
-      let v = varint_get(&mut self.meta)?;
-      if v == 0 {
-        return Err(Error::Meta);
-      }
-      v
+    let len_val = if has_len {
+      Some(varint_get(&mut self.meta)?)
     } else {
-      0
+      None
     };
     let child = if (hdr & 1) != 0 {
       let v = varint_get(&mut self.meta)?;
@@ -399,9 +407,25 @@ impl<'a> In<'a> {
     } else {
       0
     };
-    if !has_len && was_root {
-      len = self.buf.len();
-    }
+    let len = match len_val {
+      Some(0) => {
+        if !is_first_meta || (at_buf_start && self.buf.is_empty() && child == self.meta.len()) {
+          return Err(Error::Meta);
+        }
+        0
+      }
+      Some(v) => v,
+      None => {
+        if at_buf_start {
+          if child != self.meta.len() {
+            return Err(Error::Meta);
+          }
+          self.buf.len()
+        } else {
+          0
+        }
+      }
+    };
     let meta = self.meta.split_off(..child).ok_or(Error::Meta)?;
     if field_n < required {
       return Err(Error::Eof);
@@ -412,7 +436,8 @@ impl<'a> In<'a> {
         meta,
         cap: self.cap,
         budget: self.budget,
-        is_root: false,
+        root_meta: false,
+        buf_untouched: false,
       },
       field_n,
     ))

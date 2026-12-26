@@ -108,9 +108,25 @@ pub trait CodecPolicy {
     MIN_COMPRESS_INPUT_BYTES
   }
 
-  /// Shift `s` enforcing `stored_len < raw_len - (raw_len >> s)` to retain compression.
+  /// Shift `s` enforcing `stored_len < raw_len - (raw_len >> s)` when `min_saving_bps() == 0`.
   fn savings_shift(&self) -> u8 {
     DEFAULT_SAVINGS_SHIFT
+  }
+
+  /// Minimum net savings in basis points (`0` defers to [`CodecPolicy::savings_shift`]).
+  fn min_saving_bps(&self) -> u16 {
+    0
+  }
+
+  /// Maximum encoded length allowed to retain compression over `Raw`.
+  fn max_stored_len(&self, raw_len: usize) -> usize {
+    let bps = self.min_saving_bps();
+    if bps == 0 {
+      raw_len.saturating_sub(raw_len >> self.savings_shift())
+    } else {
+      let keep = 10_000_u128.saturating_sub(u128::from(bps));
+      ((raw_len as u128 * keep) / 10_000) as usize
+    }
   }
 
   /// Maximum uncompressed payload length permitted during decompression.
@@ -141,6 +157,8 @@ pub struct DefaultCodecPolicy {
   pub min_compress_bytes: usize,
   /// Shift controlling minimum compression savings (`raw_len >> savings_shift`).
   pub savings_shift: u8,
+  /// Minimum net savings in basis points (`0` defers to `savings_shift`).
+  pub min_saving_bps: u16,
   /// Hard cap on uncompressed frame output size.
   pub max_frame_raw_bytes: usize,
   /// Maximum Zstandard decoder window log.
@@ -155,10 +173,19 @@ impl DefaultCodecPolicy {
     Self {
       min_compress_bytes: MIN_COMPRESS_INPUT_BYTES,
       savings_shift: DEFAULT_SAVINGS_SHIFT,
+      min_saving_bps: 0,
       max_frame_raw_bytes: DEFAULT_MAX_FRAME_RAW_BYTES,
       max_window_log: DEFAULT_MAX_WINDOW_LOG,
       time_budget: Duration::from_micros(DEFAULT_TIME_BUDGET_US),
     }
+  }
+
+  /// Configures a minimum net savings threshold in basis points (e.g. `1_000` for 10%).
+  #[inline]
+  #[must_use]
+  pub const fn with_min_saving_bps(mut self, bps: u16) -> Self {
+    self.min_saving_bps = bps;
+    self
   }
 }
 
@@ -177,6 +204,11 @@ impl CodecPolicy for DefaultCodecPolicy {
   #[inline]
   fn savings_shift(&self) -> u8 {
     self.savings_shift
+  }
+
+  #[inline]
+  fn min_saving_bps(&self) -> u16 {
+    self.min_saving_bps
   }
 
   #[inline]

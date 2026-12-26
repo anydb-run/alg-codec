@@ -189,7 +189,7 @@ impl LocalTierCodec {
       }
     };
 
-    let max_stored = raw_len.saturating_sub(raw_len >> policy.savings_shift());
+    let max_stored = policy.max_stored_len(raw_len);
     let dict_id = dict.map_or(0, PreparedDict::dict_id);
     let bound = max_compressed_bound(target, raw_len);
     if bound <= self.scratch_retain_bytes {
@@ -219,7 +219,12 @@ impl LocalTierCodec {
       spec,
     )?;
 
-    if written >= max_stored {
+    let exceeded = if policy.min_saving_bps() == 0 {
+      written >= max_stored
+    } else {
+      written > max_stored
+    };
+    if exceeded {
       return Ok(EncodedRef {
         codec: CodecKind::Raw,
         payload: data,
@@ -302,7 +307,7 @@ impl LocalTierCodec {
       }
     };
 
-    let max_stored = raw_len.saturating_sub(raw_len >> policy.savings_shift());
+    let max_stored = policy.max_stored_len(raw_len);
     let dict_id = dict.map_or(0, PreparedDict::dict_id);
     let bound = max_compressed_bound(target, raw_len);
     let spec = CompressSpec {
@@ -335,7 +340,12 @@ impl LocalTierCodec {
       spec,
     )?;
 
-    if written >= max_stored {
+    let exceeded = if policy.min_saving_bps() == 0 {
+      written >= max_stored
+    } else {
+      written > max_stored
+    };
+    if exceeded {
       dst[..raw_len].copy_from_slice(data);
       if !used_direct {
         trim_scratch(&mut self.scratch, self.scratch_retain_bytes);
@@ -363,20 +373,10 @@ impl LocalTierCodec {
     })
   }
 
-  /// Decodes `src` expecting exact `raw_len` bytes, borrowing `src` on `Raw` or reusable
-  /// scratch storage otherwise.
+  /// Decodes `src` with an optional shared dictionary, returning a borrowed slice into `src`
+  /// on `Raw` or reusable internal scratch storage otherwise, avoiding full zero-fill on Zstd
+  /// and cold/growing LZ4 buffers.
   pub fn decode_ref<'a>(
-    &'a mut self,
-    codec: CodecKind,
-    src: &'a [u8],
-    raw_len: usize,
-  ) -> Result<&'a [u8], CodecError> {
-    self.decode_ref_with_dict(codec, src, raw_len, None)
-  }
-
-  /// Decodes `src` with an optional shared dictionary, returning a borrowed slice without
-  /// per-call allocation or redundant zero-fill after warmup.
-  pub fn decode_ref_with_dict<'a>(
     &'a mut self,
     codec: CodecKind,
     src: &'a [u8],
@@ -401,103 +401,30 @@ impl LocalTierCodec {
     if raw_len <= self.scratch_retain_bytes {
       trim_scratch(&mut self.decode_scratch, self.scratch_retain_bytes);
     }
-    if self.decode_scratch.len() < raw_len {
-      self.decode_scratch.resize(raw_len, 0);
+    if codec == CodecKind::Lz4Fast {
+      if self.decode_scratch.capacity() < raw_len {
+        self.decode_scratch = decode_lz4_new(src, raw_len)?;
+      } else {
+        if self.decode_scratch.len() < raw_len {
+          self.decode_scratch.resize(raw_len, 0);
+        }
+        decode_lz4_or_raw(codec, src, raw_len, &mut self.decode_scratch[..raw_len])?;
+      }
+      return Ok(&self.decode_scratch[..raw_len]);
     }
-    if matches!(codec, CodecKind::MzstdFrame | CodecKind::MzstdSolidSubBlock) {
-      let _ = get_or_init_decomp(
-        &mut self.zstd_decomp,
-        self.max_frame_raw_bytes,
-        self.max_window_log,
-      )?;
-    }
-    if let Some(dec) = self.zstd_decomp.as_mut() {
-      decode_into_buf(
-        dec,
-        codec,
-        src,
-        raw_len,
-        &mut self.decode_scratch[..raw_len],
-        dict,
-      )?;
-    } else {
-      decode_lz4_or_raw(codec, src, raw_len, &mut self.decode_scratch[..raw_len])?;
-    }
+    let dec = get_or_init_decomp(
+      &mut self.zstd_decomp,
+      self.max_frame_raw_bytes,
+      self.max_window_log,
+    )?;
+    self.decode_scratch.clear();
+    decompress_zstd_into(dec, codec, src, raw_len, &mut self.decode_scratch, dict)?;
     Ok(&self.decode_scratch[..raw_len])
   }
 
-  /// Decodes `src` expecting exact `raw_len` bytes, enforcing decompression bomb limits.
-  pub fn decode(
-    &mut self,
-    codec: CodecKind,
-    src: &[u8],
-    raw_len: usize,
-  ) -> Result<Vec<u8>, CodecError> {
-    self.decode_with_dict(codec, src, raw_len, None)
-  }
-
-  /// Decodes `src` with an optional shared dictionary, avoiding redundant zero-fill on `Raw`,
-  /// `Mzstd`, and unchecked `Lz4Fast` paths.
-  pub fn decode_with_dict(
-    &mut self,
-    codec: CodecKind,
-    src: &[u8],
-    raw_len: usize,
-    dict: Option<&DecodeDict>,
-  ) -> Result<Vec<u8>, CodecError> {
-    if raw_len > self.max_frame_raw_bytes {
-      return Err(CodecError::RawLenExceeded {
-        raw_len,
-        max_raw_bytes: self.max_frame_raw_bytes,
-      });
-    }
-    match codec {
-      CodecKind::Raw => {
-        if src.len() != raw_len {
-          return Err(CodecError::DecompressLenMismatch {
-            expected: raw_len,
-            actual: src.len(),
-          });
-        }
-        Ok(src.to_vec())
-      }
-      CodecKind::Lz4Fast => {
-        let out = lz4_decompress(src, raw_len).map_err(|_| CodecError::CorruptInput)?;
-        if out.len() != raw_len {
-          return Err(CodecError::DecompressLenMismatch {
-            expected: raw_len,
-            actual: out.len(),
-          });
-        }
-        Ok(out)
-      }
-      CodecKind::MzstdFrame | CodecKind::MzstdSolidSubBlock => {
-        let dec = get_or_init_decomp(
-          &mut self.zstd_decomp,
-          self.max_frame_raw_bytes,
-          self.max_window_log,
-        )?;
-        let mut out = Vec::new();
-        decompress_zstd_into(dec, codec, src, raw_len, &mut out, dict)?;
-        Ok(out)
-      }
-    }
-  }
-
-  /// Decodes `src` into caller-owned reusable `out`, clearing existing contents first.
-  pub fn decode_to_vec(
-    &mut self,
-    codec: CodecKind,
-    src: &[u8],
-    raw_len: usize,
-    out: &mut Vec<u8>,
-  ) -> Result<(), CodecError> {
-    self.decode_with_dict_to_vec(codec, src, raw_len, out, None)
-  }
-
   /// Decodes `src` with an optional shared dictionary into caller-owned reusable `out`,
-  /// avoiding zero-fill for `Raw` and `Mzstd` paths.
-  pub fn decode_with_dict_to_vec(
+  /// clearing existing contents and avoiding full zero-fill on `Raw`, `Mzstd`, and cold/growing LZ4 buffers.
+  pub fn decode_to_vec(
     &mut self,
     codec: CodecKind,
     src: &[u8],
@@ -524,12 +451,16 @@ impl LocalTierCodec {
         Ok(())
       }
       CodecKind::Lz4Fast => {
+        if out.capacity() < raw_len {
+          *out = decode_lz4_new(src, raw_len)?;
+          return Ok(());
+        }
         if out.len() < raw_len {
           out.resize(raw_len, 0);
         } else {
           out.truncate(raw_len);
         }
-        self.decode_into(codec, src, raw_len, out, None)
+        decode_lz4_or_raw(codec, src, raw_len, out)
       }
       CodecKind::MzstdFrame | CodecKind::MzstdSolidSubBlock => {
         let dec = get_or_init_decomp(
@@ -568,4 +499,15 @@ impl LocalTierCodec {
     }
     decode_lz4_or_raw(codec, src, raw_len, out)
   }
+}
+
+fn decode_lz4_new(src: &[u8], raw_len: usize) -> Result<Vec<u8>, CodecError> {
+  let out = lz4_decompress(src, raw_len).map_err(|_| CodecError::CorruptInput)?;
+  if out.len() != raw_len {
+    return Err(CodecError::DecompressLenMismatch {
+      expected: raw_len,
+      actual: out.len(),
+    });
+  }
+  Ok(out)
 }

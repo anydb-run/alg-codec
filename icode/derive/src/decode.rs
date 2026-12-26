@@ -421,16 +421,12 @@ fn part_struct(cx: &Ctx<'_>, self_ty: &TokenStream, field_li: &[Field]) -> Part 
   } else {
     quote!(false #(|| #batch_flag_li)*)
   };
-  let populate = if field_n == 0 {
-    quote!(let _ = (_inp, _n);)
-  } else {
-    quote! {
-      #empty_guard
-      let (mut sub, field_n) = _inp.node(#required)?;
-      #remember
-      #pop
-      sub.finish_node(field_n, #field_n)?;
-    }
+  let populate = quote! {
+    #empty_guard
+    let (mut sub, field_n) = _inp.node(#required)?;
+    #remember
+    #pop
+    sub.finish_node(field_n, #field_n)?;
   };
   Part {
     col_li,

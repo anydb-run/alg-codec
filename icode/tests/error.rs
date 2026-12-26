@@ -86,19 +86,22 @@ fn garbage_never_panics() {
 
 #[test]
 fn trailing_meta_and_overflow_varint() {
-  let leaf = Leaf {
-    a: vec![1, 2, 3],
-    s: vec!["x".into()],
-  };
+  let leaf = (
+    Leaf {
+      a: vec![1, 2, 3],
+      s: vec!["x".into()],
+    },
+    1u8,
+  );
   let mut bytes = icode::encode(&leaf);
-  // `Leaf` has a trailing 1-byte varint meta length. Insert an extra unread meta byte (`0x7f`)
+  // Non-sole-root `Leaf` has a trailing 1-byte varint meta length. Insert an extra unread meta byte (`0x7f`)
   // before the trailing length byte and increment that length by 1.
   let meta_len = *bytes.last().unwrap();
   assert!(meta_len < 0x7f);
   let last = bytes.len() - 1;
   bytes[last] = 0x7f;
   bytes.push(meta_len + 1);
-  assert_eq!(icode::decode::<Leaf>(&bytes), Err(Error::Trailing));
+  assert_eq!(icode::decode::<(Leaf, u8)>(&bytes), Err(Error::Trailing));
 
   // Reverse-read 9-byte truncated frame varint must return `Error::Eof`; 10-byte overflow returns `Error::Meta`.
   assert_eq!(icode::decode::<Leaf>(&[0x80; 9]), Err(Error::Eof));

@@ -45,6 +45,9 @@ pub enum CodecError {
   /// Unknown wire codec tag byte.
   #[error("unknown codec tag: {0}")]
   UnknownCodecTag(u8),
+  /// Thread-local codec is already borrowed re-entrantly or unavailable during teardown.
+  #[error("thread-local codec is busy or unavailable")]
+  CodecBusy,
 }
 
 const _: () = assert!(size_of::<CodecError>() <= 24);

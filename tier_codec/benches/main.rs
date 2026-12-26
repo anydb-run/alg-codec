@@ -7,6 +7,7 @@ fn run_suite(codec: &mut LocalTierCodec, label: &str, payload: &[u8], iters: u32
   let mut enc_dst = vec![0_u8; payload.len() + 4096];
   let mut dec_dst = vec![0_u8; payload.len()];
   let mut enc_saved = Vec::new();
+  let mut dec_owned = Vec::new();
   let mb = (payload.len() as f64 * f64::from(iters)) / (1024.0 * 1024.0);
 
   for (name, tier) in [
@@ -20,8 +21,10 @@ fn run_suite(codec: &mut LocalTierCodec, label: &str, payload: &[u8], iters: u32
     for _ in 0..iters {
       let enc = codec.encode(black_box(payload), tier, false).unwrap();
       stored = enc.payload.len();
-      let dec = codec.decode(enc.codec, &enc.payload, enc.raw_len).unwrap();
-      black_box(dec);
+      codec
+        .decode_to_vec(enc.codec, &enc.payload, enc.raw_len, &mut dec_owned, None)
+        .unwrap();
+      black_box(&dec_owned);
     }
     let dt_owned = t0.elapsed();
 
@@ -32,7 +35,7 @@ fn run_suite(codec: &mut LocalTierCodec, label: &str, payload: &[u8], iters: u32
       enc_saved.clear();
       enc_saved.extend_from_slice(enc.payload);
       let dec = codec
-        .decode_ref(enc_codec, &enc_saved, enc_raw_len)
+        .decode_ref(enc_codec, &enc_saved, enc_raw_len, None)
         .unwrap();
       black_box(dec);
     }

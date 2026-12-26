@@ -295,15 +295,15 @@ fn single_unit_and_nested_metadata_savings() {
   assert_eq!(decode::<SingleByte>(&single), Ok(SingleByte(5)));
 
   let unit = encode(&EmptyUnit);
-  assert_eq!(unit, [0]);
+  assert_eq!(unit, [0, 1]);
   assert_eq!(decode::<EmptyUnit>(&unit), Ok(EmptyUnit));
 
   let with_unit = encode(&WithUnit {
     tag: 9,
     unit: EmptyUnit,
   });
-  // Unit field emits zero child nodes, and root omits payload_len: [9, 8, 1].
-  assert_eq!(with_unit, [9, 8, 1]);
+  // Root omits payload_len while EmptyUnit keeps its evolvable 1-byte node: [9, 9, 1, 0, 3].
+  assert_eq!(with_unit, [9, 9, 1, 0, 3]);
   assert_eq!(
     decode::<WithUnit>(&with_unit),
     Ok(WithUnit {
@@ -424,4 +424,151 @@ fn sparse_u32_and_bool_columns_compact() {
     decode::<Vec<bool>>(&[24, 6, 0, 1, 2, 2, 0]),
     Err(Error::BitPattern)
   );
+}
+
+#[derive(Encode, Decode, Debug, PartialEq, Clone)]
+struct EmptyPayloadV1 {
+  #[icode(reserved)]
+  _r: u8,
+}
+
+#[derive(Encode, Decode, Debug, PartialEq)]
+struct EmptyPayloadV2 {
+  #[icode(reserved)]
+  _r: u8,
+  #[icode(default = 55)]
+  added: u32,
+}
+
+#[derive(Encode, Decode, Debug, PartialEq)]
+struct UnitFieldStruct {
+  unit: (),
+}
+
+#[test]
+fn root_zero_payload_tuple_and_canonical_meta_guards() {
+  // Top-level tuples with zero-payload first elements roundtrip unambiguously.
+  let p_u32 = (EmptyPayloadV1 { _r: 1 }, 42u32);
+  let p_u32_raw = encode(&p_u32);
+  assert_eq!(
+    decode::<(EmptyPayloadV1, u32)>(&p_u32_raw),
+    Ok((EmptyPayloadV1 { _r: 0 }, 42u32))
+  );
+
+  let u_str = (UnitFieldStruct { unit: () }, "hello".to_string());
+  assert_eq!(
+    decode::<(UnitFieldStruct, String)>(&encode(&u_str)),
+    Ok(u_str)
+  );
+
+  let p_single = (EmptyPayloadV1 { _r: 2 }, SingleByte(5));
+  assert_eq!(
+    decode::<(EmptyPayloadV1, SingleByte)>(&encode(&p_single)),
+    Ok((EmptyPayloadV1 { _r: 0 }, SingleByte(5)))
+  );
+
+  let p_pair = (EmptyPayloadV1 { _r: 3 }, EmptyPayloadV1 { _r: 4 });
+  assert_eq!(
+    decode::<(EmptyPayloadV1, EmptyPayloadV1)>(&encode(&p_pair)),
+    Ok((EmptyPayloadV1 { _r: 0 }, EmptyPayloadV1 { _r: 0 }))
+  );
+
+  let prefix_prim = (5u8, EmptyPayloadV1 { _r: 6 });
+  assert_eq!(
+    decode::<(u8, EmptyPayloadV1)>(&encode(&prefix_prim)),
+    Ok((5u8, EmptyPayloadV1 { _r: 0 }))
+  );
+  assert_eq!(
+    decode::<Vec<EmptyPayloadV1>>(&encode(&vec![EmptyPayloadV1 { _r: 7 }; 2])),
+    Ok(vec![EmptyPayloadV1 { _r: 0 }, EmptyPayloadV1 { _r: 0 }])
+  );
+
+  // Evolution on tuple first element with unknown trailing field leaves subsequent elements aligned.
+  let v2_tuple = (EmptyPayloadV2 { _r: 9, added: 123 }, 42u32);
+  let v2_raw = encode(&v2_tuple);
+  assert_eq!(
+    decode::<(EmptyPayloadV1, u32)>(&v2_raw),
+    Ok((EmptyPayloadV1 { _r: 0 }, 42u32))
+  );
+
+  // Forged root with has_len == 0 and sibling metadata (child < meta.len()) returns Error::Meta.
+  assert_eq!(
+    decode::<(EmptyUnit, EmptyUnit)>(&[0, 0, 2]),
+    Err(Error::Meta)
+  );
+
+  // Forged sole zero-payload root with explicit has_len == 1, len == 0 returns Error::Meta.
+  assert_eq!(decode::<EmptyUnit>(&[2, 0, 2]), Err(Error::Meta));
+}
+
+#[derive(Encode, Decode, Debug, PartialEq, Clone)]
+struct OptsV1 {}
+
+#[derive(Encode, Decode, Debug, PartialEq)]
+struct OptsV2 {
+  #[icode(default = 9)]
+  limit: u32,
+}
+
+#[derive(Encode, Decode, Debug, PartialEq)]
+struct OnlySkipV1 {
+  #[icode(skip, default = 3)]
+  cache: u32,
+}
+
+#[derive(Encode, Decode, Debug, PartialEq)]
+struct OnlySkipV2 {
+  #[icode(skip, default = 3)]
+  cache: u32,
+  #[icode(default = 7)]
+  extra: u16,
+}
+
+#[test]
+fn zero_slot_struct_evolves_with_trailing_defaults() {
+  // Single struct bidirectional V1 <-> V2.
+  let v1_raw = encode(&OptsV1 {});
+  assert_eq!(v1_raw, [0, 1]);
+  assert_eq!(decode::<OptsV2>(&v1_raw), Ok(OptsV2 { limit: 9 }));
+
+  let v2_raw = encode(&OptsV2 { limit: 42 });
+  assert_eq!(decode::<OptsV1>(&v2_raw), Ok(OptsV1 {}));
+
+  // Batch Vec bidirectional V1 <-> V2.
+  let batch_v1 = vec![OptsV1 {}, OptsV1 {}, OptsV1 {}];
+  let batch_v1_raw = encode(&batch_v1);
+  assert_eq!(
+    decode::<Vec<OptsV2>>(&batch_v1_raw),
+    Ok(vec![
+      OptsV2 { limit: 9 },
+      OptsV2 { limit: 9 },
+      OptsV2 { limit: 9 },
+    ])
+  );
+  let batch_v2 = vec![OptsV2 { limit: 1 }, OptsV2 { limit: 2 }];
+  assert_eq!(
+    decode::<Vec<OptsV1>>(&encode(&batch_v2)),
+    Ok(vec![OptsV1 {}, OptsV1 {}])
+  );
+
+  // All-skip struct bidirectional V1 <-> V2.
+  let skip_v1_raw = encode(&OnlySkipV1 { cache: 99 });
+  assert_eq!(
+    decode::<OnlySkipV2>(&skip_v1_raw),
+    Ok(OnlySkipV2 { cache: 3, extra: 7 })
+  );
+  let skip_v2_raw = encode(&OnlySkipV2 {
+    cache: 99,
+    extra: 15,
+  });
+  assert_eq!(
+    decode::<OnlySkipV1>(&skip_v2_raw),
+    Ok(OnlySkipV1 { cache: 3 })
+  );
+
+  // Large batch of zero-slot structs keeps O(1/N) metadata overhead (<= 2B).
+  let big_batch = vec![OptsV1 {}; 1000];
+  let big_raw = encode(&big_batch);
+  let meta_len = usize::from(*big_raw.last().unwrap());
+  assert!(meta_len <= 2);
 }

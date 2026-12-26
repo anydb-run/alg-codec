@@ -151,21 +151,14 @@ fn part_struct(p: &TokenStream, input: &Input, field_li: &[Field], _style: Style
       }
     }
   });
-  let collect = if field_n == 0 {
-    quote! {
-      let _ = _out;
-      self.__any = false;
+  let collect = quote! {
+    if !self.__any {
+      return;
     }
-  } else {
-    quote! {
-      if !self.__any {
-        return;
-      }
-      self.__any = false;
-      let node = _out.node(#field_n);
-      #(#tr_li::collect(&mut self.#name_li, _out);)*
-      _out.node_end(node);
-    }
+    self.__any = false;
+    let node = _out.node(#field_n);
+    #(#tr_li::collect(&mut self.#name_li, _out);)*
+    _out.node_end(node);
   };
   Part {
     has_prim: quote!(false),

@@ -1,6 +1,7 @@
 use tier_codec::{
-  CodecError, CodecKind, DecodeDict, DefaultCodecPolicy, LocalTierCodec, PreparedDict, TierProfile,
-  pack_crc_frame, probe_entropy, unpack_crc_frame, with_local_tier_codec,
+  CodecError, CodecKind, DecodeDict, DefaultCodecPolicy, FRAME_FLAG_HAS_DICT_ID, LocalTierCodec,
+  PreparedDict, TierProfile, pack_crc_frame, probe_entropy, unpack_crc_frame,
+  with_local_tier_codec,
 };
 
 fn lcg_random(len: usize) -> Vec<u8> {
@@ -30,8 +31,10 @@ fn roundtrip_hot_warm_cold_and_negative_zstd() {
     assert_eq!(enc.codec, want_codec);
     assert!(!enc.high_entropy_hint);
     assert!(enc.payload.len() < sample.len());
-    let dec = codec.decode(enc.codec, &enc.payload, enc.raw_len).unwrap();
-    assert_eq!(dec, sample);
+    let dec = codec
+      .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+      .unwrap();
+    assert_eq!(dec, sample.as_slice());
   }
 }
 
@@ -102,7 +105,9 @@ fn decompression_bomb_limit_and_shared_dictionary() {
   let enc = codec.encode(&payload, TierProfile::Warm, false).unwrap();
   assert_eq!(enc.codec, CodecKind::MzstdFrame);
 
-  let err = codec.decode(enc.codec, &enc.payload, 4096).unwrap_err();
+  let err = codec
+    .decode_ref(enc.codec, &enc.payload, 4096, None)
+    .unwrap_err();
   assert!(matches!(
     err,
     CodecError::RawLenExceeded {
@@ -132,18 +137,18 @@ fn decompression_bomb_limit_and_shared_dictionary() {
   assert_eq!(enc_dict.codec, CodecKind::MzstdSolidSubBlock);
   assert_eq!(enc_dict.dict_id, 42);
   assert!(matches!(
-    codec.decode_with_dict(enc_dict.codec, &enc_dict.payload, enc_dict.raw_len, None),
+    codec.decode_ref(enc_dict.codec, &enc_dict.payload, enc_dict.raw_len, None),
     Err(CodecError::DictRequired(_))
   ));
   let dec_sub = codec
-    .decode_with_dict(
+    .decode_ref(
       enc_dict.codec,
       &enc_dict.payload,
       enc_dict.raw_len,
       Some(&dec_dict),
     )
     .unwrap();
-  assert_eq!(dec_sub, sub_data);
+  assert_eq!(dec_sub, sub_data.as_slice());
 }
 
 #[test]
@@ -196,11 +201,13 @@ fn encode_ref_zero_copy_bypass_and_roundtrip() {
     let (enc_codec, enc_raw_len) = (enc.codec, enc.raw_len);
     assert_eq!(enc_codec, want_codec);
     let saved = enc.payload.to_vec();
-    let dec = codec.decode_ref(enc_codec, &saved, enc_raw_len).unwrap();
+    let dec = codec
+      .decode_ref(enc_codec, &saved, enc_raw_len, None)
+      .unwrap();
     assert_eq!(dec, sample.as_slice());
   }
 
-  // Shared dictionary solid sub-block via encode_ref_with_policy + decode_ref_with_dict.
+  // Shared dictionary solid sub-block via encode_ref_with_policy + decode_ref.
   let dict_bytes = b"shared-dict-prefix-fields-tenant-region-cluster-".repeat(8);
   let prep = PreparedDict::new(9, &dict_bytes).unwrap();
   let dec_dict = DecodeDict::new(9, &dict_bytes).unwrap();
@@ -223,7 +230,7 @@ fn encode_ref_zero_copy_bypass_and_roundtrip() {
   assert_eq!(enc_dict_id, 9);
   let saved = enc.payload.to_vec();
   let dec = codec
-    .decode_ref_with_dict(enc_codec, &saved, enc_raw_len, Some(&dec_dict))
+    .decode_ref(enc_codec, &saved, enc_raw_len, Some(&dec_dict))
     .unwrap();
   assert_eq!(dec, sub.as_slice());
 }
@@ -261,13 +268,14 @@ fn encode_into_direct_and_tight_buffer_paths() {
       .unwrap();
     assert_ne!(s_direct.codec, CodecKind::Raw);
     let d1 = codec
-      .decode(
+      .decode_ref(
         s_direct.codec,
         &direct_dst[..s_direct.stored_len],
         sample.len(),
+        None,
       )
       .unwrap();
-    assert_eq!(d1, sample);
+    assert_eq!(d1, sample.as_slice());
 
     let mut tight_dst = vec![0_u8; sample.len()];
     let s_tight = codec
@@ -322,21 +330,21 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
 
   // Raw decode_ref returns borrowed slice pointing directly into src.
   let raw_ref = codec
-    .decode_ref(CodecKind::Raw, &small, small.len())
+    .decode_ref(CodecKind::Raw, &small, small.len(), None)
     .unwrap();
   assert!(std::ptr::eq(raw_ref.as_ptr(), small.as_ptr()));
 
   // Enforce decompression bomb limit on decode_ref and decode_to_vec.
   let mut out_vec = Vec::new();
   assert!(matches!(
-    codec.decode_ref(CodecKind::Lz4Fast, &small, 32_768),
+    codec.decode_ref(CodecKind::Lz4Fast, &small, 32_768, None),
     Err(CodecError::RawLenExceeded {
       raw_len: 32_768,
       max_raw_bytes: 16_384,
     })
   ));
   assert!(matches!(
-    codec.decode_to_vec(CodecKind::MzstdFrame, &small, 32_768, &mut out_vec),
+    codec.decode_to_vec(CodecKind::MzstdFrame, &small, 32_768, &mut out_vec, None),
     Err(CodecError::RawLenExceeded {
       raw_len: 32_768,
       max_raw_bytes: 16_384,
@@ -350,19 +358,34 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
 
   assert_eq!(
     codec
-      .decode_ref(enc_large_zstd.codec, &enc_large_zstd.payload, large.len())
+      .decode_ref(
+        enc_large_zstd.codec,
+        &enc_large_zstd.payload,
+        large.len(),
+        None
+      )
       .unwrap(),
     large.as_slice()
   );
   assert_eq!(
     codec
-      .decode_ref(enc_small_lz4.codec, &enc_small_lz4.payload, small.len())
+      .decode_ref(
+        enc_small_lz4.codec,
+        &enc_small_lz4.payload,
+        small.len(),
+        None
+      )
       .unwrap(),
     small.as_slice()
   );
   assert_eq!(
     codec
-      .decode_ref(enc_large_lz4.codec, &enc_large_lz4.payload, large.len())
+      .decode_ref(
+        enc_large_lz4.codec,
+        &enc_large_lz4.payload,
+        large.len(),
+        None
+      )
       .unwrap(),
     large.as_slice()
   );
@@ -374,6 +397,7 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
       &enc_large_zstd.payload,
       large.len(),
       &mut out_vec,
+      None,
     )
     .unwrap();
   assert_eq!(out_vec, large);
@@ -386,6 +410,7 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
       &enc_small_lz4.payload,
       small.len(),
       &mut out_vec,
+      None,
     )
     .unwrap();
   assert_eq!(out_vec, small);
@@ -394,17 +419,18 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
 
   codec
     .decode_to_vec(
-      enc_large_zstd.codec,
-      &enc_large_zstd.payload,
+      enc_large_lz4.codec,
+      &enc_large_lz4.payload,
       large.len(),
       &mut out_vec,
+      None,
     )
     .unwrap();
   assert_eq!(out_vec, large);
   assert_eq!(out_vec.capacity(), cap_after_large);
   assert_eq!(out_vec.as_ptr(), ptr_after_large);
 
-  // decode_with_dict_to_vec roundtrip.
+  // decode_to_vec with shared dictionary roundtrip.
   let dict_bytes = b"reuse-dict-common-header-tenant-shard-".repeat(8);
   let prep = PreparedDict::new(7, &dict_bytes).unwrap();
   let dec_dict = DecodeDict::new(7, &dict_bytes).unwrap();
@@ -423,7 +449,7 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
     )
     .unwrap();
   codec
-    .decode_with_dict_to_vec(
+    .decode_to_vec(
       enc_sub.codec,
       &enc_sub.payload,
       sub.len(),
@@ -464,14 +490,26 @@ fn dual_lz4_tables_and_entropy_stage1_early_exit() {
 
   let mut reuse = Vec::new();
   codec
-    .decode_to_vec(enc_large.codec, &enc_large.payload, large.len(), &mut reuse)
+    .decode_to_vec(
+      enc_large.codec,
+      &enc_large.payload,
+      large.len(),
+      &mut reuse,
+      None,
+    )
     .unwrap();
   assert_eq!(reuse, large);
   let cap = reuse.capacity();
   let ptr = reuse.as_ptr();
 
   codec
-    .decode_to_vec(enc_small.codec, &enc_small.payload, small.len(), &mut reuse)
+    .decode_to_vec(
+      enc_small.codec,
+      &enc_small.payload,
+      small.len(),
+      &mut reuse,
+      None,
+    )
     .unwrap();
   assert_eq!(reuse, small);
   assert_eq!(reuse.capacity(), cap);
@@ -483,6 +521,7 @@ fn dual_lz4_tables_and_entropy_stage1_early_exit() {
       &enc_large2.payload,
       large.len(),
       &mut reuse,
+      None,
     )
     .unwrap();
   assert_eq!(reuse, large);
@@ -507,8 +546,10 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
   assert!(big.len() > 1024 * 1024);
   let enc = codec.encode(&big, TierProfile::Hot, false).unwrap();
   assert_eq!(
-    codec.decode(enc.codec, &enc.payload, big.len()).unwrap(),
-    big
+    codec
+      .decode_ref(enc.codec, &enc.payload, big.len(), None)
+      .unwrap(),
+    big.as_slice()
   );
 
   let policy = DefaultCodecPolicy::new();
@@ -517,7 +558,7 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
     .encode_into(&big, &mut tight, TierProfile::Warm, false, &policy, None)
     .unwrap();
   let dec_ref = codec
-    .decode_ref(s.codec, &tight[..s.stored_len], big.len())
+    .decode_ref(s.codec, &tight[..s.stored_len], big.len(), None)
     .unwrap();
   assert_eq!(dec_ref, big.as_slice());
 
@@ -527,12 +568,15 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
   let saved = enc_small.payload.to_vec();
   let enc_c = enc_small.codec;
   assert_eq!(
-    codec.decode_ref(enc_c, &saved, small.len()).unwrap(),
+    codec.decode_ref(enc_c, &saved, small.len(), None).unwrap(),
     small.as_slice()
   );
 
   codec.shrink_scratch();
-  assert_eq!(codec.decode(enc_c, &saved, small.len()).unwrap(), small);
+  assert_eq!(
+    codec.decode_ref(enc_c, &saved, small.len(), None).unwrap(),
+    small.as_slice()
+  );
 }
 
 fn test_crc32(data: &[u8]) -> u32 {
@@ -549,22 +593,18 @@ fn test_crc32(data: &[u8]) -> u32 {
 
 #[test]
 fn crc_frame_roundtrip_and_corruption_guards() {
-  // Re-entrant `with_local_tier_codec` falls back safely when the TLS cell is borrowed.
-  let nested = with_local_tier_codec(|outer| {
-    let a = outer.encode(b"outer-payload", TierProfile::Hot, false)?;
-    with_local_tier_codec(|inner| {
-      let b = inner.encode(b"inner-payload", TierProfile::Hot, false)?;
-      Ok((a, b))
-    })
-  })
-  .unwrap();
-  assert_eq!(nested.0.payload, b"outer-payload");
-  assert_eq!(nested.1.payload, b"inner-payload");
+  // Re-entrant `with_local_tier_codec` fails explicitly with `CodecBusy` instead of silently allocating.
+  let nested = with_local_tier_codec(|_outer| with_local_tier_codec(|_inner| Ok(())));
+  assert_eq!(nested, Err(CodecError::CodecBusy));
 
+  let policy = DefaultCodecPolicy {
+    max_frame_raw_bytes: 64 * 1024,
+    ..DefaultCodecPolicy::new()
+  };
   let compressible = b"framed-lz4-payload-0123456789abcdef-".repeat(64);
   for magic in [&b""[..], &b"TCF1"[..]] {
     for payload in [&b""[..], &b"short"[..], compressible.as_slice()] {
-      let frame = pack_crc_frame(magic, TierProfile::Hot, payload, 64 * 1024, test_crc32).unwrap();
+      let frame = pack_crc_frame(magic, TierProfile::Hot, payload, &policy, test_crc32).unwrap();
       assert!(frame.starts_with(magic));
       let decoded = unpack_crc_frame(magic, &frame, 64 * 1024, test_crc32).unwrap();
       assert_eq!(decoded, payload);
@@ -595,25 +635,58 @@ fn crc_frame_roundtrip_and_corruption_guards() {
     }
   }
 
-  // Raw length mismatch & unknown tag (with matching CRC) are rejected cleanly.
-  let small_frame = pack_crc_frame(b"TCF1", TierProfile::Hot, b"abcd", 1024, test_crc32).unwrap();
+  // Raw frame omits 4-byte raw_len (saving 4B per uncompressed frame) and never touches TLS codec.
+  let small_policy = DefaultCodecPolicy {
+    max_frame_raw_bytes: 1024,
+    ..DefaultCodecPolicy::new()
+  };
+  let small_frame = pack_crc_frame(
+    b"TCF1",
+    TierProfile::Hot,
+    b"abcd",
+    &small_policy,
+    test_crc32,
+  )
+  .unwrap();
+  assert_eq!(small_frame.len(), 4 + 1 + 4 + 4);
   assert_eq!(&small_frame[..4], b"TCF1");
   assert_eq!(small_frame[4], CodecKind::Raw.tag());
-  assert_eq!(&small_frame[5..9], &4_u32.to_le_bytes());
+  assert_eq!(&small_frame[5..9], b"abcd");
 
-  let mut mismatch = small_frame.clone();
-  mismatch[5..9].copy_from_slice(&5_u32.to_le_bytes());
-  let mismatch_crc = test_crc32(&mismatch[..mismatch.len() - 4]);
-  let m_end = mismatch.len() - 4;
-  mismatch[m_end..].copy_from_slice(&mismatch_crc.to_le_bytes());
-  assert!(matches!(
-    unpack_crc_frame(b"TCF1", &mismatch, 1024, test_crc32),
-    Err(CodecError::DecompressLenMismatch {
-      expected: 5,
-      actual: 4
-    })
-  ));
+  // Calling Raw pack/unpack inside an active `with_local_tier_codec` borrow succeeds, proving TLS is untouched.
+  with_local_tier_codec(|_active| {
+    let raw_again = pack_crc_frame(
+      b"TCF1",
+      TierProfile::Hot,
+      b"abcd",
+      &small_policy,
+      test_crc32,
+    )?;
+    assert_eq!(raw_again, small_frame);
+    let dec_raw = unpack_crc_frame(b"TCF1", &raw_again, 1024, test_crc32)?;
+    assert_eq!(dec_raw, b"abcd");
+    Ok(())
+  })
+  .unwrap();
 
+  // Explicit `min_saving_bps` policy falls back to Raw directly when net savings fall short.
+  let strict_policy = DefaultCodecPolicy::new().with_min_saving_bps(9_900);
+  let strict_frame = pack_crc_frame(
+    b"TCF1",
+    TierProfile::Hot,
+    &compressible,
+    &strict_policy,
+    test_crc32,
+  )
+  .unwrap();
+  assert_eq!(strict_frame[4], CodecKind::Raw.tag());
+  assert_eq!(strict_frame.len(), 4 + 1 + compressible.len() + 4);
+  assert_eq!(
+    unpack_crc_frame(b"TCF1", &strict_frame, 64 * 1024, test_crc32).unwrap(),
+    compressible
+  );
+
+  // `RawLenExceeded` checks on unpack and pack.
   assert!(matches!(
     unpack_crc_frame(b"TCF1", &small_frame, 3, test_crc32),
     Err(CodecError::RawLenExceeded {
@@ -621,14 +694,53 @@ fn crc_frame_roundtrip_and_corruption_guards() {
       max_raw_bytes: 3
     })
   ));
+  let tiny_cap_policy = DefaultCodecPolicy {
+    max_frame_raw_bytes: 3,
+    ..DefaultCodecPolicy::new()
+  };
   assert!(matches!(
-    pack_crc_frame(b"TCF1", TierProfile::Hot, b"abcd", 3, test_crc32),
+    pack_crc_frame(
+      b"TCF1",
+      TierProfile::Hot,
+      b"abcd",
+      &tiny_cap_policy,
+      test_crc32
+    ),
     Err(CodecError::RawLenExceeded {
       raw_len: 4,
       max_raw_bytes: 3
     })
   ));
 
+  // Compressed frame with reserved `FRAME_FLAG_HAS_DICT_ID` reports `DictRequired(dict_id)`;
+  // Raw frame with `FRAME_FLAG_HAS_DICT_ID` is rejected as `CorruptInput`.
+  let mut raw_dict_flag = small_frame.clone();
+  raw_dict_flag[4] = CodecKind::Raw.tag() | FRAME_FLAG_HAS_DICT_ID;
+  let rdf_crc = test_crc32(&raw_dict_flag[..raw_dict_flag.len() - 4]);
+  let rdf_end = raw_dict_flag.len() - 4;
+  raw_dict_flag[rdf_end..].copy_from_slice(&rdf_crc.to_le_bytes());
+  assert!(matches!(
+    unpack_crc_frame(b"TCF1", &raw_dict_flag, 1024, test_crc32),
+    Err(CodecError::CorruptInput)
+  ));
+
+  let mut dict_frame = vec![
+    b'T',
+    b'C',
+    b'F',
+    b'1',
+    CodecKind::MzstdSolidSubBlock.tag() | FRAME_FLAG_HAS_DICT_ID,
+  ];
+  dict_frame.extend_from_slice(&128_u32.to_le_bytes());
+  dict_frame.extend_from_slice(&42_u32.to_le_bytes());
+  let dict_crc = test_crc32(&dict_frame);
+  dict_frame.extend_from_slice(&dict_crc.to_le_bytes());
+  assert!(matches!(
+    unpack_crc_frame(b"TCF1", &dict_frame, 1024, test_crc32),
+    Err(CodecError::DictRequired(42))
+  ));
+
+  // Unknown tag / unrecognized flags bit returns `UnknownCodecTag`.
   let mut bad_tag = small_frame;
   bad_tag[4] = 0xFE;
   let bad_tag_crc = test_crc32(&bad_tag[..bad_tag.len() - 4]);

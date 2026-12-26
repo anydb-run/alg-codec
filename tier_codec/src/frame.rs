@@ -3,54 +3,72 @@
 use core::cell::RefCell;
 
 use crate::{
+  backend::select_codec_or_bypass,
   codec::LocalTierCodec,
   error::CodecError,
-  policy::{CodecKind, TierProfile},
+  policy::{CodecKind, CodecPolicy, TierProfile},
 };
+
+/// Mask extracting the 3-bit [`CodecKind`] tag from the 1-byte frame header byte.
+pub const CODEC_TAG_MASK: u8 = 0x07;
+
+/// Frame header flag bit indicating a 4-byte little-endian `dict_id` follows `raw_len`.
+pub const FRAME_FLAG_HAS_DICT_ID: u8 = 1 << 3;
 
 thread_local! {
   static LOCAL_TIER_CODEC: RefCell<Option<LocalTierCodec>> = const { RefCell::new(None) };
 }
 
-/// Runs `f` with a thread-local [`LocalTierCodec`], falling back to a fresh
-/// codec instance if the thread-local cell is already borrowed or unavailable.
+/// Runs `f` with the thread-local [`LocalTierCodec`], failing explicitly with
+/// [`CodecError::CodecBusy`] on re-entrant borrows or unavailable TLS storage.
 pub fn with_local_tier_codec<R>(
   f: impl FnOnce(&mut LocalTierCodec) -> Result<R, CodecError>,
 ) -> Result<R, CodecError> {
-  let mut func = Some(f);
-  if let Ok(Some(res)) = LOCAL_TIER_CODEC.try_with(|cell| {
-    let Ok(mut slot) = cell.try_borrow_mut() else {
-      return None;
-    };
-    if slot.is_none() {
-      match LocalTierCodec::new() {
-        Ok(codec) => *slot = Some(codec),
-        Err(err) => return Some(Err(err)),
-      }
-    }
-    let codec = slot.as_mut()?;
-    let op = func.take()?;
-    Some(op(codec))
-  }) {
-    return res;
-  }
-  let mut codec = LocalTierCodec::new()?;
-  let op = func.take().ok_or(CodecError::CorruptInput)?;
-  op(&mut codec)
+  LOCAL_TIER_CODEC
+    .try_with(|cell| {
+      let mut slot = cell.try_borrow_mut().map_err(|_| CodecError::CodecBusy)?;
+      let codec = match slot.as_mut() {
+        Some(codec) => codec,
+        None => slot.insert(LocalTierCodec::new()?),
+      };
+      f(codec)
+    })
+    .map_err(|_| CodecError::CodecBusy)?
 }
 
-/// Encodes `payload` with a thread-local [`LocalTierCodec`] into the framed
-/// layout `magic || codec_tag(1B) || raw_len_le(4B) || body || crc_le(4B)`.
-pub fn pack_crc_frame<C>(
+fn finish_raw_crc_frame<C>(magic: &[u8], payload: &[u8], crc: C) -> Result<Vec<u8>, CodecError>
+where
+  C: FnOnce(&[u8]) -> u32,
+{
+  let total_len = magic
+    .len()
+    .checked_add(1)
+    .and_then(|n| n.checked_add(payload.len()))
+    .and_then(|n| n.checked_add(4))
+    .ok_or(CodecError::OutputTooSmall)?;
+  let mut out = Vec::with_capacity(total_len);
+  out.extend_from_slice(magic);
+  out.push(CodecKind::Raw.tag());
+  out.extend_from_slice(payload);
+  let sum = crc(&out);
+  out.extend_from_slice(&sum.to_le_bytes());
+  Ok(out)
+}
+
+/// Encodes `payload` under `policy` into a CRC-verified frame:
+/// - `Raw`: `magic || (tag | flags)(1B) || payload || crc_le(4B)` (omits redundant `raw_len`)
+/// - Compressed: `magic || (tag | flags)(1B) || raw_len_le(4B) || body || crc_le(4B)`
+pub fn pack_crc_frame<P: CodecPolicy, C>(
   magic: &[u8],
-  profile: TierProfile,
+  tier: TierProfile,
   payload: &[u8],
-  max_raw_bytes: usize,
+  policy: &P,
   crc: C,
 ) -> Result<Vec<u8>, CodecError>
 where
   C: FnOnce(&[u8]) -> u32,
 {
+  let max_raw_bytes = policy.max_frame_raw_bytes();
   if payload.len() > max_raw_bytes {
     return Err(CodecError::RawLenExceeded {
       raw_len: payload.len(),
@@ -61,8 +79,22 @@ where
     raw_len: payload.len(),
     max_raw_bytes,
   })?;
+  if select_codec_or_bypass(payload, tier, false, policy).is_err() {
+    return finish_raw_crc_frame(magic, payload, crc);
+  }
   with_local_tier_codec(|codec| {
-    let encoded = codec.encode_ref(payload, profile, false)?;
+    let encoded = codec.encode_ref_with_policy(payload, tier, false, policy, None)?;
+    let max_stored = policy.max_stored_len(payload.len());
+    let net_stored = encoded.payload.len().saturating_add(4);
+    let fallback_raw = encoded.codec == CodecKind::Raw
+      || if policy.min_saving_bps() == 0 {
+        net_stored >= max_stored
+      } else {
+        net_stored > max_stored
+      };
+    if fallback_raw {
+      return finish_raw_crc_frame(magic, payload, crc);
+    }
     let total_len = magic
       .len()
       .checked_add(5)
@@ -71,7 +103,7 @@ where
       .ok_or(CodecError::OutputTooSmall)?;
     let mut out = Vec::with_capacity(total_len);
     out.extend_from_slice(magic);
-    out.push(encoded.codec.tag());
+    out.push(encoded.codec.tag() & CODEC_TAG_MASK);
     out.extend_from_slice(&raw_len.to_le_bytes());
     out.extend_from_slice(encoded.payload);
     let sum = crc(&out);
@@ -82,6 +114,9 @@ where
 
 /// Verifies `magic`, the trailing 32-bit CRC, and declared bounds before
 /// decoding one frame written by [`pack_crc_frame`].
+///
+/// `CodecKind::Raw` frames are validated and copied directly without touching
+/// the thread-local [`LocalTierCodec`].
 pub fn unpack_crc_frame<C>(
   magic: &[u8],
   raw: &[u8],
@@ -91,9 +126,8 @@ pub fn unpack_crc_frame<C>(
 where
   C: FnOnce(&[u8]) -> u32,
 {
-  let header_len = magic.len().checked_add(5).ok_or(CodecError::CorruptInput)?;
-  let overhead = header_len.checked_add(4).ok_or(CodecError::CorruptInput)?;
-  if raw.len() < overhead || !raw.starts_with(magic) {
+  let min_overhead = magic.len().checked_add(5).ok_or(CodecError::CorruptInput)?;
+  if raw.len() < min_overhead || !raw.starts_with(magic) {
     return Err(CodecError::CorruptInput);
   }
   let body_end = raw.len() - 4;
@@ -106,7 +140,29 @@ where
   if crc(&raw[..body_end]) != expected_crc {
     return Err(CodecError::CorruptInput);
   }
-  let kind = CodecKind::from_tag(raw[magic.len()])?;
+  let tag_byte = raw[magic.len()];
+  let flags = tag_byte & !CODEC_TAG_MASK;
+  if (flags & !FRAME_FLAG_HAS_DICT_ID) != 0 {
+    return Err(CodecError::UnknownCodecTag(tag_byte));
+  }
+  let kind = CodecKind::from_tag(tag_byte & CODEC_TAG_MASK)?;
+  if kind == CodecKind::Raw {
+    if (flags & FRAME_FLAG_HAS_DICT_ID) != 0 {
+      return Err(CodecError::CorruptInput);
+    }
+    let payload = &raw[magic.len() + 1..body_end];
+    if payload.len() > max_raw_bytes {
+      return Err(CodecError::RawLenExceeded {
+        raw_len: payload.len(),
+        max_raw_bytes,
+      });
+    }
+    return Ok(payload.to_vec());
+  }
+  let header_len = magic.len().checked_add(5).ok_or(CodecError::CorruptInput)?;
+  if header_len > body_end {
+    return Err(CodecError::CorruptInput);
+  }
   let len_off = magic.len() + 1;
   let raw_len = u32::from_le_bytes([
     raw[len_off],
@@ -120,12 +176,21 @@ where
       max_raw_bytes,
     });
   }
-  let payload = &raw[header_len..body_end];
-  if kind == CodecKind::Raw && raw_len != payload.len() {
-    return Err(CodecError::DecompressLenMismatch {
-      expected: raw_len,
-      actual: payload.len(),
-    });
+  if (flags & FRAME_FLAG_HAS_DICT_ID) != 0 {
+    let dict_end = header_len.checked_add(4).ok_or(CodecError::CorruptInput)?;
+    if dict_end > body_end {
+      return Err(CodecError::CorruptInput);
+    }
+    let dict_id = u32::from_le_bytes([
+      raw[header_len],
+      raw[header_len + 1],
+      raw[header_len + 2],
+      raw[header_len + 3],
+    ]);
+    return Err(CodecError::DictRequired(dict_id));
   }
-  with_local_tier_codec(|codec| codec.decode(kind, payload, raw_len))
+  let payload = &raw[header_len..body_end];
+  let mut out = Vec::new();
+  with_local_tier_codec(|codec| codec.decode_to_vec(kind, payload, raw_len, &mut out, None))?;
+  Ok(out)
 }

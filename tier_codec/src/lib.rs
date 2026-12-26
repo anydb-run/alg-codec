@@ -22,7 +22,9 @@ pub use entropy::{
   probe_entropy,
 };
 pub use error::CodecError;
-pub use frame::{pack_crc_frame, unpack_crc_frame, with_local_tier_codec};
+pub use frame::{
+  CODEC_TAG_MASK, FRAME_FLAG_HAS_DICT_ID, pack_crc_frame, unpack_crc_frame, with_local_tier_codec,
+};
 pub use policy::{
   CodecKind, CodecPolicy, DEFAULT_MAX_FRAME_RAW_BYTES, DEFAULT_MAX_WINDOW_LOG,
   DEFAULT_SAVINGS_SHIFT, DEFAULT_SCRATCH_RETAIN_BYTES, DEFAULT_TIME_BUDGET_US, DefaultCodecPolicy,
