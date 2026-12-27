@@ -81,11 +81,22 @@ fn malformed_and_boundary() {
     Numeric::decode(&buf),
     Ok(Numeric::Decimal(format!("1{}", "0".repeat(131071))))
   );
-  for n in 0..buf.len() {
-    assert!(Numeric::decode(&buf[..n]).is_err());
+  let size = buf.len();
+  for got in 0..size {
+    let need = if got < 8 { 8 } else { size };
+    assert_eq!(
+      Numeric::decode(&buf[..got]),
+      Err(Error::Length { need, got })
+    );
   }
   buf.push(0);
-  assert!(Numeric::decode(&buf).is_err());
+  assert_eq!(
+    Numeric::decode(&buf),
+    Err(Error::Length {
+      need: size,
+      got: size + 1,
+    })
+  );
   assert_eq!(
     Numeric::decode(&[0, 1, 255, 255, 0, 0, 0, 2, 4, 210]),
     Err(Error::Precision)
