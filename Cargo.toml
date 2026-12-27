@@ -18,6 +18,7 @@ members = [
   "ordkey",
   "pg_bytea",
   "pg_copy_wire",
+  "pg_numeric_wire",
   "pg_output",
   "pg_temporal_wire",
   "record_boundary",
