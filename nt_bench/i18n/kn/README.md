@@ -2,7 +2,7 @@
 
 ಪಾರ್ಸರ್ ಮತ್ತು ಸೀರಿಯಲೈಜೇಶನ್ ಲೈಬ್ರರಿಗಳನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡುವಾಗ, ಕೇವಲ ಸಮಯವನ್ನು ಎಣಿಸುವುದು ಹೀಪ್ ಹಂಚಿಕೆಯಿಂದ ಉಂಟಾಗುವ ಮೆಮೊರಿ ಒತ್ತಡವನ್ನು ಪ್ರತಿಬಿಂಬಿಸುವುದಿಲ್ಲ.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ಮತ್ತು [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ಗಾಗಿ ತುಲನಾತ್ಮಕ ಮಾನದಂಡವನ್ನು ಒದಗಿಸುತ್ತದೆ.
+`nt_bench` ವು [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ಮತ್ತು [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ಗಳಿಗೆ ಹೋಲಿಕೆಯ ಮಾನದಂಡವನ್ನು ಒದಗಿಸುತ್ತದೆ.
 
 [`nested-text`](https://docs.rs/nested-text) ಅನ್ನು ಮೂಲಾಧಾರವಾಗಿ ಬಳಸಿ, ಸರಾಸರಿ ಸಮಯ ಮತ್ತು ಪ್ರತಿ ಕಾರ್ಯಾಚರಣೆಗೆ ಹೀಪ್ ಹಂಚಿಕೆಗಳ ಸಂಖ್ಯೆಯನ್ನು ಏಕಕಾಲದಲ್ಲಿ ಅಳೆಯಲಾಗುತ್ತದೆ.
 

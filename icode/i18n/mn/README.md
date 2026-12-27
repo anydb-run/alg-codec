@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Бүрэн ажиллах кодыг [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-аас үзнэ үү.
+Бүтэн ажиллах кодыг [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-аас үзнэ үү.
 
 ```rust
 use icode::{Buffer, decode, encode};

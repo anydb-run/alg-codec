@@ -1,4 +1,4 @@
-評測腳本見 [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)，採用 `profile.bench` 編譯參數（`opt-level = 3, lto = "fat", codegen-units = 1`），對比版本為 `bitcode 0.6.9`：
+評測腳本請見 [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)，採用 `profile.bench` 編譯參數（`opt-level = 3, lto = "fat", codegen-units = 1`），對比版本為 `bitcode 0.6.9`：
 
 - Apple M2 Max：`darwin · aarch64 · NEON`
 - AMD EPYC：`linux · x86_64 · AVX2`（EPYC with IBPB）

@@ -2,7 +2,7 @@
 
 parser နှင့် serialization library များကို အကဲဖြတ်ရာတွင် အချိန်ကုန်ဆုံးမှုကို သာလျှင် စာရင်းပြုစုခြင်းသည် heap allocation ကြောင့် ဖြစ်ပေါ်သော memory ဖိအားကို ထင်ဟပ်နိုင်မည် မဟုတ်ပါ။
 
-`nt_bench` သည် [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) နှင့် [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) အတွက် နှိုင်းယှဉ်စံအခြေခံ (benchmark) ကို ပံ့ပိုးပေးပါသည်။
+`nt_bench` သည် [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) နှင့် [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) အတွက် နှိုင်းယှဉ်စံတိုင်းကို ပေးသည်။
 
 [`nested-text`](https://docs.rs/nested-text) ကို အခြေခံလိုင်းအဖြစ် အသုံးပြု၍ ပျမ်းမျှအချိန်ကုန်ဆုံးမှုနှင့် လုပ်ဆောင်ချက်တစ်ခုလျှင် heap allocation အကြိမ်ရေကို တစ်ပြိုင်နက် တိုင်းတာပါသည်။
 

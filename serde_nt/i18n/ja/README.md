@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) エコシステムとの連携では、中間ツリーを構築してから変換するとヒープ割り当てとコピーのオーバーヘッドが増える。
 
-`serde_nt` は [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) を基にストリーミング型の日列化・直列化を提供する。
+`serde_nt` は [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) を基に、ストリーム形式の逆シリアル化とシリアル化を提供します。
 
 日列化はゼロコピー借用 `&str` と `Cow<str>` をサポートし、リーフ値を文字列から数値・ブール値・文字・列挙型にマッピングする。
 
 ## 使用
 
-サンプルコードは [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) を参照。
+デモコードは [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) を参照してください。
 
 実行コマンド：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText にスキーマ制約はなく、構文エラーは行単位で報告
 
 ## パフォーマンス
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) 実測：200 件のネスト辞書、`aarch64`、`--profile bench`、各操作の所要時間とヒープ割り当て回数。
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) による実測：200 個のネストされた辞書、`aarch64`、`--profile bench` の条件下での各操作の所要時間とヒープ割り当て回数。
 
 | 操作                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | アロケーション回数 |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

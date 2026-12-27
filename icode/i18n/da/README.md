@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Se den fuldstændige, kørbare kode i [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Se den fuldt fungerende kode i [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

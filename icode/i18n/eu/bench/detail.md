@@ -1,4 +1,4 @@
-Balorazio-eskriptea [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) direktorean aurkitzen da; `profile.bench` konpilazio-parametroak erabiltzen dira (`opt-level = 3, lto = "fat", codegen-units = 1`), eta alderatutako bertsioa `bitcode 0.6.9` da:
+Ebaluatze-scriptuak [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) honetan aurkitzen dira, `profile.bench` konpilatze-parametroak erabiliz (`opt-level = 3, lto = "fat", codegen-units = 1`), eta konparatutako bertsioa `bitcode 0.6.9` da:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

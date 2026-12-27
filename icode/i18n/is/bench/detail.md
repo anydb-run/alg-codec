@@ -1,4 +1,4 @@
-Mælingarskráin er í [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) og notar `profile.bench`-þýðingarstillingarnar (`opt-level = 3, lto = "fat", codegen-units = 1`). Samanburðarútgáfan er `bitcode 0.6.9`:
+Efsteflumælingarskriptið er í [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), með `profile.bench` safnarstillingum (`opt-level = 3, lto = "fat", codegen-units = 1`), samanburðarútgáfan er `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

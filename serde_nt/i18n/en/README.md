@@ -4,13 +4,13 @@
 
 When integrating with the [serde](https://serde.rs) ecosystem, first constructing an intermediate tree and then converting increases heap allocation and copy overhead.
 
-`serde_nt` provides streaming deserialization and serialization based on [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+Based on [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), `serde_nt` provides streaming deserialization and serialization.
 
 Deserialization supports zero-copy borrowing of `&str` and `Cow<str>`; leaf values are mapped from strings to numbers, booleans, characters, and enums.
 
 ## Usage
 
-See [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) for example code.
+For demo code, see [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Run command: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Type mismatches in `from_str` and `from_value` are classified as `Error::Msg`, w
 
 ## Performance
 
-Benchmark with [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 nested dictionaries, `aarch64`, `--profile bench`, time and heap allocation count per operation.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) actual test: 200 nested dictionaries, `aarch64`, `--profile bench`, time per operation and number of heap allocations.
 
 | Operation                  | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Allocations     |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

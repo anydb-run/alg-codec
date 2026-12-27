@@ -4,13 +4,13 @@
 
 هنگام یکپارچه‌سازی با بوم‌سازگان [serde](https://serde.rs)، ابتدا ساختن درخت میانی و سپس تبدیل کردن، هزینهٔ تخصیص هیپ و کپی را افزایش می‌دهد.
 
-`serde_nt` بر پایهٔ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) واسازی و سریال‌سازی جریانی ارائه می‌دهد.
+`serde_nt` بر پایهٔ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) امکان بازسریال‌سازی و سریال‌سازی جریان‌ای را فراهم می‌کند.
 
 واسازی از وام‌گیری بدون کپی `&str` و `Cow<str>` پشتیبانی می‌کند، و مقادیر برگ بر اساس رشته به عدد، بولی، نویسه و enum نگاشت می‌شوند.
 
 ## استفاده
 
-کد نمایشی را در [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ببینید.
+کد نمونه را در [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ببینید.
 
 فرمان اجرا:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText محدودیت طرح‌واره ندارد و خطاهای نحوی 
 
 ## کارایی
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) در عمل نشان می‌دهد: 200 دیکشنری تودرتو، `aarch64`، `--profile bench`، زمان هر عملیات و تعداد تخصیص‌های هیپ.
+آزمایش عملی با [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): ۲۰۰ دیکشنری تو در تو، `aarch64`، `--profile bench`؛ زمان هر عملیات و تعداد تخصیص‌های حافظهٔ پشته.
 
 | عملیات                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | تعداد تخصیص‌ها  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

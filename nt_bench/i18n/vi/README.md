@@ -2,7 +2,7 @@
 
 Khi đánh giá trình phân tích cú pháp và thư viện tuần tự hóa, chỉ thống kê thời gian không thể phản ánh áp lực bộ nhớ do cấp phát trên heap gây ra.
 
-`nt_bench` cung cấp benchmark đối chứng cho [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) và [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` cung cấp một tiêu chuẩn đối chiếu cho [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) và [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Lấy [`nested-text`](https://docs.rs/nested-text) làm đường cơ sở, đồng thời đo thời gian trung bình và số lần cấp phát heap mỗi thao tác.
 

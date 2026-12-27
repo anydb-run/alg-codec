@@ -6,11 +6,11 @@
 
 Lerro bakarreko gakoek eta balioek zuzenean sarrera-zatiak mailegatzen dituzte.
 
-Goiko geruzako [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) eta [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) guztiak sintaxi-geruza honetan oinarritzen dira.
+Goiko mailako [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) eta [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) guztiak sintaxi-geruza honetan oinarritzen dira.
 
 ## Erabilera
 
-Demo-kodea [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) fitxategian dago.
+Adibide-kodea [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) fitxategian ikusi daiteke.
 
 Exekutatzeko komandoa: `cargo run -p nt_syntax --example parse`
 

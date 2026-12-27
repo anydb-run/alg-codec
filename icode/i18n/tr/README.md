@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Tam çalıştırılabilir kod [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) dosyasında yer almaktadır.
+Tam ve çalıştırılabilir kod için [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) dosyasına bakın.
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -6,11 +6,11 @@ Kuchanganua [NestedText](https://nestedtext.org) kwa kugawanya uchambuzi wa kile
 
 Funguo na thamani za mstari mmoja hukopa moja kwa moja kipande cha ingizo.
 
-Tabaka za juu [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) na [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) zote zinategemea tabaka hili la sarufi.
+Vipengele vya juu [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) na [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) vyote vinajenga kwenye tabaka hili la sintaksisi.
 
 ## Matumizi
 
-Msimbo wa onyesho uko katika [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Kwa msimbo wa mfano, angalia [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Amri ya kuendesha: `cargo run -p nt_syntax --example parse`
 

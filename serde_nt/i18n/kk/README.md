@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) экосистемасымен байланысқанда, алдымен аралық ағаш құрып, содан кейін түрлендіру heap бөлу мен көшіру шығынын арттырады.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) негізінде ағындық десериализация мен сериализацияны ұсынады.
+`serde_nt` модулі [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) негізінде ағындық десериалдау мен сериалдауды қамтамасыз етеді.
 
 Десериализация нөлдік көшірумен `&str` және `Cow<str>` қарыз алуды қолдайды, жапырақ мәндері жол ретінде сандарға, логикалық мәндерге, таңбаларға және энумдарға бейнеленеді.
 
 ## Қолдану
 
-Демонстрациялық кодты [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) қараңыз.
+Демонстрациялық код [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) файлында келтірілген.
 
 Іске қосу командасы：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText-те схема шектеуі жоқ, синтаксистік қа�
 
 ## Өнімділік
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) нақты өлшеуі：200 жазбадан тұратын кірістірілген сөздік, `aarch64`, `--profile bench`, әр операцияның уақыты мен heap бөлу саны.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) іс жүзіндегі өлшеу нәтижелері: 200 қабаттасқан сөздік, `aarch64`, `--profile bench`, әр операцияның орындалу уақыты мен кучтағы жад бөлу саны.
 
 | Әрекет                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Бөлу саны       |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

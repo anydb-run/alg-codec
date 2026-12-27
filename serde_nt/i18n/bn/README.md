@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ইকোসিস্টেমের সাথে সংযুক্ত করার সময়, মধ্যবর্তী গাছ তৈরি করে রূপান্তর দিলে হিপ অ্যালোকেশন ও কপি ওভারহেড বৃদ্ধি পায়।
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) এর ভিত্তিতে স্ট্রিমিং ডিসিরিয়ালাইজেশন ও সিরিয়ালাইজেশন প্রদান করে।
+`serde_nt` হলো [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)-এর ওপর ভিত্তি করে স্ট্রিমভিত্তিক ডিজেরিয়ালাইজেশন ও সিরিয়ালাইজেশন প্রদান করে।
 
 ডিসিরিয়ালাইজেশনে `&str` ও `Cow<str>`-এর জিরো-কপি বোরো সমর্থিত; পাতা মান স্ট্রিং হিসেবে সংখ্যা, বুলিয়ান, অক্ষর ও এনামে ম্যাপ করা হয়।
 
 ## ব্যবহার
 
-ডেমো কোড দেখুন [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)।
+উদাহরণ কোড দেখুন [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)।
 
 রান কমান্ড: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText-এ স্কিমা সীমাবদ্ধতা নেই, স�
 
 ## পারফরম্যান্স
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) মেপা: ২০০টি নিস্টেড ডিক্ট, `aarch64`, `--profile bench`, প্রতিটি অপারেশনের সময় ও হিপ অ্যালোকেশন সংখ্যা।
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench)-এর বাস্তব পরীক্ষা: 200টি নেস্টেড ডিকশনারি, `aarch64`, `--profile bench`—প্রতি অপারেশনের সময় ও হিপ অ্যালোকেশনের সংখ্যা।
 
 | অপারেশন                         | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | বরাদ্দ সংখ্যা   |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

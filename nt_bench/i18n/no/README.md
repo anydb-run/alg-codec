@@ -2,7 +2,7 @@
 
 Ved vurdering av parser og serialiseringsbiblioteker reflekterer kun målt kjøretid ikke minnetrykket som skyldes heap-allokeringer.
 
-`nt_bench` gir en sammenlignende benchmark for [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) og [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` er en referansebenchmark for [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) og [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Med [`nested-text`](https://docs.rs/nested-text) som referanseverdi, måles gjennomsnittlig kjøretid og antall heap-allokeringer per operasjon samtidig.
 

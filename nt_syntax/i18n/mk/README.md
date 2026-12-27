@@ -6,11 +6,11 @@
 
 Едноредните клучеви и вредности директно позајмуваат исечоци од влезот.
 
-Горните слоеви [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) и [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) се засноваат на овој синтаксен слој.
+Горните слоеви [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) и [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) се базираат на овој синтаксен слој.
 
 ## Употреба
 
-Демонстрацискиот код е во [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Демонстративниот код се наоѓа во [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Команда за извршување:`cargo run -p nt_syntax --example parse`
 

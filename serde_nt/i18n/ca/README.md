@@ -4,13 +4,13 @@
 
 En integrar-se amb l'ecosistema [serde](https://serde.rs), construir primer un arbre intermedi i després convertir-lo augmenta el cost d'assignacions al heap i còpies.
 
-`serde_nt` ofereix deserialització i serialització en flux basant-se en [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` ofereix deserialització i serialització en flux basades en [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 La deserialització admet préstecs sense còpia de `&str` i `Cow<str>`; els valors fulla es mapen a partir de cadenes a nombres, booleans, caràcters i enumeracions.
 
 ## Ús
 
-El codi de demostració es troba a [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+El codi d'exemple es troba a [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Ordre d'execució: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Les discrepàncies de tipus de `from_str` i `from_value` es classifiquen com a `
 
 ## Rendiment
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) mesura: 200 diccionaris imbricats, `aarch64`, `--profile bench`; temps per operació i nombre d'assignacions al heap.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): proves reals amb 200 diccionaris niuats, `aarch64`, `--profile bench`, temps per operació i nombre d'assignacions de memòria.
 
 | Operació                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Nombre d'assignacions |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

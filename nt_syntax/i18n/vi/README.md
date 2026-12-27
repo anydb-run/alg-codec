@@ -6,11 +6,11 @@ Khi phân tích cú pháp [NestedText](https://nestedtext.org), việc tách t�
 
 Khóa và giá trị một dòng đều mượn trực tiếp lát cắt đầu vào.
 
-Các tầng trên [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) và [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) đều dựa trên tầng cú pháp này.
+Các lớp trên [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) và [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) đều dựa trên tầng cú pháp này.
 
 ## Sử dụng
 
-Mã minh họa xem tại [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Xem mã minh họa tại [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Lệnh chạy: `cargo run -p nt_syntax --example parse`
 

@@ -6,11 +6,11 @@
 
 بىر قۇر ئاچقۇچ ۋە قىممەتلەر ھەممىسى كىرگۈزۈلگەن كېسىكنى بىۋاسىتە ئېلىپ كىلىدۇ.
 
-ئۈستى قاتلامدىكى [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ۋە [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ھەممىسى بۇ سىنتاكسىس قاتلامىغا ئاساسلىنىدۇ.
+يۇقىرى قاتلامدىكى [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ۋە [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) نىڭ ھەممىسى مۇشۇ گرامماتىكا قاتلىمىغا ئاساسلانغان.
 
 ## ئىشلىتىش
 
-كۆرسىتىش كودى [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) دا كۆرۈلەيدۇ.
+كۆرسەتمە كودىنى [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) دىن كۆرۈڭ.
 
 ئىجرا بۇيۇرغۇچى: `cargo run -p nt_syntax --example parse`
 

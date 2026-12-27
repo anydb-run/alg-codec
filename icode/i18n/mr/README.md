@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-संपूर्ण चालू कोड [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) पाहा.
+पूर्णपणे चालवता येणारा कोड [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) येथे पाहा।
 
 ```rust
 use icode::{Buffer, decode, encode};

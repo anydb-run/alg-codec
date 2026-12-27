@@ -6,11 +6,11 @@ Când se parsează [NestedText](https://nestedtext.org), împărțirea tokeniză
 
 Cheile și valorile pe o singură linie împrumută direct slice-ul de intrare.
 
-Straturile superioare [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) și [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) se bazează toate pe acest nivel sintactic.
+Straturile superioare [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) și [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) se bazează toate pe acest strat sintactic.
 
 ## Utilizare
 
-Cod demonstrativ în [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Codul de exemplu este disponibil în [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Comandă de rulare: `cargo run -p nt_syntax --example parse`
 

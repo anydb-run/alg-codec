@@ -1,4 +1,4 @@
-အကဲဖြတ်စက်ရှင်းကို [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) တွင် တွေ့နိုင်သည်၊ `profile.bench` compile ပါရာမီတာများ (`opt-level = 3, lto = "fat", codegen-units = 1`) ကို အသုံးပြုထားကာ `bitcode 0.6.9` နှင့် နှိုင်းယှဉ်ထားသည်：
+အကဲဖြတ်စက်ရုပ်ကို [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) တွင် တွေ့နိုင်ပြီး `profile.bench` ကိုဒ်ဖွဲ့စည်းမှုပါရာမီတာများ (`opt-level = 3, lto = "fat", codegen-units = 1`) ကို အသုံးပြုထားကာ နှိုင်းယှဉ်မည့်ဗားရှင်းမှာ `bitcode 0.6.9` ဖြစ်သည်：
 
 - Apple M2 Max：`darwin · aarch64 · NEON`
 - AMD EPYC：`linux · x86_64 · AVX2`（EPYC with IBPB）

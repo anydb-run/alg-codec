@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Mã nguồn hoàn chỉnh có thể chạy xem tại [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Xem mã nguồn đầy đủ và có thể chạy tại [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

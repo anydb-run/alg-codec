@@ -4,13 +4,13 @@
 
 Integruojantis su [serde](https://serde.rs) ekosistema, pirmiausia sukuriant tarpinį medį ir tada konvertuojant padidėja krūvos paskirstymo ir kopijavimo sąnaudos.
 
-`serde_nt`, remdamasis [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), teikia srauto deserializavimą ir serializavimą.
+`serde_nt` remiantis [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) teikia srautinę deserializaciją ir serializaciją.
 
 Deserializavimas palaiko nulinės kopijos skolinimąsi `&str` ir `Cow<str>`, o lapų reikšmės pagal eilutę atvaizduojamos į skaičius, loginius dydžius, simbolius ir išvardijimus.
 
 ## Naudojimas
 
-Demonstracinis kodas pateiktas [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Demonstracinis kodas: [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Vykdymo komanda: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Pranešimų tekstai pažodžiui atitinka oficialų įgyvendinimą, pvz., `invali
 
 ## Našumas
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) išmatuota: 200 įdėtų žodynų, `aarch64`, `--profile bench`, kiekvienos operacijos trukmė ir krūvos paskirstymų skaičius.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) faktiniai matavimai: 200 įdėtų žodynų, `aarch64`, `--profile bench` – kiekvienos operacijos trukmė ir krūvos skirstinių skaičius.
 
 | Veiksma                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Priskyrimų skaičius |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

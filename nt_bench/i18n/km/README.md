@@ -2,7 +2,7 @@
 
 នៅពេលវាយតម្លៃបណ្ណាល័យញែកវិភាគ និងសេរៀលកម្ម ការរាប់តែរយៈពេលដែលចំណាយ មិនអាចឆ្លុះបញ្ចាំងពីសម្ពាធអង្គចងចាំដែលបណ្តាលមកពីការបែងចែកលើ heap បានទេ។
 
-`nt_bench` ផ្តល់បេនឃែកប្រៀបធៀបសម្រាប់ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) និង [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)។
+`nt_bench` ផ្តល់នូវស្តង់ដារប្រៀបធៀបសម្រាប់ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) និង [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)។
 
 ដោយប្រើ [`nested-text`](https://docs.rs/nested-text) ជាបន្ទាត់មូលដ្ឋាន វាស់វែងក្នុងពេលជាមួយគ្នានូវរយៈពេលមធ្យម និងចំនួនដងបែងចែក heap ក្នុងមួយប្រតិបត្តិការ។
 

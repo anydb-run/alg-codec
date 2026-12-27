@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) экосистемтэй холбохдоо эхлээд дундын модыг байгуулж дараа нь хөрвүүлэх нь хучурын тохиргоо болон хуулбарын ачааллыг нэмэгдүүлдэг.
 
-`serde_nt` нь [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) дээр суурилж урсгалын десериализац болон сериализацыг хангана.
+`serde_nt` нь [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) дээр тулгуурлан урсгал хэлбэрийн сериалчлал, десериалчлалыг хангана.
 
 Десериализац нь тэг хуулбартай зээл `&str` болон `Cow<str>`-ийг дэмждэг, нугас утгуудыг мөрөөр тоо, хоёр утга, тэмдэг, enum рүү хөрвүүлдэг.
 
 ## Хэрэглээ
 
-Демонстрацийн кодыг [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) дээр үзэж болно.
+Жишээ кодыг [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)-д харна уу.
 
 Ажиглуулах тул: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText-д загварын хязгаарлалт байхгүй, синта
 
 ## Гүйцэтгэл
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) туршилт: 200 ширхэг нууцлагдсан тоолуурын дүрэм, `aarch64`, `--profile bench`, бүрэн үйлдлийн хугацаа болон хучурын тохиргооны тоо.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench)-ийн бодит хэмжилт: 200 ширхэг доторчлолтой цүнх, `aarch64`, `--profile bench`, ажиллагаа бүрийн зарцуулсан хугацаа болон хэвтээ сангийн хуваарилалтын тоо.
 
 | Үйлдэл                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Хуваарилах тоо  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

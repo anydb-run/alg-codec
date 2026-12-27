@@ -2,7 +2,7 @@
 
 Bei der Bewertung von Parsern und Serialisierungsbibliotheken kann die ausschließliche Messung der Laufzeit den durch Heap-Allokationen verursachten Speicherdruck nicht abbilden.
 
-`nt_bench` stellt einen Vergleichsbenchmark für [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) und [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) bereit.
+`nt_bench` dient als Vergleichsbenchmark für [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) und [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Mit [`nested-text`](https://docs.rs/nested-text) als Baseline werden sowohl die durchschnittliche Laufzeit als auch die Anzahl der Heap-Allokationen pro Operation gemessen.
 

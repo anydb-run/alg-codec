@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ایکو سسٹم سے مربوط ہوتے وقت، پہلے درمیانی درخت بنا کر پھر تبدیل کرنے سے ہیپ مختص کرنے اور کاپی کرنے کا خرچ بڑھ جاتا ہے۔
 
-`serde_nt`، [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) کی بنیاد پر اسٹریمنگ ڈی سیریلائزیشن اور سیریلائزیشن فراہم کرتا ہے۔
+`serde_nt`، [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) پر مبنی ہے اور اسٹریمنگ ڈی سیرلائزیشن اور سیرلائزیشن فراہم کرتا ہے۔
 
 ڈی سیریلائزیشن `&str` اور `Cow<str>` کے زیرو کاپی ادھار کی حمایت کرتی ہے، پتی قدریں سٹرنگ کے طور پر اعداد، بولین، کریکٹر اور اینمز میں میپ ہوتی ہیں۔
 
 ## استعمال
 
-مظاہرہ کوڈ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) میں دیکھیں۔
+نمائشی کوڈ کے لیے [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) دیکھیں۔
 
 چلانے کا کمانڈ:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText میں اسکیما پابندی نہیں ہے، نحوی غلطیا�
 
 ## کارکردگی
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) حقیقی پیمائش:200 نیسٹڈ ڈکشنریاں، `aarch64`، `--profile bench`، فی آپریشن وقت اور ہیپ مختص کرنے کی تعداد۔
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) کا حقیقی ٹیسٹ: 200 نیسٹڈ ڈکشنریز، `aarch64`، `--profile bench`، ہر آپریشن کا وقت اور ہیپ الاکیشنز کی تعداد۔
 
 | آپریشن                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | اقسام کی تعداد       |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

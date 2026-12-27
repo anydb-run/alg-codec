@@ -4,13 +4,13 @@
 
 Kada se povezuje sa ekosistemom [serde](https://serde.rs), prvo konstruisanje intermedijarnog stabla pa konverzija povećava troškove alokacije na heap-u i kopiranja.
 
-`serde_nt` zasnovan na [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) pruža streaming deserijalizaciju i serijalizaciju.
+`serde_nt` zasniva se na [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i omogućava strimsku deserializaciju i serializaciju.
 
 Deserijalizacija podržava pozajmljivanje bez kopiranja `&str` i `Cow<str>`, a vrednosti listova se mapiraju iz stringa u brojeve, bulove vrednosti, karaktere i enumeracije.
 
 ## Коришећење
 
-Demo kod pogledajte u [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Primer koda pogledajte u [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Komanda za pokretanje: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Nepodudaranje tipova u `from_str` i `from_value` svrstava se u `Error::Msg`, bez
 
 ## Перформансе
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) izmereno: 200 ugnježdenih rečnika, `aarch64`, `--profile bench`, vreme po operaciji i broj alokacija na heap-u.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) merenje: 200 ugnjezdanih rečnika, `aarch64`, `--profile bench`, vreme po operaciji i broj alociranja na stubu.
 
 | Операција                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Број алокација  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

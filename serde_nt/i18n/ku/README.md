@@ -4,13 +4,13 @@
 
 Dema ku bi ekosîstema [serde](https://serde.rs) re tê girêdan, çêkirina dara navber û paşê veguhertin dê lêçûnên veqetandina heap û kopîkirinê zêde bike.
 
-`serde_nt` li ser bingeha [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) deserialîzasyona strêam û serialîzasyonê pêşkêş dike.
+`serde_nt` li ser bingeha [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) deserialîzasyon û serialîzasyona herikbar pêşkêş dike.
 
 Deserialîzasyon piştgirî dide deynkirina bêkopî ya `&str` û `Cow<str>`, nirxên pelçiqandî li gorî rêzê wek hejmar, boolean, karakter û enum têne nexşandin.
 
 ## Bikarhnan
 
-Koda nimûne li [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) tê dîtin.
+Ji bo koda nîşander binêre [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Fermana xebitandinê:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Nerazîbûna cureyê `from_str` û `from_value` wek `Error::Msg` tê hesibandin,
 
 ## Karîgerî
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) test kir: 200 ferhengên navber, `aarch64`, `--profile bench`, dem û hejmara veqetandina heapê ji bo her operasyonê.
+Pîvandina rastîn a [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 ferhengên veqetandî, `aarch64`, `--profile bench`, dema her operasyonê û hejmara veqetandinên heapê.
 
 | Tevger                        | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Hejmara destnîşankirinên bîranê |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

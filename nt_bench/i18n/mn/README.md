@@ -2,7 +2,7 @@
 
 Задлагч болон сериалчлалын санг үнэлэхдээ зөвхөн хугацааг тоолох нь овоолгын хуваарилалтаас үүсэх санах ойн дарамтыг илэрхийлж чадахгүй.
 
-`nt_bench` нь [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) болон [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-д харьцуулах жишиг үзүүлдэг.
+`nt_bench` нь [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) болон [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-ийн харьцуулалтын жишиг болдог.
 
 [`nested-text`](https://docs.rs/nested-text)-г суурь болгон дундаж хугацаа болон үйлдэл бүрийн овоолгын хуваарилалтын тоог зэрэг хэмждэг.
 

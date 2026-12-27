@@ -1,4 +1,4 @@
-ಮೌಲ್ಯಮಾಪನ ಸ್ಕ್ರಿಪ್ಟ್‌ನ್ನು [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ನಲ್ಲಿ ನೋಡಿ; `profile.bench` ಕಂಪೈಲ್ ಪ್ಯಾರಾಮೀಟರ್‌ಗಳನ್ನು ಬಳಸಲಾಗಿದೆ（`opt-level = 3, lto = "fat", codegen-units = 1`）, ಹೋಲಿಕೆ ಆವೃತ್ತಿಯು `bitcode 0.6.9` ಆಗಿದೆ:
+ಮೌಲ್ಯಮಾಪನ ಸ್ಕ್ರಿಪ್ಟ್‌ಗಾಗಿ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ನೋಡಿ, `profile.bench` ಕompایل್‌ಗೊಳಿಸುವಿಕೆ ಪ್ಯಾರಾಮೀಟರ್‌ಗಳನ್ನು (`opt-level = 3, lto = "fat", codegen-units = 1`) ಬಳಸಲಾಗಿದೆ, ಹೋಲಿಕೆ ಆವೃತ್ತಿಯು `bitcode 0.6.9` ಆಗಿದೆ:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2`（EPYC with IBPB）

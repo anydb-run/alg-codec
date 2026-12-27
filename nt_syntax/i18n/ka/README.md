@@ -6,11 +6,11 @@
 
 ერთსტრიქონიანი გასაღებებიცა და მნიშვნელობებიც პირდაპირ ისესხებენ შეყვანის slice-ებს.
 
-ზედა დონის [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) და [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) დაფუძნებულია ამ სინტაქსურ შრეზე.
+უმაღლადმდებარე [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) და [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ყველა ამ სინტაქსურ ფენაზეა დაფუძნებული.
 
 ## გამოყენება
 
-სადემონსტრაციო კოდი იხილეთ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+დემონსტრაციის კოდი: [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 გაშვების ბრძანება: `cargo run -p nt_syntax --example parse`
 

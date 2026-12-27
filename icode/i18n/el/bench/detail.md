@@ -1,4 +1,4 @@
-Το σενάριο αξιολόγησης βρίσκεται στο [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), χρησιμοποιεί τις παραμέτρους μεταγλώττισης `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) και η έκδοση σύγκρισης είναι `bitcode 0.6.9`:
+Το σενάριο αξιολόγησης βρίσκεται στο [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) και χρησιμοποιεί τις παραμέτρους μεταγλώττισης `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), με συγκριτική έκδοση το `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

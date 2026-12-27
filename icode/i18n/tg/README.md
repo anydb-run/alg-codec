@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Коди пурраи иҷрошаванда дар [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ҷойгир аст.
+Коди пурраи иҷрошаванда дар [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) нишон дода шудааст.
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -2,7 +2,7 @@
 
 Ao avaliar bibliotecas de parser e serialização, contar apenas o tempo gasto não reflete a pressão de memória causada pelas alocações no heap.
 
-`nt_bench` fornece um benchmark comparativo para [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) e [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` fornece uma base de comparação entre [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) e [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Usando [`nested-text`](https://docs.rs/nested-text) como linha de base, mede simultaneamente o tempo médio e o número de alocações no heap por operação.
 

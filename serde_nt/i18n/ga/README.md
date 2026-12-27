@@ -4,13 +4,13 @@
 
 Agus tú ag comhtháthú le héiceachóras [serde](https://serde.rs), cuireann tógáil crann idirmheánach ar dtús agus an tiontú ina dhiaidh sin le forchostas leithdháilte carn agus cóipeála.
 
-Soláthraíonn `serde_nt`, atá bunaithe ar [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), díshraithiú agus sraithiú sruthaithe.
+Soláthraíonn `serde_nt` frithshlabhraíú agus slabhraíú sruthaithe bunaithe ar [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Tacaíonn an díshraithiú le hiasacht gan chóipeáil de `&str` agus `Cow<str>`; mapáiltear luachanna duille de réir teaghráin go huimhreacha, luachanna Boole, carachtair agus enums.
 
 ## Úsáid
 
-Tá an cód taispeántais le fáil i [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Feictear an cód léirithe in [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Rith an t-ordú: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Aicmítear míréití idir cineálacha i `from_str` agus `from_value` mar `Error
 
 ## Feidhmiú
 
-Tomhaiseadh le [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 foclóir neadaithe, `aarch64`, `--profile bench`, am in aghaidh na hoibríochta agus líon na leithdháiltí carn.
+Torthaí tástála le [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 dhictear neadaithe, `aarch64`, `--profile bench`, am gach oibríochta agus líon leithní staca.
 
 | Oibríocht                 | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Líon na leithdháiltí |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

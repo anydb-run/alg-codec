@@ -6,11 +6,11 @@ Quando si analizza [NestedText](https://nestedtext.org), suddividere la tokenizz
 
 Le chiavi e i valori su singola riga prendono in prestito direttamente la slice di input.
 
-I livelli superiori [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) e [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) si basano tutti su questo livello sintattico.
+I moduli superiori [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) e [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) si basano tutti su questo livello di sintassi.
 
 ## Uso
 
-Il codice dimostrativo è disponibile in [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Per il codice dimostrativo, si veda [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Comando di esecuzione: `cargo run -p nt_syntax --example parse`
 

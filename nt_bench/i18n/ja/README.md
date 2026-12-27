@@ -2,7 +2,7 @@
 
 パーサーとシリアライズライブラリを評価する際、所要時間だけを測定してもヒープ割り当てによるメモリプレッシャーを反映できない。
 
-`nt_bench` は [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) と [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) に対照ベンチマークを提供する。
+`nt_bench` は [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) と [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) の比較ベンチマークを提供します。
 
 [`nested-text`](https://docs.rs/nested-text) をベースラインとして、平均所要時間と操作あたりのヒープ割り当て回数を同時に測定する。
 

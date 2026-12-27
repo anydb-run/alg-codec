@@ -2,7 +2,7 @@
 
 Κατά την αξιολόγηση βιβλιοθηκών ανάλυσης και σειριοποίησης, η μέτρηση μόνο του χρόνου εκτέλεσης δεν αποτυπώνει την πίεση μνήμης που προκαλεί η εκχώρηση στη σωρό.
 
-Το `nt_bench` παρέχει συγκριτικό σημείο αναφοράς για τα [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) και [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+Το `nt_bench` παρέχει κριτήριο σύγκρισης για τα [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) και τα [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Με το [`nested-text`](https://docs.rs/nested-text) ως βάση, μετρά ταυτόχρονα τον μέσο χρόνο εκτέλεσης και τον αριθμό εκχωρήσεων στη σωρό ανά λειτουργία.
 

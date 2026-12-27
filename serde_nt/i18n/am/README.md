@@ -4,13 +4,13 @@
 
 ከ [serde](https://serde.rs) ሥነ-ምህዳር ጋር ሲገናኝ፣ መካከለኛ ዛፍን አስቀድሞ መገንባትና ከዚያ መቀየር የሂፕ መመደብንና የመቅዳትን ወጪ ይጨምራል。
 
-`serde_nt` በ[`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ላይ ተመስርቶ ዥረታዊ ዲሴሪያላይዜሽን እና ሴሪያላይዜሽን ይሰጣል。
+`serde_nt` በ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ላይ በመመሥረት ስትሪም ዳይሴሪያላይዜሽን እና ሲሪያላይዜሽን ይሰጣል።
 
 ዲሴሪያላይዜሽን ዜሮ ኮፒ የሆነ የ`&str` እና `Cow<str>` ብድርን ይደግፋል፤ የቅጠል እሴቶች እንደ ሕብረቁምፊ ወደ ቁጥሮች፣ ቡሊያኖች፣ ቁምፊዎች እና ኢኑሞች ይካርታሉ。
 
 ## አጠቃቀም
 
-የማሳያ ኮድ በ[`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ይመልከቱ。
+የምሳሌ ኮዱን [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ውስጥ ይገኛሉ።
 
 የማስኬጃ ትዕዛዝ：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText የስነ-ቅርጽ ገደብ የለውም፤ የአገባብ ስህ�
 
 ## አፈጻጸም
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) በተግባር የለካው：200 የተመሰጠሩ መዝገበ-ቃላቶች፣ `aarch64`፣ `--profile bench`፤ ለእያንዳንዱ ክወና የሚፈጀው ጊዜ እና የሂፕ መመደብ ብዛት。
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ዋና ሙከራ፦ 200 የተወላለፉ ዲክሽነሪዎች፣ `aarch64`፣ `--profile bench`፣ በእያንዳንዱ ኦፕሬሽን የሚወስደው ጊዜና የሆፕ አሎኬሽን ብዛት።
 
 | ምግባረ ትግበራ      | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | የማዋጫ ቁጥር        |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

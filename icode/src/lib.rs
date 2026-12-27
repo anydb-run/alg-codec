@@ -44,8 +44,9 @@ pub fn decode_with_limit<'a, T: Decode<'a>>(raw: &'a [u8], max_len: usize) -> Re
 
 /// Decodes a `T` with explicit per-column element limit `max_len` and byte budget `max_bytes`.
 ///
-/// The byte budget accounts for logical decoded allocations (including conservative node overhead
-/// for ordered trees and minimum heap block bounds for short owned buffers), not process RSS.
+/// The byte budget covers logical decoded allocations, including reference counts and padding
+/// for shared pointers, conservative ordered-tree node costs and minimum heap block bounds for
+/// short owned buffers. Process RSS may differ.
 pub fn decode_with_budget<'a, T: Decode<'a>>(
   raw: &'a [u8],
   max_len: usize,

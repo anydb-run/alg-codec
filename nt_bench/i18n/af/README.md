@@ -2,7 +2,7 @@
 
 Wanneer parsers en serialiseringsbiblioteke geëvalueer word, kan die meting van slegs tydsduur nie die geheuedruk weerspieël wat deur heap-toekennings veroorsaak word nie。
 
-`nt_bench` bied 'n vergelykingsbenchmark vir [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) en [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)。
+`nt_bench` verskaf ’n vergelykingsverwysing vir [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) en [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Met [`nested-text`](https://docs.rs/nested-text) as basis, word die gemiddelde tydsduur en die aantal heap-toekennings per bewerking gelyktydig gemeet。
 

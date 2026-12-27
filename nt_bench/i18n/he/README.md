@@ -2,7 +2,7 @@
 
 בעת הערכת מפרסים וספריות טורפה, מדידת משך הזן בלבד אינה משקפת את לחץ הזיכרון הנגרם מקצירת גוש.
 
-`nt_bench` מספק בסיס השוואה עבור [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ו-[`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)
+`nt_bench` מספק בסיס להשוואה עבור [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ו־[`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 באמצעות [`nested-text`](https://docs.rs/nested-text) כקו ייחוס, מדידה במקביל של משך הזן הממוצע ומספר קצירות הגוש לכל פעולה
 

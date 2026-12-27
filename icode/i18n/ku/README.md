@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Koda temam a ku dikare were ekarkirin li [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) tê dîtin.
+Koda tevahî û xebitbar di [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) de ye.
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -1,4 +1,4 @@
-Գնահատման սկրիպտը հասանելի է [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) հղմամբ, օգտագործվում են `profile.bench` կոմպիլյացիայի պարամետրերը (`opt-level = 3, lto = "fat", codegen-units = 1`), համեմատման տարբերակը՝ `bitcode 0.6.9`:
+Գնահատման սկրիպտը տեղադրված է [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) հասցեում․ օգտագործվում են `profile.bench` կոմպիլյացիայի պարամետրերը (`opt-level = 3, lto = "fat", codegen-units = 1`), իսկ համեմատության համար վերցված է `bitcode 0.6.9` տարբերակը։
 
 - Apple M2 Max՝ `darwin · aarch64 · NEON`
 - AMD EPYC՝ `linux · x86_64 · AVX2` (EPYC with IBPB)

@@ -4,13 +4,13 @@
 
 By die koppel aan die [serde](https://serde.rs) -ekosisteem, veroorsaak die eerbou van 'n tussenboom en die daaropvolgende omsetting ekstra stapelallokasie- en kopie-oormate.
 
-`serde_nt` is gebaseer op [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) en verskaf stroomontserialisering en stroomserialisering.
+`serde_nt` bied stroomgebaseerde deserialisering en serialisering op grond van [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Ontserialisering ondersteun nul-kopie lening van `&str` en `Cow<str>`, met blaaivalues wat as strings na getalle, booleens, karakters en enums gekaart word.
 
 ## Gebruik
 
-Demoonstrasiekode verskyn in [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Sien die voorbeeldkode in [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Draaibefehl: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Tiepe-ontkoppeling in `from_str` en `from_value` word aan `Error::Msg` toegeskry
 
 ## Werkverrigting
 
-Werklike metings met [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 geneste dictionaries, `aarch64`, `--profile bench`, tydsduur per operasie en aantal stapelallokasies.
+Werklike toetsing met [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 geneste woordeboeke, `aarch64`, `--profile bench`, tyd per operasie en aantal hooptoewysings.
 
 | Operasie                          | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Toewysingsaantal |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

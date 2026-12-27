@@ -1,4 +1,4 @@
-Script ya tathmini iko [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), ikichukulia vigezo vya kutengeneza vya `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), toleo linalolinganiwa ni `bitcode 0.6.9`:
+Kwa skripti ya tathmini, tazama [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), ukitumia vigezo vya utengenezaji vya `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), na kulinganisha na toleo la `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC yenye IBPB)

@@ -1,4 +1,4 @@
-La taksada skripto troviĝas ĉe [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), uzante la kompilajn parametrojn de `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), kun la kompara versio `bitcode 0.6.9`:
+La skriptoj por evaluado troviĝas en [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), uzante la kompilajn parametrojn de `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), la kompara versio estas `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC kun IBPB)

@@ -2,7 +2,7 @@
 
 Saat mengevaluasi parser dan pustaka serialisasi, hanya mengukur waktu eksekusi tidak dapat merefleksikan tekanan memori akibat alokasi heap.
 
-`nt_bench` menyediakan benchmark pembanding untuk [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) dan [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` menyediakan acuan perbandingan untuk [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) dan [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Menggunakan [`nested-text`](https://docs.rs/nested-text) sebagai baseline, secara bersamaan mengukur rata-rata waktu eksekusi dan jumlah alokasi heap per operasi.
 

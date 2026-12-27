@@ -2,7 +2,7 @@
 
 Wrth werthuso parserydd a llyfrgell cyfresoli, nid yw mesur amser yn unig yn adlewyrchu'r pwysau cof a achosir gan ddyrannu ar y pentwr.
 
-Mae `nt_bench` yn darparu meincnod cymharu ar gyfer [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` yn darparu safon gymharu ar gyfer [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Gan ddefnyddio [`nested-text`](https://docs.rs/nested-text) fel llinell sylfaen, mesurir yr amser cyfartalog a nifer y dyraniadau pentwr fesul gweithrediad ar yr un pryd.
 

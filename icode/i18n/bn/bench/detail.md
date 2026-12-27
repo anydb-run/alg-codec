@@ -1,4 +1,4 @@
-মূল্যায়ন স্ক্রিপ্ট দেখুন [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), `profile.bench` কম্পাইল প্যারামিটার (`opt-level = 3, lto = "fat", codegen-units = 1`) ব্যবহার করা হয়েছে, তুলনার ভার্সন `bitcode 0.6.9`:
+মূল্যায়ন স্ক্রিপ্টটি [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)-এ দেখুন, `profile.bench` কম্পাইলেশন প্যারামিটার (`opt-level = 3, lto = "fat", codegen-units = 1`) ব্যবহার করে তুলনা করা হয়েছে, তুলনার সংস্করণ হলো `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

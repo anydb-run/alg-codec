@@ -1,4 +1,4 @@
-Izpildes skripts ir pieejams [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), izmantojot `profile.bench` kompilācijas parametrus (`opt-level = 3, lto = "fat", codegen-units = 1`); salīdzinājumam izmantotā versija ir `bitcode 0.6.9`:
+Evaluācijas skripts atrodams [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), izmantojot `profile.bench` kompilācijas parametrus (`opt-level = 3, lto = "fat", codegen-units = 1`); salīdzināšanas versija — `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC ar IBPB)

@@ -6,11 +6,11 @@ Analizējot [NestedText](https://nestedtext.org), leksēmiskās sadalīšanas, i
 
 Vienrindiņu taustiņi un vērtības tieši izmanto ievades sagriezumus.
 
-Augstāko līmeņu [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) un [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) visi balstās uz šo sintakses slāni.
+Augstākā līmeņa moduļi [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) un [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) visi balstās uz šo sintakses slāni.
 
 ## Lietošana
 
-Demonstrācijas kods atrodams [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Demonstrācijas kodu skatīt failā [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Izpildes komanda: `cargo run -p nt_syntax --example parse`
 

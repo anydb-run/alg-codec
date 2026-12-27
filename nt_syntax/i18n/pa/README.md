@@ -6,11 +6,11 @@
 
 ਇੱਕ-ਲਾਈਨ ਦੇ ਢੰਗ ਅਤੇ ਮੁੱਲ ਦੋਵੇਂ ਸਿੱਧੇ ਤੌਰ 'ਤੇ ਇਨਪੁਟ ਸਲਾਈਸ ਬੋਰੋ ਕਰਦੇ ਹਨ।
 
-ਉੱਪਰਲੇ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ਅਤੇ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ਸਾਰੇ ਇਸ ਵਿਆਕਰਣ ਪੱਧਰ 'ਤੇ ਅਧਾਰਤ ਹਨ।
+ਉੱਪਰਲੇ ਪੱਧਰ ਦੇ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ਅਤੇ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ਸਾਰੇ ਇਸ ਸਿੰਟੈਕਸ ਪੱਧਰ 'ਤੇ ਆਧਾਰਿਤ ਹਨ।
 
 ## ਵਰਤੋਂ
 
-ਪ੍ਰਦਰਸ਼ਨ ਕੋਡ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ਵਿੱਚ ਦਿੱਤਾ ਗਿਆ ਹੈ।
+ਡੈਮੋ ਕੋਡ ਲਈ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ਵੇਖੋ।
 
 ਚਲਾਉਣ ਦੀ ਕਮਾਂਡ: `cargo run -p nt_syntax --example parse`
 

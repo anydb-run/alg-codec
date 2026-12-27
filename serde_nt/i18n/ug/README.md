@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ئېكوسىستېمىسى بىلەن ئۇلىنىشتا، ئالدى بىلەن ئوتتۇرا دەرەخ قۇرۇپ ئاندىن ئايلاندۇرۇش heap تەقسىماتى ۋە كۆچۈرۈش چىقىمىنى ئاشۇرىدۇ.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) غا ئاساسەن ئېقىملىق دېسېرىياللاشتۇرۇش ۋە سېرىياللاشتۇرۇشنى تەمىنلەيدۇ.
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) غا ئاساسەن ئېقىن شەكلىدىكى كېرىك سېرېياللاشتۇرۇش ۋە سېرېياللاشتۇرۇشنى تەمىنلەيدۇ.
 
 دېسېرىياللاشتۇرۇش نۆل كۆچۈرمە ئارىيەت ئېلىش `&str` ۋە `Cow<str>` نى قوللايدۇ؛ يوپۇرماق قىممەتلەر تېكىست بويىچە سان، بۇلىن، ھەرپ ۋە ئېنۇمغا ئايلاندۇرۇلىدۇ.
 
 ## ئىشلىتىش
 
-كۆرسەتمە كودىنى [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) دىن كۆرۈڭ.
+نامايىش كودىنى [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) دىن كۆرۈڭ.
 
 ئىجرا قىلىش بۇيرۇقى：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText دا شەكىل چەكلىمىسى يوق، گرامماتىكا خا
 
 ## ئىقتىدار
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ئەمەلىي سىنىقى：200 دانە جىلغىلانغان لۇغەت، `aarch64`، `--profile bench`، ھەر قېتىملىق مەشغۇلات ۋاقتى ۋە heap تەقسىمات سانى.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ئەمەلىي ئۆلچىشى: 200 دانە قەۋەتلەنگەن سۆزلۈك، `aarch64`، `--profile bench`، ھەر بىر مەشغۇلاتنىڭ ۋاقىت سەرپ قىلىشى ۋە يىغما بۆلۈش قېتىم سانى.
 
 | ھەرىكەت                               | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | تەقسىملەش قېتىملىرى |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

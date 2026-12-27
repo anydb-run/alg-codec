@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Code ທີ່ run ໄດ້ຄົບຖ້ວນ ເບິ່ງ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+ສາມາດເບິ່ງໂຄດທີ່ສາມາດເຮັດວຽກໄດ້ຢ່າງຄົບຖ້ວນໄດ້ທີ່ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)
 
 ```rust
 use icode::{Buffer, decode, encode};

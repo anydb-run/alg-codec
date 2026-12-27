@@ -6,11 +6,11 @@
 
 ಏಕ-ಸಾಲಿನ ಕೀಗಳು ಮತ್ತು ಮೌಲ್ಯಗಳು ನೇರವಾಗಿ ಇನ್ಪುಟ್ ಸ್ಲೈಸ್ಗಳನ್ನು ಎರವಲು ಪಡೆಯುತ್ತವೆ.
 
-ಮೇಲಿನ ಪದರದ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ಮತ್ತು [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ಇವೆಲ್ಲವೂ ಈ ವ್ಯಾಕರಣ ಪದರವನ್ನು ಆಧರಿಸಿವೆ.
+ಮೇಲಿನ ಪದರದ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ಮತ್ತು [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ಎಲ್ಲವೂ ಈ ಸಿಂಟ್ಯಾಕ್ಸ್ ಪದರವನ್ನು ಆಧರಿಸಿವೆ.
 
 ## ಬಳಕೆ
 
-ಡೆಮೊ ಕೋಡ್ಗಾಗಿ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ನೋಡಿ.
+ಪ್ರದರ್ಶನ ಕೋಡ್‌ಗಾಗಿ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ನೋಡಿ.
 
 ಚಲಾಯಿಸುವ ಆದೇಶ:`cargo run -p nt_syntax --example parse`
 

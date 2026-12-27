@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ဂေဟစနစ်နှင့် ချိတ်ဆက်သောအခါ အလယ်အလတ် tree ကို အရင်တည်ဆောက်ပြီးမှ ပြောင်းလဲခြင်းသည် heap ခွဲဝေမှုနှင့် copy ကုန်ကျမှုကို တိုးစေသည်။
 
-`serde_nt` သည် [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ကို အခြေခံပြီး streaming deserialize နှင့် serialize ကို ပံ့ပိုးသည်။
+`serde_nt` သည် [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ကို အခြေခံ၍ streaming deserialization နှင့် serialization ကို ပံ့ပိုးပေးသည်။
 
 deserialize တွင် zero-copy ငှားယူမှုဖြင့် `&str` နှင့် `Cow<str>` ကို ပံ့ပိုးပြီး အရွက်တန်ဖိုးများကို စာသားအဖြစ် နံပါတ်၊ boolean၊ char နှင့် enum သို့ map လုပ်သည်။
 
 ## အသုံးပြုနည်း
 
-သရုပ်ပြကုဒ်ကို [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) တွင် ကြည့်ပါ။
+ဥပမာကုဒ်ကို [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) တွင် ကြည့်ရှုနိုင်သည်။
 
 လုပ်ဆောင်ရန် command：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText တွင် schema ကန့်သတ်ချက် မရှိပ
 
 ## စွမ်းဆောင်ရည်
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) တွင် စမ်းသပ်တိုင်းတာသည်：nested dict 200 ခု၊ `aarch64`၊ `--profile bench`၊ တစ်ကြိမ်လုပ်ဆောင်မှု အချိန်နှင့် heap ခွဲဝေမှု အရေအတွက်။
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) လက်တွေ့စမ်းသပ်ချက်— nested dictionary 200 ခု၊ `aarch64`၊ `--profile bench`၊ လုပ်ဆောင်မှုတစ်ခုအတွက် ကုန်ဆုံးသောအချိန်နှင့် heap allocation အကြိမ်ရေ။
 
 | လုပ်ဆောင်ချက်                 | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ခွဲဝေအကြိမ်     |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

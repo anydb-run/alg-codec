@@ -4,13 +4,13 @@
 
 Når man integrerer med [serde](https://serde.rs)-økosystemet, vil det å først bygge et mellomtre og deretter konvertere øke heapallokeringer og kopieringskostnader.
 
-`serde_nt` tilbyr strømmende deserialisering og serialisering basert på [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` tilbyr strømbasert deserialisering og serialisering basert på [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserialisering støtter nullkopi-lån av `&str` og `Cow<str>`; bladverdier mappes som strenger til tall, boolske verdier, tegn og enum-typer.
 
 ## Bruk
 
-Se demo-koden i [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Eksempelkode: se [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Kjør kommandoen: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Typeavvik i `from_str` og `from_value` klassifiseres som `Error::Msg`, uten linj
 
 ## Ytelse
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) målt: 200 nestede ordbøker, `aarch64`, `--profile bench`, tid per operasjon og antall heapallokeringer.
+Målt med [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 nestede ordbøker, `aarch64`, `--profile bench`, med tid per operasjon og antall heap-tilordninger.
 
 | Operasjon               | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Antall alokeringer |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

@@ -2,7 +2,7 @@
 
 ପାର୍ସର ଏବଂ ସିରିଏଲାଇଜେସନ ଲାଇବ୍ରେରୀ ମୂଲ୍ୟାଙ୍କନ କରିବା ସମୟରେ, କେବଳ ସମୟ ମାପିବା ଦ୍ୱାରା ହିପ୍ ଆଲୋକେସନରୁ ଆସୁଥିବା ମେମୋରୀ ଚାପ ପ୍ରତିଫଳିତ ହୁଏ ନାହିଁ।
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ଏବଂ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ପାଇଁ ତୁଳନାତ୍ମକ ବେଞ୍ଚମାର୍କ ପ୍ରଦାନ କରେ।
+`nt_bench` ହେଉଛି [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ଏବଂ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ପାଇଁ ଏକ ତୁଳନାତ୍ମକ ବେଞ୍ଚମାର୍କ।
 
 ବେସଲାଇନ ଭାବରେ [`nested-text`](https://docs.rs/nested-text) ନେଇ, ହାରାହାରି ସମୟ ଏବଂ ପ୍ରତି ଅପରେସନରେ ହିପ୍ ଆଲୋକେସନ ସଂଖ୍ୟା ଏକସଙ୍ଗେ ମାପ କରାଯାଏ।
 

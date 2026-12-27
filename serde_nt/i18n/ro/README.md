@@ -4,13 +4,13 @@
 
 La integrarea cu ecosistemul [serde](https://serde.rs), construirea unui arbore intermediar înainte de conversie adaugă costuri de alocare pe heap și de copiere.
 
-`serde_nt` oferă deserializare și serializare în flux pe baza [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` se bazează pe [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) pentru a oferi deserializare și serializare în flux.
 
 Deserializarea acceptă împrumuturi fără copiere pentru `&str` și `Cow<str>`, iar valorile frunză sunt mapate ca șiruri la numere, booleeni, caractere și enum-uri.
 
 ## Utilizare
 
-Consultați codul demonstrativ în [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Pentru codul de exemplu, vezi [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Comandă de rulare: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Neconcordanțele de tip pentru `from_str` și `from_value` sunt încadrate la `E
 
 ## Performanță
 
-Măsurători [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 de dicționare imbricate, `aarch64`, `--profile bench`, durata fiecărei operații și numărul de alocări pe heap.
+Test real cu [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 de dicționare imbricate, `aarch64`, `--profile bench`; timpul per operație și numărul de alocări de heap.
 
 | Operație                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Număr de alocări |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

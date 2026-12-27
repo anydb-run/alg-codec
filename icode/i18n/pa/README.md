@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-ਪੂਰਾ ਚਾਲੂ ਕੋਡ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ਵਿੱਚ ਦੇਖੋ।
+ਪੂਰਾ ਚੱਲਣਯੋਗ ਕੋਡ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ਵਿੱਚ ਦੇਖੋ।
 
 ```rust
 use icode::{Buffer, decode, encode};

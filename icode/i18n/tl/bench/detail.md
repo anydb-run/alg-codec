@@ -1,4 +1,4 @@
-Ang script para sa pagsusuri ay nasa [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), gumagamit ng mga parameter sa pagkumpila ng `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), kumpara sa `bitcode 0.6.9`:
+Tingnan ang [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) para sa evaluation script, gamit ang `profile.bench` na mga parameter sa pag-compile (`opt-level = 3, lto = "fat", codegen-units = 1`), at ang bersyon na ikukumpara ay `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC na may IBPB)

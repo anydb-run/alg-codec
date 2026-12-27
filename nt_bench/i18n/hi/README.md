@@ -2,7 +2,7 @@
 
 पार्सर व सीरीलाइज़ेशन लाइब्रेरी का मूल्यांकन करते समय, केवल लागत समय मापना ही हेप आवंटन के कारण होने वाले मेमोरी दबाव को परिलक्षित नहीं कर पाता।
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) व [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) के लिए तुलनात्मक बेंचमार्क प्रदान करता है।
+`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) और [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) के लिए एक तुलनात्मक बेंचमार्क प्रदान करता है।
 
 [`nested-text`](https://docs.rs/nested-text) को आधाररेखा मानते हुए, औसत लागत समय व प्रति संचालन हेप आवंटन संख्या का एक साथ मापन किया जाता है।
 

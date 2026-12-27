@@ -2,7 +2,7 @@
 
 പാഴ്സറുകളും സീരിയലൈസേഷൻ ലൈബ്രികളും വിലയിരുത്തുമ്പോൾ, സമയം കണക്കാക്കൽ മാത്രം ഹീപ്പ് ആലോക്കേഷൻ മൂലമുള്ള മെമറി മർദ്ദം പ്രതിഫലിപ്പിക്കില്ല.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) എന്നും [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) എന്നും തമ്മിലുള്ള പരസ്പരം താരതമ്യ റെഫറൻസുകൾ നൽകുന്നു.
+`nt_bench` എന്നത് [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) എന്നിവയ്ക്കായി ഒരു താരതമ്യ ബെഞ്ച്മാർക്ക് നൽകുന്നു.
 
 [`nested-text`](https://docs.rs/nested-text) ആണ് ബേസ്ലൈൻ; ശരാശരി സമയവും ഓപ്പറേഷൻ തിരിച്ചുള്ള ഹീപ്പ് ആലോക്കേഷൻ എണ്ണവും ഒരേസമയം അളക്കുന്നു.
 

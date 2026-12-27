@@ -2,7 +2,7 @@
 
 પાર્સર અને સિરિયલાઇઝેશન લાઇબ્રેરીનું મૂલ્યાંકન કરતી વખતે, ફક્ત સમય માપવાથી હીપ ફાળવણીને કારણે થતું મેમરી દબાણ પ્રતિબિંબિત થતું નથી。
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) અને [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) માટે તુલનાત્મક બેન્ચમાર્ક પ્રદાન કરે છે。
+`nt_bench` એ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) અને [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) માટે સરખામણીનું માપદંડ પૂરું પાડે છે।
 
 [`nested-text`](https://docs.rs/nested-text) ને આધારરેખા તરીકે લઈને, સરેરાશ સમય અને દરેક ઑપરેશન દીઠ હીપ ફાળવણીની સંખ્યા એકસાથે માપે છે。
 

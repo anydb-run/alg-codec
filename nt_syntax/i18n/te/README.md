@@ -6,11 +6,11 @@
 
 ఏక-పంక్తి కీలు మరియు విలువలు రెండూ ఇన్‌పుట్ స్లైస్‌ను నేరుగా తామముచేస్తాయి.
 
-ఉన్నత-స్థాయి [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) మరియు [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) అన్నీ ఈ వ్యాక్యరణ పొరపై ఆధారపడి ఉన్నాయి.
+పై పొరలోని [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) మరియు [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) అన్నీ ఈ సింటాక్స్ పొరపై ఆధారపడి ఉన్నాయి.
 
 ## ఉపయోగం
 
-డెమో కోడ్‌ను [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) లో చూడవచ్చు.
+డెమో కోడ్‌ను [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)లో చూడవచ్చు.
 
 ప్రవర్తనా ఆదేశం: `cargo run -p nt_syntax --example parse`
 

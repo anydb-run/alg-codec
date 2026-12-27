@@ -4,13 +4,13 @@
 
 Při integraci s ekosystémem [serde](https://serde.rs) zvyšuje nejprve vytvoření mezilehlého stromu a následná konverze režii alokací na haldě a kopírování.
 
-`serde_nt` staví na [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a poskytuje proudovou deserializaci a serializaci.
+`serde_nt` poskytuje streamovou deserializaci a serializaci na základě [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserializace podporuje zero-copy půjčování `&str` a `Cow<str>`; listové hodnoty se mapují z řetězců na čísla, booleovské hodnoty, znaky a výčty.
 
 ## Použití
 
-Ukázkový kód naleznete v [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Ukázkový kód najdete v [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Příkaz pro spuštění: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Neshoda typů u `from_str` a `from_value` se klasifikuje jako `Error::Msg` bez �
 
 ## Výkon
 
-Naměřeno pomocí [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 vnořených slovníků, `aarch64`, `--profile bench`, doba trvání a počet přidělení haldy na operaci.
+Skutečný test pomocí [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 vnořených slovníků, `aarch64`, `--profile bench`, doba každé operace a počet alokací v haldu.
 
 | Operace                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Počet alokací   |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

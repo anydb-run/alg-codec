@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-പൂർണ്ണമായ റൺ ചെയ്യാൻ സാധിക്കുന്ന കോഡ് [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-ൽ കാണുക.
+പൂർണമായി പ്രവർത്തിക്കുന്ന കോഡ് [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-ൽ കാണാം।
 
 ```rust
 use icode::{Buffer, decode, encode};

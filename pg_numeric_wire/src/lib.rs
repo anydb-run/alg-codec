@@ -34,7 +34,23 @@ pub enum Numeric {
 impl Numeric {
   /// Validate the entire payload. Reject nonzero digits beyond its display scale.
   pub fn decode(raw: &[u8]) -> Result<Self, Error> {
-    decode::read(raw)
+    decode::read(raw, None)
+  }
+
+  /// Decodes a scalar, charging its exact decimal text length before any expansion.
+  /// Invalid inputs and insufficient budgets leave the remaining bytes unchanged.
+  pub fn decode_with_budget(raw: &[u8], remaining: &mut usize) -> Result<Self, Error> {
+    decode::read(raw, Some(remaining))
+  }
+
+  /// Replaces `out` with exact decimal text, charging its byte length before allocation.
+  /// Invalid inputs and insufficient budgets leave both arguments unchanged.
+  pub fn decode_text_into(
+    raw: &[u8],
+    out: &mut String,
+    remaining: &mut usize,
+  ) -> Result<(), Error> {
+    decode::read_text(raw, out, remaining)
   }
 
   /// Append a finite value without allocating scratch space. Scale must be in 0..=16383.

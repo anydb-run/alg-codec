@@ -1,4 +1,4 @@
-根據 [rust_serialization_benchmark](https://github.com/djkoloski/rust_serialization_benchmark) 的四組數據集（`log`、`mesh`、`minecraft_savedata`、`mk48`，評測代碼見 [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)），在 Apple M2 Max 與 AMD EPYC 雙平台上，與 `bitcode 0.6.9` 相比的幾何平均結果：原始編碼體積減少 33.2%（`zlib` 減少 13.4%、`zstd` 減少 9.2%），反序列化加速 1.25x，`zstd` 二次壓縮加速 2.15x，完整分場景明細見文末「效能評測明細」。
+基於 [rust_serialization_benchmark](https://github.com/djkoloski/rust_serialization_benchmark) 的四組數據集（`log`、`mesh`、`minecraft_savedata`、`mk48`，評測代碼見 [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)），在 Apple M2 Max 與 AMD EPYC 雙平台上，與 `bitcode 0.6.9` 對比的幾何平均結果：原始編碼體積減小 33.2%（`zlib` 減小 13.4%、`zstd` 減小 9.2%），反序列化加速 1.25x，`zstd` 二次壓縮加速 2.15x，完整分場景明細見文末「效能評測明細」。
 
 ![跨平台序列化、反序列化與 zstd 壓縮速度對比](https://x-0.kdns.fr/_HzA_3SDXkCmo2iYVX_q_OiBzm4fO-yg-Th5AUQfGHU)
 

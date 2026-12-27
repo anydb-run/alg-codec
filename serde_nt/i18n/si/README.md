@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) පරිසරය සමඟ සම්බන්ධ කරන විට, මුලින් අතරමැදි ගසක් ගොඩනඟා පසුව පරිවර්තනය කිරීම heap වෙන්කිරීම් සහ පිටපත් කිරීම්වල වියදම වැඩි කරයි.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) මත පදනම්ව ප්‍රවාහගත deserialization සහ serialization සපයයි.
+`serde_nt` විසින් [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) මත පදනම් වී ප්‍රවාහාකාර ප්‍රතිවිකාලනීකරණය සහ විකාලනීකරණය සපයයි.
 
 Deserialization ශුන්‍ය-පිටපත් ණයට ගැනීම් `&str` සහ `Cow<str>` සඳහා සහාය දක්වයි, පත්‍ර අගයන් අකුරු පෙළ ලෙසින් සංඛ්‍යා, boolean, char සහ enum වලට සිතියම් වේ.
 
 ## භාවිතය
 
-Demo කේතය [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) තුළ ඇත.
+ප්‍රදර්ශන කේතය [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) හි දැක්වේ.
 
 ධාවන විධානය: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText සඳහා schema සීමා නොමැත, වාක්‍ය 
 
 ## කාර්ය සාධනය
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) මනින ලදී: නෙස්ට් කළ ශබ්දකෝෂ 200ක්, `aarch64`, `--profile bench`, එක් මෙහෙයුමකට ගතවන කාලය සහ heap වෙන්කිරීම් ගණන.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) සත්‍ය පරීක්ෂණය: නෙස්ට් වචනකෝෂ 200ක්, `aarch64`, `--profile bench`, සෑම මෙහෙයුමකට ගතවන කාලය සහ හීප වෙන්කරගැනීම් සංඛ්‍යාව.
 
 | මෙහය                        | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | වෙන්කිරීම් ගණන  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

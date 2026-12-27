@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-مکمل قابلِِ عمل کوڈ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) میں موجود ہے۔
+مکمل اور قابلِ اجرا کوڈ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) میں دیکھیں۔
 
 ```rust
 use icode::{Buffer, decode, encode};

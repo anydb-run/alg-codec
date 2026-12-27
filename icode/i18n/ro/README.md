@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Codul complet rulabil se găsește în [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Codul complet, gata de rulare, este disponibil în [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

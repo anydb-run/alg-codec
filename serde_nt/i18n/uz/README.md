@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ekotizimiga ulanishda avval oraliq daraxt qurib, keyin oʻzgartirish heap allokatsiyalari va nusxalash xarajatlarini oshiradi.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) asosida oqimli deserializatsiya va serializatsiyani taqdim etadi.
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) asosida oqimli deserializatsiya va serializatsiyani ta'minlaydi.
 
 Deserializatsiya nol nusxalash bilan `&str` va `Cow<str>` ni qarzga olishni qoʻllab-quvvatlaydi; barg qiymatlari satr sifatida raqamlar, mantiqiy qiymatlar, belgilar va enumeratsiyalarga moslanadi.
 
 ## Foydalanish
 
-Demo kodi [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) da keltirilgan.
+Namuna kodni [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) da ko'ring.
 
 Ishga tushirish buyrugʻi: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Xabar matnlari rasmiy implementatsiya bilan soʻzma-soʻz bir xil, masalan `inva
 
 ## Unumdorlik
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) amaliy sinovi: 200 ta ichma-ich lugʻat, `aarch64`, `--profile bench`, har bir amalning sarf vaqti va heap allokatsiyalari soni.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) amaliy sinovi: 200 ta ichma-ich lug'at, `aarch64`, `--profile bench`, har bir operatsiya sarflaydigan vaqt va heap ajratishlar soni.
 
 | Amal                            | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Ajratib olishlar soni |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

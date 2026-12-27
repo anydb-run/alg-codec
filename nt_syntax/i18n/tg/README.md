@@ -6,11 +6,11 @@
 
 Калидҳо ва қиматҳои яксатра бевосита аз буридаи вурудӣ қарз гирифта мешаванд.
 
-Қабатҳои болоии [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ва [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ҳама бар ин қабати синтаксис асос ёфтаанд.
+Сатҳи болоии [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ва [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ҳама ба ин қабати синтаксӣ асос ёфтаанд.
 
 ## Истифода
 
-Коди намунавӣ дар [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) нигаред.
+Барои коди намоишӣ ба [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) нигаред.
 
 Фармони иҷро:`cargo run -p nt_syntax --example parse`
 

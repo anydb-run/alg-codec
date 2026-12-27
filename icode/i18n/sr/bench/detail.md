@@ -1,4 +1,4 @@
-Скрипт за тестирање је доступан у [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), коришћени су параметри компајлирања `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), верзија за поређење је `bitcode 0.6.9`:
+Скрипт за тестирање доступан је у [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), користе се компилациони параметри `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), а поређење се врши са верзијом `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

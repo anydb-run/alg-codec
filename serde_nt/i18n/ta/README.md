@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) சுற்றுப்பொருளில் இணைக்கும்போது, இடைநிலை மரத்தை முதலில் உருவாக்கி பின்னர் பரிமாற்றம் செய்யுமானால், தரவரிசை ஒதுக்கீடும் நகல் கொள்முதலும் அதிகரிக்கும்.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) அடிப்படையில் ஓட்ட-அடிப்படையிலான திரும்ப வரிசைப்படுத்தல் மற்றும் வரிசைப்படுத்தலை வழங்குகிறது.
+`serde_nt` என்பது [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) அடிப்படையில் ஸ்ட்ரீம் டீஸீரிয়াலைசேஷன் மற்றும் ஸீரிয়াலைசேஷனை வழங்குகிறது.
 
 திரும்ப வரிசைப்படுத்தல் பூஜ்ஜி-நகல் கடன் `&str` மற்றும் `Cow<str>`-ஐ ஆதரிக்கிறது; இலை மதிப்புகள் உரை வடிவிலிருந்து எண்கள், உண்மை-தவறான, எழுத்துக்கள் மற்றும் enum வகைகளாக மாற்றப்படுகின்றன.
 
 ## பயன்பாடு
 
-உதாரண நேரலைக் குறியீடு [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) என்பதில் காணப்படுகிறது.
+மாதிரி குறியீடு [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) கோப்பில் காணலாம்.
 
 இயக்கும் கட்டளை: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText-ல் திட்ட அமைப்பு கட்டுப்ப
 
 ## செயல்திறன்
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) மாதிரி: 200 இணைந்த அகரப்படுத்திகள், `aarch64`, `--profile bench`, ஒவ்வொரு செயலுக்கும் நேரமும் தரவரிசை ஒதுக்கீடு எண்ணிக்கையும்.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) நேரடிச் சோதனை: 200 உள்வெளியிடப்பட்ட டிக்சனரிகள், `aarch64`, `--profile bench`; ஒவ்வொரு செயல்பாட்டின் நேரமும் ஹீப் ஒதுக்கீடுகளின் எண்ணிக்கையும்.
 
 | செயல்பாடு                      | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ஒதுக்கீடுகளின் எண்ணிக்கை |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

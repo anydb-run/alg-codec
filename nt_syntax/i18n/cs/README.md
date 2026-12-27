@@ -6,11 +6,11 @@ Při parsování [NestedText](https://nestedtext.org) přináší rozdělení le
 
 Jednořádkové klíče i hodnoty přímo vypůjčují řezy vstupu.
 
-Vyšší vrstvy [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) a [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) jsou všechny postaveny na této syntaktické vrstvě.
+Vyšší vrstvy [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) a [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) jsou založeny na této syntaxní vrstvě.
 
 ## Použití
 
-Ukázkový kód naleznete v [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Ukázkový kód najdete v [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Příkaz ke spuštění: `cargo run -p nt_syntax --example parse`
 

@@ -6,11 +6,11 @@
 
 एकल-लाइन कुञ्जी र मान दुवैले सिधै इनपुट स्लाइस बोरो गर्छन्।
 
-माथिल्लो तहका [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) र [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) सबै यही सिन्ट्याक्स तहमा आधारित छन्।
+माथिल्लो तहका [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) र [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) सबै यसै सिंट्याक्स तहमा आधारित छन्।
 
 ## प्रयोग
 
-डेमो कोड [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) मा हेर्नुहोस्।
+प्रदर्शनात्मक कोडका लागि [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) हेर्नुहोस्।
 
 चलाउने आदेश：`cargo run -p nt_syntax --example parse`
 

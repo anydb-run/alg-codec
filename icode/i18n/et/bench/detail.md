@@ -1,4 +1,4 @@
-Hinnangusrkripti leiate aadressilt [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), kasutades `profile.bench` kompileerimisparameetreid (`opt-level = 3, lto = "fat", codegen-units = 1`); võrdluseks on versioon `bitcode 0.6.9`:
+Testiskripti leiate aadressilt [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench). Kasutatakse kompileerimisparameetreid `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) ning võrdlusversiooniks on `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

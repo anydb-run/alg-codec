@@ -6,7 +6,7 @@ Kiam oni analizas [NestedText](https://nestedtext.org), disigo de leksika segmen
 
 Unuliniaj ŝlosiloj kaj valoroj rekte pruntas la enigan slicon.
 
-La superaj tavoloj [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) kaj [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ĉiuj baziĝas sur tiu sintaksa tavolo.
+La supraj [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) kaj [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ĉiuj baziĝas sur ĉi tiu sintaksa tavolo.
 
 ## Uzo
 

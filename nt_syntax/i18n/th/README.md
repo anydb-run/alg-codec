@@ -6,7 +6,7 @@
 
 คีย์และค่าบรรทัดเดียวต่างยืมสไลซ์อินพุตโดยตรง
 
-เลเยอร์บน [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) และ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ล้วนอิงจากเลเยอร์ไวยากรณ์นี้
+ชั้นบนอย่าง [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) และ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ล้วนสร้างบนชั้นไวยากรณ์นี้
 
 ## การใช้งาน
 

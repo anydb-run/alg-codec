@@ -2,7 +2,7 @@
 
 Ҳангоми арзёбии тафсиргарҳо ва китобхонаҳои сериализатсия, танҳо ҳисоби вақти сарфшуда фишори хотира аз сабаби ҷудокунии ҷамъро инъикос намерасонад.
 
-`nt_bench` барои [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ва [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) меъёрҳои муқоисавиро таъмин мекунад.
+`nt_bench` барои [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ва [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) меъёри муқоисавӣ фароҳам меорад.
 
 Бо истифода аз [`nested-text`](https://docs.rs/nested-text) ҳамчун асос, ҳамзамон миёнаи вақти сарфшуда ва шумораи ҷудокунии ҷамъ дар ҳар амалро чен мекунад.
 

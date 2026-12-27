@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ਈਕੋਸਿਸਟਮ ਨਾਲ ਜੋੜਦੇ ਸਮੇਂ ਪਹਿਲਾਂ ਵਿਚਕਾਰਲਾ ਰੁੱਖ ਬਣਾਉਣਾ ਅਤੇ ਫਿਰ ਬਦਲਣਾ ਹੀਪ ਐਲੋਕੇਸ਼ਨ ਅਤੇ ਕਾਪੀ ਓਵਰਹੈੱਡ ਵਧਾ ਦਿੰਦਾ ਹੈ।
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ਦੇ ਅਧਾਰ 'ਤੇ ਸਟ੍ਰੀਮਿੰਗ ਡੀਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਅਤੇ ਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ਦੇ ਆਧਾਰ ’ਤੇ ਸਟ੍ਰੀਮਿੰਗ ਡੀਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਅਤੇ ਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।
 
 ਡੀਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਜ਼ੀਰੋ-ਕਾਪੀ ਉਧਾਰ `&str` ਅਤੇ `Cow<str>` ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ; ਪੱਤਾ ਮੁੱਲ ਸਤਰਾਂ ਵਜੋਂ ਸੰਖਿਆਵਾਂ, ਬੂਲੀਅਨ, ਅੱਖਰਾਂ ਅਤੇ ਐਨਮਾਂ ਵਿੱਚ ਮੈਪ ਹੁੰਦੇ ਹਨ।
 
 ## ਵਰਤੋਂ
 
-ਡੈਮੋ ਕੋਡ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ਵਿੱਚ ਵੇਖੋ।
+ਡੈਮੋ ਕੋਡ ਲਈ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ਵੇਖੋ।
 
 ਚਲਾਉਣ ਦੀ ਕਮਾਂਡ: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText ਵਿੱਚ ਸਕੀਮਾ ਬਾਊਂਡ ਨਹੀਂ ਹਨ, ਸ
 
 ## ਪ੍ਰਦਰਸ਼ਨ
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ਅਸਲ ਮਾਪ: 200 ਨੇਸਟਡ ਡਿਕਸ਼ਨਰੀਆਂ, `aarch64`, `--profile bench`, ਹਰੇਕ ਕਾਰਵਾਈ ਦਾ ਸਮਾਂ ਅਤੇ ਹੀਪ ਐਲੋਕੇਸ਼ਨ ਦੀ ਗਿਣਤੀ।
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ਦਾ ਵਾਸਤਵਿਕ ਟੈਸਟ: 200 ਨੈਸਟਡ ਡਿਕਸ਼ਨਰੀਆਂ, `aarch64`, `--profile bench`, ਹਰ ਓਪਰੇਸ਼ਨ ਦਾ ਸਮਾਂ ਅਤੇ ਹੀਪ ਐਲੋਕੇਸ਼ਨਾਂ ਦੀ ਗਿਣਤੀ।
 
 | ਆਪਰੇਸ਼ਨ                  | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ਅਲੋਕਾਵਾਂ ਦੀ ਗਿਣਤੀ |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

@@ -4,13 +4,13 @@
 
 Cuando se integra con el ecosistema de [serde](https://serde.rs), construir primero un árbol intermedio y luego convertir aumenta los costos de asignación en el montón y de copia.
 
-`serde_nt` ofrece deserialización y serialización en streaming basadas en [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` ofrece deserialización y serialización por flujo basadas en [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 La deserialización admite préstamos sin copia `&str` y `Cow<str>`; los valores de hoja se mapean como cadenas a números, booleanos, caracteres yenums.
 
 ## Uso
 
-El código de demostración está en [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+El código de ejemplo se encuentra en [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Comando para ejecutar: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ La discrepancia de tipos en `from_str` y `from_value` se clasifica como `Error::
 
 ## Rendimiento
 
-Mediciones de [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 diccionarios anidados, `aarch64`, `--profile bench`; tiempo por operación y número de asignaciones en el montón.
+Pruebas reales con [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 diccionarios anidados, `aarch64`, `--profile bench`, tiempo por operación y número de asignaciones en el montón.
 
 | Operación                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Nº de asignaciones |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

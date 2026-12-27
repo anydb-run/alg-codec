@@ -6,11 +6,11 @@ Beim Parsen von [NestedText](https://nestedtext.org) führen die Aufteilung von 
 
 Einzeilige Schlüssel und Werte leihen direkt aus dem Eingabe-Slice.
 
-Die übergeordneten [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) und [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) basieren alle auf dieser Syntaxschicht.
+Die übergeordneten Module [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) und [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) basieren alle auf dieser Syntaxebene.
 
 ## Verwendung
 
-Beispielcode siehe [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Demo-Code finden Sie in [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Ausführungsbefehl: `cargo run -p nt_syntax --example parse`
 

@@ -6,11 +6,11 @@
 
 တစ်ကြောင်းတည်း သော့များနှင့် တန်ဖိုးများသည် input slice ကို တိုက်ရိုက် ငှားရမ်းအသုံးပြုသည်။
 
-အပေါ်လွှာ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) နှင့် [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) တို့သည် ဤ syntax အလွှာကို အခြေခံထားသည်။
+အထက်လွှာရှိ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) နှင့် [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) တို့အားလုံးသည် ဤစာပေါင်းစည်းပုံအလွှာပေါ်တွင် အခြေခံထားသည်။
 
 ## အသုံးပြုခြင်း
 
-သရုပ်ပြကုဒ်ကို [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) တွင် ကြည့်ပါ။
+နမူနာကုဒ်ကို [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) တွင် ကြည့်ရှုနိုင်သည်။
 
 အလုပ်လုပ်ရန် command：`cargo run -p nt_syntax --example parse`
 

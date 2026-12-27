@@ -6,11 +6,11 @@
 
 Бір жолдық кілттер мен мәндер тікелей кіріс мәтін тізбегін (slice) пайдаланады
 
-Жоғарғы қабаттағы [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) және [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) осы синтаксис қабатына негізделген
+Жоғарғы деңгейдегі [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) және [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) бәрі осы синтаксис қабатына негізделген。
 
 ## Қолдану
 
-Демонстрациялық кодты [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) файлынан қараңыз
+Демонстрациялық кодты [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) файлынан қараңыз。
 
 Іске қосудың бұйырығы: `cargo run -p nt_syntax --example parse`
 

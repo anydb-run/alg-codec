@@ -4,13 +4,13 @@
 
 ເມື່ອເຊື່ອມຕໍ່ກັບລະບົບນິເວດ [serde](https://serde.rs) ການສ້າງຕົ້ນໄມ້ກາງກ່ອນແລ້ວຈຶ່ງແປງຈະເພີ່ມຄ່າໃຊ້ຈ່າຍໃນການຈັດສັນ heap ແລະ ການ copy。
 
-`serde_nt` ອີງໃສ່ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ເພື່ອສະໜອງການ deserialize ແລະ serialize ແບບ streaming。
+`serde_nt` ອີງໃສ່ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ເພື່ອສະໜອງການຖອດແລະການຈັດຮູບແບບຂໍ້ມູນແບບສະໄຕຣມ.
 
 ການ deserialize ຮອງຮັບການ borrow ແບບ zero-copy `&str` ແລະ `Cow<str>`, ຄ່າ leaf ຖືກແມບຈາກ string ເປັນ ຕົວເລກ, boolean, char ແລະ enum。
 
 ## ການໃຊ້ງານ
 
-ເບິ່ງໂຄ້ດຕົວຢ່າງທີ່ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)。
+ເບິ່ງໂຄດຕົວຢ່າງໄດ້ທີ່ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 ຄຳສັ່ງລັນ：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ type mismatch ຂອງ `from_str` ແລະ `from_value` ຖືກຈັດເ�
 
 ## ປະສິດທິພາບ
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ຜົນທົດສອບຕົວຈິງ：200 ລາຍການ dictionary ທີ່ຊ້ອນກັນ, `aarch64`, `--profile bench`, ເວລາທີ່ໃຊ້ຕໍ່ການດຳເນີນການ ແລະ ຈຳນວນການຈັດສັນ heap。
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ຜົນການວັດແທກຈິງ: ດັດຊະນີແບບເຊິ່ງກັນແລະກັນ 200 ແຖບ, `aarch64`, `--profile bench`, ເວລາໃຊ້ແຕ່ລະຄັ້ງດຳເນີນການ ແລະ ຈຳນວນຄັ້ງ heap allocation.
 
 | ການດຳເນີນການ               | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ຈຳນວນຄັ້ງແຈກແຈງ |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

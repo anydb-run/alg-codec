@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) էկոհամակարգի հետ ինտեգրվելիս նախ միջանկյալ ծառ կառուցելը, ապա փոխարկելը ավելացնում է heap-ի հատկացումների և պատճենման ծախսեր։
 
-`serde_nt`-ը [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)-ի հիման վրա ապահովում է հոսքային ապասերիալիզացիա և սերիալիզացիա։
+`serde_nt`-ը հիմնված է [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) վրա և ապահովում է հոսքային դեսերիալացում ու սերիալացում։
 
 Ապասերիալիզացիան աջակցում է զրոյական պատճենմամբ փոխառել `&str` և `Cow<str>`, տերևային արժեքները տողերից քարտեզագրվում են թվերի, բուլյանների, նիշերի և թվարկումների։
 
 ## Օգտագործում
 
-Օրինակի կոդը տես [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)-ում։
+Օրինակային կոդը տես [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)։
 
 Գործարկման հրաման:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText-ը սխեմայի սահմանափակումներ չունի, շար
 
 ## Արտադրողականություն
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench)-ի փաստացի չափումներով՝ 200 հատ ներդրված բառարան, `aarch64`, `--profile bench`, յուրաքանչյուր գործողության տևողությունը և heap-ի հատկացումների քանակը։
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) իրական չափումները՝ 200 ներդրված բառարան, `aarch64`, `--profile bench`՝ յուրաքանչյուր գործողության տևողությունն ու հիջ հատկացումների քանակը։
 
 | Գործողություն            | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Ալոկացիաների քանակ |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

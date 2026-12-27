@@ -101,7 +101,7 @@ NestedText не має обмежень схеми; синтаксичні по�
 
 ## Продуктивність
 
-За вимірами [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 вкладених словників, `aarch64`, `--profile bench`; час на операцію та кількість виділень у купі.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) фактичне тестування: 200 вкладених словників, `aarch64`, `--profile bench` — час виконання кожної операції та кількість алікацій у кучі.
 
 | Операція                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Кількість призначень |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

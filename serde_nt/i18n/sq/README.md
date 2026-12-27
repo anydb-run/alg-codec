@@ -4,13 +4,13 @@
 
 Kur integrohet me ekosistemin [serde](https://serde.rs), ndërtimi i parë i një pemë mesatare dhe pastaj shndërrimi rrit shpenzimin e ndarjes dhe kopjimit të heap-it.
 
-`serde_nt` bazohet në [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) dhe ofron deserializim dhe serializim me rrjedhë.
+`serde_nt` bazohet në [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) dhe ofron deserializim dhe serializim rrjedhës。
 
 Deserializimi mbështet huazimin pa kopjim `&str` dhe `Cow<str>`; vlerat e gjetheve interpretohen si varësi dhe mbesin si numër, bolean, karakter dhe enumerim.
 
 ## Përdorimi
 
-Kodi i demonstrimit shihet në [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Kodi demonstrues gjendet në [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)。
 
 Komanda e ekzekutimit: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Mos përputhja e tipeve në `from_str` dhe `from_value` klasifikohet si `Error::
 
 ## Performanca
 
-Testi i [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) në praktikë: 200 fjalorë të vendosur, `aarch64`, `--profile bench`, koha e çdo operacioni dhe numri i ndarjeve të heap-it.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) testuar në praktikë: 200 fjalorë të ngjizur, `aarch64`, `--profile bench`, kohëzgjatja për çdo operacion dhe numri i alokimeve në grumbull。
 
 | Veprimi                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Numri i alokimave |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

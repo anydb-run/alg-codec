@@ -1,4 +1,4 @@
-Testauscripti löytyy osoitteesta [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench). Siinä käytetään käännösparametreja `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), vertailuversio on `bitcode 0.6.9`:
+Arviointiskripti löytyy osoitteesta [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench). Siinä käytetään käännösparametreja `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), ja vertailuversio on `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

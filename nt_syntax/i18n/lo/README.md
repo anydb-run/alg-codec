@@ -6,11 +6,11 @@
 
 ກະແຈ ແລະ ຄ່າແບບແຖວດຽວລ້ວນແຕ່ຢືມສະໄລສ໌ຂອງຂໍ້ມູນເຂົ້າໂດຍກົງ。
 
-ຊັ້ນເທິງ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ແລະ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ລ້ວນອີງໃສ່ຊັ້ນໄວຍາກອນນີ້。
+ຊັ້ນເທິງຂອງ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ແລະ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ລ້ວນແຕ່ອີງໃສ່ຊັ້ນໄວຍາກາດນີ້.
 
 ## ການໃຊ້
 
-ເບິ່ງໂຄ້ດສາທິດຢູ່ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)。
+ເບິ່ງຄອດສາທິດໄດ້ທີ່ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 ຄຳສັ່ງລັນ：`cargo run -p nt_syntax --example parse`
 

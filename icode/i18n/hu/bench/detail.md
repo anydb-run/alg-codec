@@ -1,4 +1,4 @@
-Az értékelő szkript az [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) tárhelyen található, a `profile.bench` fordítási paraméterekkel (`opt-level = 3, lto = "fat", codegen-units = 1`) futtatva, a `bitcode 0.6.9` verzióval összehasonlítva:
+Az értékelő szkript az [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) elérhetőségen található, a `profile.bench` fordítási paraméterekkel (`opt-level = 3, lto = "fat", codegen-units = 1`) használva, a `bitcode 0.6.9` verzióval összehasonlítva:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC IBPB-vel)

@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Heildarvirkt forrit er að finna í [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Heildstætt, keyrslubært kóð sést í [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

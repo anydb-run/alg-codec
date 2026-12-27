@@ -2,7 +2,7 @@
 
 파서와 직렬화 라이브러리를 평가할 때, 소요 시간만 측정해서는 힙 할당에 의한 메모리 부하를 반영할 수 없습니다.
 
-`nt_bench`는 [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)와 [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)에 대해 대조 벤치마크를 제공합니다.
+`nt_bench`는 [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) 및 [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)의 대조 벤치마크를 제공합니다.
 
 [`nested-text`](https://docs.rs/nested-text)를 기준으로 평균 소요 시간과 연산별 힙 할당 횟수를 동시에 측정합니다.
 

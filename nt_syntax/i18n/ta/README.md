@@ -6,11 +6,11 @@
 
 ஒற்றை-வரி விளிப்புகளும் மதிப்புகளும் நேரடியாக உள்ளீட்டு துண்டுகளைப் பயன்படுத்துகின்றன.
 
-மேல் அடுக்கு [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) மற்றும் [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ஆகியவை அனைத்தும் இந்த இயல்புபாடு அடுக்கில் அடிப்படையில் கட்டமைக்கப்பட்டுள்ளன.
+மேல் அடுக்கிலுள்ள [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) மற்றும் [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ஆகியவை அனைத்தும் இந்த இலக்கண அடுக்கை அடிப்படையாகக் கொண்டுள்ளன.
 
 ## பயன்பாடு
 
-முகப்புக் குறியீடு [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) இல் காணவும்.
+மாதிரி குறியீட்டை [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) இல் காணலாம்.
 
 இயக்க உத்தி: `cargo run -p nt_syntax --example parse`
 

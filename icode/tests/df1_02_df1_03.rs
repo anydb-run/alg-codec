@@ -289,6 +289,34 @@ struct BlobHead {
 }
 
 #[test]
+fn empty_array_prefix_keeps_sole_node_payload() {
+  type Row = ([u8; 0], SingleByte);
+  let raw = [5, 4, 1];
+  let row: Row = ([], SingleByte(5));
+  assert_eq!(encode(&row), raw);
+  assert_eq!(decode::<Row>(&raw), Ok(row));
+  assert_eq!(decode::<Row>(&raw[1..]), Err(Error::Eof));
+  let mut buf = Buffer::new();
+  assert_eq!(buf.decode::<Row>(&raw[1..]), Err(Error::Eof));
+  assert_eq!(buf.decode::<Row>(&raw), Ok(([], SingleByte(5))));
+
+  let wide = ([] as [u16; 0], SingleByte(5));
+  assert_eq!(encode(&wide), raw);
+  assert_eq!(decode::<([u16; 0], SingleByte)>(&raw), Ok(wide));
+  let pair = ([] as [u8; 0], [] as [u16; 0], SingleByte(5));
+  assert_eq!(encode(&pair), raw);
+  assert_eq!(
+    buf.decode::<([u8; 0], [u16; 0], SingleByte)>(&raw),
+    Ok(pair)
+  );
+  let prefixed = ([9u8], [] as [u8; 0], SingleByte(5));
+  assert_eq!(
+    decode::<([u8; 1], [u8; 0], SingleByte)>(&encode(&prefixed)),
+    Ok(prefixed)
+  );
+}
+
+#[test]
 fn single_unit_and_nested_metadata_savings() {
   let single = encode(&SingleByte(5));
   assert_eq!(single, [5, 4, 1]);

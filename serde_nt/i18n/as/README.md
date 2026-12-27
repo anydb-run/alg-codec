@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ঈক'চিষ্টেমৰ সৈতে সংযোগ কৰাৰ সময়ত, প্ৰথমাৱস্থানীয়া ত্ৰি গঠন কৰি তাৰ পৰা ৰূপান্তৰ কৰিলে হীৱৰ প্ৰাৰৰণ আৰু কপাৰ উপৰিভাৰ বৃদ্ধি পায়।
 
-`serde_nt` ৰ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ত অধিষ্টিত প্ৰবাহ-ধৰ্মী বি-সংকোদন আৰু সংকোদন প্ৰদান কৰে।
+`serde_nt`-এই [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ৰ ভিত্তিত ষ্ট্ৰীমিং ডিছজিৰিএলিজেচন আৰু ছিৰিএলিজেচন প্ৰদান কৰে।
 
 বি-সংকোদনে শূন্য-কপাৰ বৰং পৰিচয় `&str` আৰু `Cow<str>` চিনাক্ত কৰে; পাতৰ মানসমূহ স্ট্ৰিংৰ দ্বাৰা সংখ্যা, বুলিয়ান, অক্ষৰ আৰু এনুমলৈ মানচিত্ৰিত কৰা হয়।
 
 ## ব্যৱহাৰ
 
-দেখুৱাই ক'ড [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)ত চাওক।
+প্ৰদৰ্শনী ক'ডটো [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) -ত চাওক।
 
 চলাই ক'মাণ্ড: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText ত প্ৰকাৰ পৰিৱৰ্তন নাই; গ্ৰ�
 
 ## পৰিৱেশন
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) প্ৰকৃত পৰীক্ষা: ২০০টা জড়িত প্ৰাচুৰী, `aarch64`, `--profile bench`, প্ৰতিটো পৰিচালনাৰ সময় আৰু হীৱৰ প্ৰাৰৰণৰ সংখ্যা।
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ৰ প্ৰকৃত পৰীক্ষা: 200 টা নেষ্টেড ডিক'চনাৰী, `aarch64`, `--profile bench`, প্ৰতিটো অপাৰেচনৰ সময় আৰু হিপ এল'কাচনৰ সংখ্যা।
 
 | অপাৰেচন                        | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | বিতৰণৰ সংখ্যা   |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

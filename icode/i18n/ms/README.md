@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Kod lengkap yang boleh dilaksanakan terdapat di [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Kod lengkap yang boleh dijalankan boleh didapati di [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

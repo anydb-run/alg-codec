@@ -4,13 +4,13 @@
 
 Semasa berintegrasi dengan ekosistem [serde](https://serde.rs), pembinaan pohon intermediat sebelum penukaran menambah beban alokasi heap dan salinan.
 
-`serde_nt` menyediakan deserialisasi dan pensiriisan strim berdasarkan [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` menyediakan nyahjujukan dan jujukan strim berdasarkan [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserialisasi menyokong pinjam bebas salinan `&str` dan `Cow<str>`; nilai daun dipetakan sebagai ayat ke nombor, bulean, aksara, dan enum.
 
 ## Penggunaan
 
-Lihat kod contoh di [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Kod demonstrasi boleh didapati di [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Perintah laksanakan: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Ketidakpadanan jenis dalam `from_str` dan `from_value` diklasifikasikan sebagai 
 
 ## Prestasi
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ujian nyata: 200 kamus bersarang, `aarch64`, `--profile bench`, masa setiap operasi dan bilangan alokasi heap.
+Ujian sebenar [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 kamus bersarang, `aarch64`, `--profile bench`, masa setiap operasi dan bilangan peruntukan timbunan.
 
 | Operasi                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Bilangan pengagihan |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

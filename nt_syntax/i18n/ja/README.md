@@ -6,11 +6,11 @@
 
 単一行のキーと値はいずれも入力スライスを直接借用する。
 
-上位の [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse)、[`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) はいずれもこの構文レイヤーに基づいている。
+上位層の [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) および [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) は、いずれもこの構文層に基づいています。
 
 ## 使用
 
-デモコードは [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) を参照。
+デモコードは [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) を参照してください。
 
 実行コマンド：`cargo run -p nt_syntax --example parse`
 

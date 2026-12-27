@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-កូដពេញមួយអាចប្រើបាន មើល [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)។
+ឯកសារកូដដែលអាចដំណើរការបានទាំងស្រុងមាននៅក្នុង [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)។
 
 ```rust
 use icode::{Buffer, decode, encode};

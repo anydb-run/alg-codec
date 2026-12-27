@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-完全な実行可能コードは[basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)を参照してください。
+完全な実行可能コードは [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) を参照してください。
 
 ```rust
 use icode::{Buffer, decode, encode};

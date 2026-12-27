@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-El codi complet i executable es troba a [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Podeu consultar el codi complet i executable a [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

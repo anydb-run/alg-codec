@@ -2,7 +2,7 @@
 
 Փարսերների և սերիալիզացիայի գրադարանների գնահատման ժամանակ միայն ժամանակի հաշվարկը չի արտացոլում կույտի տեղաբաշխման հետևանքով առաջացած հիշողության ճնշումը։
 
-`nt_bench`-ը տրամադրում է համեմատական բենչմարկ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) և [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-ի համար։
+`nt_bench`-ը համեմատական հենանիշ է ապահովում [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) և [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) տարբերակների համար։
 
 Որպես հիմք ընդունելով [`nested-text`](https://docs.rs/nested-text)-ը՝ միաժամանակ չափվում են միջին ժամանակը և յուրաքանչյուր գործողության կույտի տեղաբաշխումների քանակը։
 

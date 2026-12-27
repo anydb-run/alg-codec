@@ -1,4 +1,4 @@
-Faic an sgriobt measaidh aig [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench); tha i a' cleachdadh pharamadairean co-dhèanaimh `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), agus 's e `bitcode 0.6.9` an t-seabhaig coimeas:
+Faic an sgriobt measaidh aig [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), a’ cleachdadh pharamadairean co-dhèanaimh `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), agus an dreach coimeasachail `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC le IBPB)

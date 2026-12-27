@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Gweler [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) am y cod llawn sy'n gallu rhedeg。
+Gweler [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) am y cod cyflawn sy'n gallu rhedeg.
 
 ```rust
 use icode::{Buffer, decode, encode};

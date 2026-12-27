@@ -4,13 +4,13 @@
 
 Пры інтэграцыі з экасістэмай [serde](https://serde.rs) папярэдняе пабудаванне прамежкавага дрэва, а затым пераўтварэнне павялічвае выдаткі на размеркаванне ў куче і капіраванне.
 
-`serde_nt` на аснове [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) забяспечвае патокавую дэсерыялізацыю і серыялізацыю.
+`serde_nt` на аснове [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) забяспечвае патокавую дасерыялізацыю і серыялізацыю.
 
 Дэсерыялізацыя падтрымлівае пазычанне без капіравання `&str` і `Cow<str>`; ліставыя значэнні адлюстроўваюцца з радкоў у лікі, лагічныя значэнні, сімвалы і пералічэнні.
 
 ## Выкарыстанне
 
-Дэманстрацыйны код гл. у [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Дэманстрацыйны код: гл. [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Каманда запуску:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText не мае абмежаванняў схемы; сінтаксічн
 
 ## Прадукцыйнасць
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) вымерана: 200 укладзеных слоўнікаў, `aarch64`, `--profile bench`, час кожнай аперацыі і колькасць размеркаванняў у куче.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench), рэальныя вымярэнні: 200 укладзеных слоўнікаў, `aarch64`, `--profile bench`, час кожнай аперацыі і колькасць выдзяленняў у кучы.
 
 | Аперацыя                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Колькасць выдзяленняў |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

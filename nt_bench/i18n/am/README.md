@@ -2,7 +2,7 @@
 
 ፋርስረ እና ሰርያላይዘሽን ማሰባሰቢያ ዳግታን ሲገምቱ፣ ጊዜ ብቻ መቆዘር ከሂፕ አልፎኬሽን የሚመጣ የመፍጠን ግፊትን አያሳይም።
 
-`nt_bench` ለ[`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) እና ለ[`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) የማነጻጸር መለኪያን ይሰጣል።
+`nt_bench` ለ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) እና [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) የማነጻጸሪያ መለኪያ ይሰጣል።
 
 በ[`nested-text`](https://docs.rs/nested-text) እንደ መሠረት ሲጠቀም፣ አማካይ ጊዜን እና በእያንዳንዱ ተግባር ውስጥ የሂፕ አልፎኬሽን ቁጥርን በአንድ ጊዜ ይለካል።
 

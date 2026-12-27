@@ -2,7 +2,7 @@
 
 பார்சர்கள் மற்றும் சீரியலைசேஷன் நூலகங்களை மதிப்பிடும்போது, நேரத்தை மட்டும் கணக்கிடுவது ஹீப் ஒதுக்கீட்டால் ஏற்படும் நினைவக அழுத்தத்தைப் பிரதிபலிக்காது.
 
-`nt_bench` ஆனது [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) மற்றும் [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ஆகியவற்றுக்கு ஒப்பீட்டு அளவுகோலை வழங்குகிறது.
+`nt_bench` என்பது [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) மற்றும் [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ஆகியவற்றுக்கான ஒப்பீட்டு அடிப்படைத் தரநிலையாகும்.
 
 [`nested-text`](https://docs.rs/nested-text) ஐ அடிப்படையாகக் கொண்டு, சராசரி நேரத்தையும் ஒவ்வொரு செயல்பாட்டிற்கும் ஏற்படும் ஹீப் ஒதுக்கீடுகளின் எண்ணிக்கையையும் ஒரே நேரத்தில் அளவிடுகிறது.
 

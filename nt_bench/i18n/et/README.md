@@ -2,7 +2,7 @@
 
 Parserite ja serialiseerimisteekide hindamisel ei peegelda ainult kuluva aja arvestamine kuhjaeralduse põhjustatud mälusurvet.
 
-`nt_bench` pakub [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ja [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) jaoks võrdlusbenchmarki.
+`nt_bench` on [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ja [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) võrdlusbaas.
 
 Võttes aluseks [`nested-text`](https://docs.rs/nested-text), mõõdetakse samaaegselt keskmist kuluva aega ja kuhjaeralduste arvu operatsiooni kohta.
 

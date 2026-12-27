@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) 생태계와 연동할 때 중간 트리를 먼저 구성한 뒤 변환하면 힙 할당과 복사 오버헤드가 증가한다.
 
-`serde_nt`는 [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)를 기반으로 스트리밍 역직렬화와 직렬화를 제공한다.
+`serde_nt`는 [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)를 기반으로 스트리밍 역직렬화 및 직렬화를 제공합니다.
 
 역직렬화는 제로 카피로 `&str`과 `Cow<str>`을 빌려올 수 있으며, 리프 값은 문자열에 따라 숫자, 불리언, 문자, 열거형으로 매핑된다.
 
 ## 사용
 
-데모 코드는 [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)를 참조한다.
+데모 코드는 [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)를 참조하세요.
 
 실행 명령:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText에는 스키마 제약이 없으며, 구문 오류는 줄 단위로 �
 
 ## 성능
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) 실측: 200개의 중첩 딕셔너리, `aarch64`, `--profile bench`, 작업당 소요 시간과 힙 할당 횟수.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) 실측: 중첩 딕셔너리 200개, `aarch64`, `--profile bench` 기준, 작업별 소요 시간 및 힙 할당 횟수.
 
 | 작업             | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | 할당 횟수       |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

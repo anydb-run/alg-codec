@@ -2,7 +2,7 @@
 
 При оценке парсера и библиотеки сериализации одного лишь замера времени недостаточно, чтобы отразить нагрузку на память, вызванную выделением в куче
 
-`nt_bench` обеспечивает контрольное сравнение для [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)
+`nt_bench` — эталон для сравнения с [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 В качестве базового ориентира берётся [`nested-text`](https://docs.rs/nested-text), одновременно измеряются среднее время выполнения и число выделений в куче на операцию
 

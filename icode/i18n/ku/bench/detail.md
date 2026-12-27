@@ -1,4 +1,4 @@
-Ji bo skripta nirxandinê binêre [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), parametrên kompîlasyona `profile.bench` tên bikaranîn (`opt-level = 3, lto = "fat", codegen-units = 1`), û guhertoya berawirdkirinê `bitcode 0.6.9` e:
+Skripta nirxandinê li [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ye, bi parametreyên kompîlasyona `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) ve tê bikaranîn, û guhertoya berawirdkirinê jî `bitcode 0.6.9` e:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC bi IBPB)

@@ -1,4 +1,4 @@
-Үнэлгээний скриптийг [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) дээр харах бөгөөд `profile.bench` компиляцийн параметрүүдийг (`opt-level = 3, lto = "fat", codegen-units = 1`) ашиглан `bitcode 0.6.9` хувилбартай харьцуулсан:
+Үнэлгээний скрипт [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)-д буй бөгөөд `profile.bench` компиляцийн параметрүүдийг (`opt-level = 3, lto = "fat", codegen-units = 1`) ашиглан `bitcode 0.6.9` хувилбартай харьцуулна:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

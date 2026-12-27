@@ -4,13 +4,13 @@
 
 Kun integroidaan [serde](https://serde.rs)-ekosysteemiin, välipuun rakentaminen ennen muunnosta lisää kekomuistin varausten ja kopiointien kustannuksia.
 
-`serde_nt` tarjoaa virtaavan deserialisoinnin ja serialisoinnin [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)-kirjaston pohjalta.
+`serde_nt` tarjoaa suoratoimisen deserialisoinnin ja serialisoinnin [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) -kirjaston pohjalta.
 
 Deserialisointi tukee nollakopioista lainaamista `&str`- ja `Cow<str>`-tyypeille; lehtiarvot kartoitetaan merkkijonoista lukuihin, totuusarvoihin, merkkeihin ja enumeraatioihin.
 
 ## Käyttö
 
-Esimerkkikoodi: [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Esimerkkikoodi löytyy osoitteesta [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Suorita komento: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Virheviestit ovat sanatarkasti samat kuin virallisessa toteutuksessa, esim. `inv
 
 ## Suorituskyky
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench)-mittaukset: 200 sisäkkäistä sanakirjaa, `aarch64`, `--profile bench`; kunkin toiminnon kesto ja kekomuistin varausten määrä.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) -suorituskykytesti: 200 sisäkkäistä sanakirjaa, `aarch64`, `--profile bench` – operaatioiden kesto ja pinon allokointien määrä.
 
 | Toiminto                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Allokaatiot     |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

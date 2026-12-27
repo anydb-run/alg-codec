@@ -6,11 +6,11 @@ Når [NestedText](https://nestedtext.org) analyseres, gir det flere heap-alloker
 
 Både nøkler og verdier på enkeltlinjer låner inndataskiven direkte.
 
-De overordnede [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) og [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) er alle basert på dette syntakslaget.
+De øvre modulene [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) og [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) er alle basert på dette syntaksnivået.
 
 ## Bruk
 
-Eksempelkode finnes i [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Demo-kode i [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Kjør kommandoen: `cargo run -p nt_syntax --example parse`
 

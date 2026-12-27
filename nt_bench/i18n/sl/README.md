@@ -2,7 +2,7 @@
 
 Pri ocenjevanju razčlenjevalnikov in knjižnic za serializacijo samo merjenje porabljenega časa ne odraža pomnilniškega pritiska zaradi dodeljevanja na kopici.
 
-`nt_bench` ponuja primerjalno merjenje za [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) in [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` zagotavlja referenčno merilo za [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) in [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Z [`nested-text`](https://docs.rs/nested-text) kot izhodiščem hkrati meri povprečni čas in število dodelitev na kopici na operacijo.
 

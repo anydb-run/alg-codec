@@ -6,11 +6,11 @@
 
 Τα κλειδιά και οι τιμές μίας γραμμής δανείζονται απευθείας από το slice εισόδου.
 
-Τα ανώτερα επίπεδα [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) και [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) βασίζονται σε αυτό το συντακτικό επίπεδο.
+Τα ανώτερα επίπεδα [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) και [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) βασίζονται όλα σε αυτό το επίπεδο σύνταξης.
 
 ## Χρήση
 
-Δείτε τον κώδικα επίδειξης στο [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Σχετικό παράδειγμα κώδικα βλ. στο [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Εντολή εκτέλεσης: `cargo run -p nt_syntax --example parse`
 

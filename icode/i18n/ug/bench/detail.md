@@ -1,4 +1,4 @@
-باھالاش سىنارىيەسىنى [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) دىن كۆرۈڭ، `profile.bench` تەرجىمە پارامېتىرلىرى (`opt-level = 3, lto = "fat", codegen-units = 1`) ئىشلىتىلىپ، سېلىشتۇرۇش نۇسخىسى `bitcode 0.6.9`:
+باھالاش سىنارىيەسىنى [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) دىن كۆرۈڭ، `profile.bench` تەرجىمە قىلىش پارامېتىرلىرى (`opt-level = 3, lto = "fat", codegen-units = 1`) ئىشلىتىلگەن، سېلىشتۇرۇش نۇسخىسى `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

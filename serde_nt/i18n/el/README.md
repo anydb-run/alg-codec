@@ -4,13 +4,13 @@
 
 Κατά την ενσωμάτωση με το οικοσύστημα του [serde](https://serde.rs), η πρώτη κατασκευή ενδιάμεσου δέντρου και στη συνέχεια η μετατροπή αυξάνει το κόστος κατανομής στον σωρό και αντιγραφής.
 
-`serde_nt` βασίζεται στο [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) και παρέχει αποσειριοποίηση και σειριοποίηση σε ροή.
+Το `serde_nt` βασίζεται στο [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) και παρέχει ροϊκή αποσειριακοποίηση και σειριακοποίηση.
 
 Η αποσειριοποίηση υποστηρίζει δανεισμό χωρίς αντιγραφή `&str` και `Cow<str>`, ενώ οι τιμές φύλλων αντιστοιχίζονται από συμβολοσειρές σε αριθμούς, λογικές τιμές, χαρακτήρες και απαριθμήσεις.
 
 ## Χρήση
 
-Δείτε τον κώδικα επίδειξης στο [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Δημοstrικός κώδικας: δείτε το [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Εντολή εκτέλεσης: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ fn main() -> serde_nt::Result<()> {
 
 ## Απόδοση
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) μετρήθηκε: 200 ένθετα λεξικά, `aarch64`, `--profile bench`, χρόνος ανά λειτουργία και αριθμός κατανομών στον σωρό.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) — μέτρηση: 200 νεστωμένα λεξικά, `aarch64`, `--profile bench`, χρόνος εκτέλεσης ανά λειτουργία και αριθμός κατανομών στη συσσώρευση.
 
 | Λειτουργία                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Αριθμός αλοκώσεων |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

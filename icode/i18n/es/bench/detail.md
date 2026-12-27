@@ -1,4 +1,4 @@
-El script de evaluación se encuentra en [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), utiliza los parámetros de compilación `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), y la versión de comparación es `bitcode 0.6.9`:
+El script de evaluación está disponible en [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) y utiliza los parámetros de compilación `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`). La versión de comparación es `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC con IBPB)

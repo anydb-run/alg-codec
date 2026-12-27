@@ -1,4 +1,4 @@
-סקריפט הבדיקה נמצא ב-[icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), ומשתמש בפרמטרי קומפילציה של `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`). גרסת ההשוואה היא `bitcode 0.6.9`:
+סקריפט הבדיקה נמצא ב-[icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), עם פרמטרי הקמפולה `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`). גרסת ההשוואה היא `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

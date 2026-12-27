@@ -2,7 +2,7 @@
 
 Parser eta serializazio-liburutegiak ebaluatzean, denbora soilik neurtzeak ez du islatzen heap esleipenek eragindako memoria-presioa.
 
-`nt_bench`-ek alderaketa-benchmarka eskaintzen die [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)-ri eta [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-ri.
+`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) eta [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) proiektuei erreferentzia-estandar konparagarria eskaintzen die.
 
 Oinarri gisa [`nested-text`](https://docs.rs/nested-text) hartuta, aldi berean neurtzen dira batez besteko denbora eta eragiketa bakoitzeko heap esleipen kopurua.
 

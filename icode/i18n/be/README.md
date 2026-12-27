@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Поўны працажольны код размешчаны ў [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Поўны працоўны код гл. у [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

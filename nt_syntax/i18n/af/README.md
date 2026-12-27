@@ -6,11 +6,11 @@ Wanneer [NestedText](https://nestedtext.org) ontleed word, veroorsaak dit veelvu
 
 Enkelry-sleutels en -waardes leen albei direk uit die invoer-slice.
 
-Die hoër vlakke [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) en [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) is almal op hierdie sintaksislaag gebaseer.
+Die boonste lae [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) en [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) is almal op hierdie sintaksislae gebaseer.
 
 ## Gebruik
 
-Sien [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) vir demonstrasiekode.
+Sien [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) vir voorbeeldkode.
 
 Voer die opdrag uit: `cargo run -p nt_syntax --example parse`
 

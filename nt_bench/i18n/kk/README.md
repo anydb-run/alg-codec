@@ -2,7 +2,7 @@
 
 Парсерлер мен сериализация кітапханаларын бағалау кезінде тек уақыт шығынын өлшеу heap бөлуден туындайтын жады қысымын көрсете алмайды.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) мен [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) үшін салыстырмалы эталон ұсынады.
+`nt_bench` — бұл [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) және [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) жобалары үшін салыстырмалы эталон қызметін атқарады.
 
 Негізге [`nested-text`](https://docs.rs/nested-text) алып, орташа уақыт шығыны мен әр операцияға шаққандағы heap бөлу санын қатар өлшейді.
 

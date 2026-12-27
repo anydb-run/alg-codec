@@ -6,11 +6,11 @@
 
 کلیدها و مقادیر تک‌خطی مستقیماً از برش ورودی قرض گرفته می‌شوند.
 
-لایه‌های بالایی [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) و [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) همگی بر این لایهٔ نحوی بنا شده‌اند.
+لایه‌های بالاییِ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) و [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) همگی بر پایهٔ این لایهٔ نحوی بنا شده‌اند.
 
 ## استفاده
 
-کد نمونه در [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) قابل مشاهده است.
+برای کد نمونه به [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) مراجعه کنید.
 
 دستور اجرا：`cargo run -p nt_syntax --example parse`
 

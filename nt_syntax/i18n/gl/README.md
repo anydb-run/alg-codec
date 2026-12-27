@@ -6,11 +6,11 @@ Ao analizar [NestedText](https://nestedtext.org), a segmentación léxica, a val
 
 As chaves e valores dunha soa liña empréstanse directamente da fatía de entrada.
 
-Os niveis superiores [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) e [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) baseánsese todos neste nivel de sintaxe.
+As capas superiores [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) e [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) baséanse nesta capa de sintaxe.
 
 ## Uso
 
-Véxase o código de demostración en [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+O código de exemplo pódese ver en [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Comando de execución: `cargo run -p nt_syntax --example parse`
 

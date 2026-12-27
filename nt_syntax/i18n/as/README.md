@@ -6,11 +6,11 @@
 
 একক শাৰীৰ কী আৰু মান দুয়োটা পোনপটীয়াকৈ ইনপুট স্লাইচ ধাৰ কৰে।
 
-ওপৰৰ স্তৰৰ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) আৰু [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) সকলো এই ব্যাকৰণ স্তৰৰ ওপৰত আধাৰিত।
+উপৰীয়া [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) আৰু [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) সকলেই এই ব্যাকৰণ স্তৰৰ ওপৰত আধাৰিত।
 
 ## ব্যৱহাৰ
 
-ডেমো ক'ড [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ত চাওক।
+ডেম'ব'ন' ক'ড [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)ত পোৱা যায়।
 
 চলোৱা কামাণ্ড: `cargo run -p nt_syntax --example parse`
 

@@ -6,11 +6,11 @@ Når ein parsar [NestedText](https://nestedtext.org), gir leksikalsk tokeniserin
 
 Éinlinjes nøklar og verdiar låner inndata-utdraget direkte。
 
-Laga over [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) og [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) byggjer alle på dette syntakslaget。
+Dei øvste [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) og [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) byggjer alle på denne syntaksen.
 
 ## Bruk
 
-Sjå demo-koden i [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)。
+Sjå demonstrasjonskoden i [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Køyr kommandoen: `cargo run -p nt_syntax --example parse`
 

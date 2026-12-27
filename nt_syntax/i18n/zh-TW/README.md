@@ -10,7 +10,7 @@
 
 ## 使用
 
-演示程式碼見 [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)。
+範例程式碼請見 [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)。
 
 執行指令：`cargo run -p nt_syntax --example parse`
 

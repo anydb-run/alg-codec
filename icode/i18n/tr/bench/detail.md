@@ -1,4 +1,4 @@
-Değerlendirme betiği [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) adresinde bulunur; `profile.bench` derleme parametreleri (`opt-level = 3, lto = "fat", codegen-units = 1`) kullanılmış ve karşılaştırma sürümü `bitcode 0.6.9`'dır:
+Değerlendirme betiği [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) adresinde bulunur. `profile.bench` derleme parametreleri (`opt-level = 3, lto = "fat", codegen-units = 1`) kullanılmıştır ve karşılaştırma sürümü `bitcode 0.6.9`'dur:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

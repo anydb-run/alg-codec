@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-ಸಂಪೂರ್ಣ ಚಲಿಸಬಲ್ಲ ಕೋಡ್ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ನೋಡಿ.
+ಪೂರ್ಣವಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವ ಕೋಡ್‌ಗಾಗಿ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ನೋಡಿ.
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -6,11 +6,11 @@
 
 አንድ-ሂደት ቁልፎች እና ዋጋዎች ሁለቱም በቀጥታ የግቤት ክፍሎችን ይተግበራሉ።
 
-የላይኛው ደረጃዎች [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)፣ [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) እና [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ሁሉም በዚህ የቋንቋ ደረጃ ላይ ይመረታሉ።
+ከላይ ያሉት [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)፣ [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) እና [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ሁሉም በዚህ የስነ-ቅርጽ ንብርብር ላይ የተመሠረቱ ናቸው።
 
 ## ጥቅም
 
-የማሳያ ኮድ በ[`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ውስጥ ይገኛል።
+የምሳሌ ኮዱን [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ውስጥ ይመልከቱ።
 
 የስሪት ትዕዛዝ፦ `cargo run -p nt_syntax --example parse`
 

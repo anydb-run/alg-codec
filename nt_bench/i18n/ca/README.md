@@ -2,7 +2,7 @@
 
 En avaluar biblioteques d'anàlisi sintàctica i serialització, comptar només el temps no reflecteix la pressió de memòria causada per les assignacions al heap.
 
-`nt_bench` proporciona un punt de referència comparatiu per a [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` proporciona una línia base de contrast per a [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Amb [`nested-text`](https://docs.rs/nested-text) com a línia base, es mesuren simultàniament el temps mitjà i el nombre d'assignacions al heap per operació.
 

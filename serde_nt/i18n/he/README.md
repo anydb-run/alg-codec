@@ -4,13 +4,13 @@
 
 בשילוב עם המערכת האקולוגית של [serde](https://serde.rs), בניית עץ ביניים תחילה ואז המרה מוסיפות תקורת הקצאות בערימה והעתקות.
 
-`serde_nt` מבוסס על [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ומספק דה-סריאליזציה וסריאליזציה בזרימה.
+`serde_nt` מבוסס על [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ומספק סדרה וביטול סדרה בצורת זרם.
 
 דה-סריאליזציה תומכת בהשאלה ללא העתקה של `&str` ו-`Cow<str>`, וערכי עלים ממופים לפי מחרוזת למספרים, ערכים בוליאניים, תווים ומניומים.
 
 ## שימוש
 
-קוד הדגמה נמצא ב-[`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+קוד הדגמה נמצא ב-`[conf.rs](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)`.
 
 פקודת הרצה:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ fn main() -> serde_nt::Result<()> {
 
 ## ביצועים
 
-נמדד עם [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 מילונים מקוננים, `aarch64`, `--profile bench`, זמן לכל פעולה ומספר הקצאות ערימה.
+בדיקה בפועל עם [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 מילונים משובצים, `aarch64`, `--profile bench` — זמן לכל פעולה ומספר הקצאות בזיכרון.
 
 | פעולה               | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | מספר הקצאות     |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

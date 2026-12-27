@@ -4,13 +4,13 @@
 
 Khi tích hợp với hệ sinh thái [serde](https://serde.rs), việc xây dựng cây trung gian rồi chuyển đổi trước sẽ làm tăng cấp phát heap và chi phí sao chép.
 
-`serde_nt` dựa trên [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) cung cấp giải tuần tự hóa và tuần tự hóa dạng luồng.
+`serde_nt` dựa trên [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) để cung cấp giải tuần tự hóa và tuần tự hóa theo luồng.
 
 Giải tuần tự hóa hỗ trợ mượn không sao chép `&str` và `Cow<str>`, giá trị lá được ánh xạ theo chuỗi thành số, boolean, ký tự và enum.
 
 ## Sử dụng
 
-Xem mã minh họa tại [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Xem mã nguồn minh họa tại [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Lệnh chạy:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Kiểu không khớp của `from_str` và `from_value` được quy về `Error:
 
 ## Hiệu năng
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) đo thực tế:200 từ điển lồng nhau, `aarch64`, `--profile bench`, thời gian mỗi thao tác và số lần cấp phát heap.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) đo thực tế: 200 từ điển lồng nhau, `aarch64`, `--profile bench`, thời gian mỗi thao tác và số lần cấp phát heap.
 
 | Thao tác                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Số lần phân bổ  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

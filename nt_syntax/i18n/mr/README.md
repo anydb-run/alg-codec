@@ -6,11 +6,11 @@
 
 एका ओळीतील की आणि व्हॅल्यू दोन्ही थेट इनपुट स्लाइस बॉरो करतात.
 
-वरील स्तरातील [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) आणि [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) सर्व या सिंटॅक्स स्तरावर आधारित आहेत.
+वरच्या स्तरावरील [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) आणि [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) हे सर्व याच सिंटॅक्स स्तरावर आधारित आहेत.
 
 ## वापर
 
-डेमो कोड [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) मध्ये पाहा.
+प्रात्यक्षिक कोड [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) मध्ये दिला आहे.
 
 चालवण्याची आज्ञा:`cargo run -p nt_syntax --example parse`
 

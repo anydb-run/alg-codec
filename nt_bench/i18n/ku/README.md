@@ -2,7 +2,7 @@
 
 Di nirxandina parser û kitiyên seriyekirinê de, hesaba tenê ya demê pestana bîsterê ya ji veberhêna heap-ê nîşan nade.
 
-`nt_bench` ji bo [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) û [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) baskerekê berawirdar peyda dike.
+`nt_bench` ji bo [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) û [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) pîvana berawirdkirinê peyda dike.
 
 Bi [`nested-text`](https://docs.rs/nested-text) wek bingeh, navîniya demê û hejmara veberhêna heap-ê ya her karêkê bi heman demê tê pîvandin.
 

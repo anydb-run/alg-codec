@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Целосниот работен код е достапен во [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Целосно извршливиот код е достапен во [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

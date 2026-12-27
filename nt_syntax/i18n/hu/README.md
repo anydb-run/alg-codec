@@ -6,11 +6,11 @@ A `nt_syntax` egyetlen beolvasási menetben végzi el a szintaxis ellenőrzésé
 
 Az egysoros kulcsok és értékek közvetlenül a bemeneti szeletből kölcsönöznek.
 
-A felsőbb rétegbeli [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) és [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) mind erre a szintaxisrétegre épül.
+A felső szintű [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) és [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) modulok mind erre a szintaktikai rétegre épülnek.
 
 ## Használat
 
-A bemutató kód a [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) fájlban található.
+A bemutatókódért lásd a [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) fájlt.
 
 Futtatási parancs: `cargo run -p nt_syntax --example parse`
 

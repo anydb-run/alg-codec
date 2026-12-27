@@ -6,7 +6,7 @@ Al analizar [NestedText](https://nestedtext.org), la segmentación léxica, la v
 
 Tanto las llaves como los valores de línea única se toman directamente por referencia de la entrada.
 
-Los niveles superiores [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) y [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) se basan en esta capa sintáctica.
+Las capas superiores [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) e [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) se basan todas en esta capa de sintaxis.
 
 ## Uso
 

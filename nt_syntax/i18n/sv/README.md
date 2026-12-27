@@ -6,11 +6,11 @@ Att dela upp lexikal tokenisering, indentationsvalidering och uppbyggnad av vär
 
 Både nycklar och värden på en rad lånar direkt från indata-slicen.
 
-De överliggande [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) och [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) bygger alla på detta syntaxlager.
+De översta lagren [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) och [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) bygger alla på denna syntaxlag.
 
 ## Användning
 
-Se demonstrationskoden i [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Exempelkod finns i [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Körkommando: `cargo run -p nt_syntax --example parse`
 

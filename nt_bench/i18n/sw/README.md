@@ -2,7 +2,7 @@
 
 Wakati wa kutathmini vichanganuzi na maktaba za ufululizaji, kupima muda tu hakuwezi kuakisi shinikizo la kumbukumbu linalotokana na ugawaji wa heap.
 
-`nt_bench` hutoa kipimo cha marejeleo kwa [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) na [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` ni kipimo kirefu cha kulinganisha kwa [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) na [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Kwa kutumia [`nested-text`](https://docs.rs/nested-text) kama msingi, hupima kwa wakati mmoja muda wa wastani na idadi ya ugawaji wa heap kwa kila operesheni.
 

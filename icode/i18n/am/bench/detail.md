@@ -1,4 +1,4 @@
-የግምገማ ስክሪፕቱን [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ውስጥ ይመልከቱ፤ `profile.bench` የማኅተም መለኪያዎችን (`opt-level = 3, lto = "fat", codegen-units = 1`) ጥቅም ላይ ሲውሉ፣ የሚነጻጸረው ስሪት `bitcode 0.6.9` ነው፦
+የግምገማ ስክሪፕቱን [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ውስጥ ይመልከቱ፤ `profile.bench` የኮምፓይል መለኪያዎችን (`opt-level = 3, lto = "fat", codegen-units = 1`) በመጠቀም፣ የሚነጻጸረው ስሪት `bitcode 0.6.9` ነው፦
 
 - Apple M2 Max፦ `darwin · aarch64 · NEON`
 - AMD EPYC፦ `linux · x86_64 · AVX2`（EPYC ከIBPB ጋር）

@@ -6,11 +6,11 @@ Mae `nt_syntax` yn cwblhau dilysu cystrawen, dosrannu coeden werthoedd copi-sero
 
 Mae allweddi a gwerthoedd un llinell ill dau yn benthyca'r sleisen fewnbwn yn uniongyrchol.
 
-Mae'r haenau uwch [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ac [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) i gyd yn seiliedig ar y haen gystrawen hon.
+Mae'r haenau uchaf [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) a [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) i gyd yn seiliedig ar haen gramer hon.
 
 ## Defnydd
 
-Gweler y cod demo yn [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Gweler [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) am y cod enghraifft.
 
 Gorchymyn rhedeg: `cargo run -p nt_syntax --example parse`
 

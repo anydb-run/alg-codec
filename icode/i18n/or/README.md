@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-ସମ୍ପୂର୍ଣ୍ଣ ଚାଲିଯାଉଥିବା କୋଡ୍ ପାଇଁ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ଦେଖନ୍ତୁ।
+ପୂର୍ଣ୍ଣ ଚାଲୁଥିବା କୋଡ୍‌ଟି [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)ରେ ଦେଖନ୍ତୁ।
 
 ```rust
 use icode::{Buffer, decode, encode};

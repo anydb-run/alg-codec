@@ -2,7 +2,7 @@
 
 పార్సర్లు మరియు సీరియలైజేషన్ లైబ్రరీలను మూల్యాంకనం చేసేటప్పుడు, కేవలం సమయాన్ని లెక్కించడం హీప్ కేటాయింపుల వల్ల కలిగే మెమరీ ఒత్తిడిని ప్రతిబింబించదు.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) మరియు [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) కోసం పోలిక బెంచ్మార్క్ను అందిస్తుంది.
+`nt_bench` అనేది [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) మరియు [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) కోసం పోలిక ప్రమాణాన్ని అందిస్తుంది।
 
 [`nested-text`](https://docs.rs/nested-text)ని బేస్లైన్గా తీసుకుని, సగటు సమయం మరియు ప్రతి ఆపరేషన్కు హీప్ కేటాయింపుల సంఖ్యను ఏకకాలంలో కొలుస్తుంది.
 

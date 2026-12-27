@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-সম্পূৰ্ণ চলায়মান কোড [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) চাওক।
+সম্পূৰ্ণ ৰান কৰিব পৰা ক’ডটো [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-ত চাওক।
 
 ```rust
 use icode::{Buffer, decode, encode};

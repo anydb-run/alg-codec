@@ -1,4 +1,4 @@
-Se evalueringskoden i [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), som bruker kompileringstilpassingene `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`). Sammenligningsversjonen er `bitcode 0.6.9`:
+Se evalueringskoden i [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench). Den bruker kompileringstilpassingene `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), og sammenligningsversjonen er `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC med IBPB)

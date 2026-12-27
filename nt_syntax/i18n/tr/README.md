@@ -6,11 +6,11 @@
 
 Tek satırlık anahtarlar ve değerler doğrudan girdi dilimini ödünç alır.
 
-Üst katmandaki [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ve [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) bu sözdizimi katmanına dayanır.
+Üst katmandaki [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ve [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) modülleri bu söz dizimi katmanına dayanmaktadır.
 
 ## Kullanım
 
-Örnek kod için bkz. [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Örnek kod [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) dosyasında yer almaktadır.
 
 Çalıştırma komutu:`cargo run -p nt_syntax --example parse`
 

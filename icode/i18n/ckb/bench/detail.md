@@ -1,4 +1,4 @@
-سکریپتی هەڵسەنگاندن لە [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ببینە؛ پێوانەکانی کۆمایلکردنی `profile.bench` بەکاردەهێنرێن (`opt-level = 3, lto = "fat", codegen-units = 1`)، وەشانی بەراوردکراو `bitcode 0.6.9` ـە:
+سکریپتی هەڵسەنگاندن لە [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ببینە، پارامەتری کۆمپایلکردنی `profile.bench` بەکاردەهێنێت (`opt-level = 3, lto = "fat", codegen-units = 1`)، وەشانی بەراوردکردن `bitcode 0.6.9` ە:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

@@ -2,7 +2,7 @@
 
 Parser və serializasiya kitabxanalarını qiymətləndirərkən təkcə vaxtın ölçülməsi heap ayırmalarının yaratdığı yaddaş təzyiqini əks etdirmir.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) və [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) üçün müqayisəli benchmark təqdim edir.
+`nt_bench` — [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) və [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) üçün müqayisə meyarı təmin edir.
 
 [`nested-text`](https://docs.rs/nested-text) baza olaraq götürülür və orta vaxtla hər əməliyyat üzrə heap ayırmalarının sayı birlikdə ölçülür.
 

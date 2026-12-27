@@ -1,4 +1,4 @@
-ମୂଲ୍ୟାୟନ ସ୍କ୍ରିପ୍ଟ ପାଇଁ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ଦେଖନ୍ତୁ; `profile.bench` କମ୍ପାଇଲ୍ ପାରାମିଟର୍ (`opt-level = 3, lto = "fat", codegen-units = 1`) ବ୍ୟବହାର କରାଯାଇଛି, ତୁଳନା ସଂସ୍କରଣ ହେଉଛି `bitcode 0.6.9`:
+ମୂଲ୍ୟାୟନ ସ୍କ୍ରିପ୍ଟ ପାଇଁ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ଦେଖନ୍ତୁ, `profile.bench` କମ୍ପାଇଲ୍ ପାରାମିଟର୍ (`opt-level = 3, lto = "fat", codegen-units = 1`) ବ୍ୟବହାର କରାଯାଇଛି, ତୁଳନା ସଂସ୍କରଣ ହେଉଛି `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-పూర్తి అమర్చదగిన కోడ్ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) లో ఉంది.
+పూర్తిగా నడిచే కోడ్‌ను [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)లో చూడవచ్చు।
 
 ```rust
 use icode::{Buffer, decode, encode};

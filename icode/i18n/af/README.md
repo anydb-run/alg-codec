@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Volledige uitvoerbare kode is beskikbaar by [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Die volledige uitvoerbare kode is beskikbaar by [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

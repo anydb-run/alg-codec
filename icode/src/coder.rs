@@ -360,14 +360,16 @@ impl<'a> In<'a> {
 
   #[inline]
   pub fn take(&mut self, n: usize) -> Result<&'a [u8]> {
-    self.buf_untouched = false;
-    self.buf.split_off(..n).ok_or(Error::Eof)
+    let bytes = self.buf.split_off(..n).ok_or(Error::Eof)?;
+    self.buf_untouched &= n == 0;
+    Ok(bytes)
   }
 
   #[inline]
   pub fn byte(&mut self) -> Result<u8> {
+    let byte = self.buf.split_off_first().copied().ok_or(Error::Eof)?;
     self.buf_untouched = false;
-    self.buf.split_off_first().copied().ok_or(Error::Eof)
+    Ok(byte)
   }
 
   /// Unknown trailing columns are opaque and skipped in O(1) at node boundaries.
@@ -385,7 +387,6 @@ impl<'a> In<'a> {
     let is_first_meta = self.root_meta;
     let at_buf_start = self.buf_untouched;
     self.root_meta = false;
-    self.buf_untouched = false;
     let hdr = varint_read_u64::<false>(&mut self.meta, Error::Meta, Error::Meta)?;
     let field_n_u64 = hdr >> 2;
     if field_n_u64 > u64::from(u32::MAX) {
@@ -416,7 +417,8 @@ impl<'a> In<'a> {
       }
       Some(v) => v,
       None => {
-        if at_buf_start {
+        // Empty columns consume no payload, but only the first node can own the frame.
+        if is_first_meta && at_buf_start {
           if child != self.meta.len() {
             return Err(Error::Meta);
           }

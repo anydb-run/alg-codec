@@ -6,11 +6,11 @@ Analizuojant [NestedText](https://nestedtext.org), leksinio skaidymo, įtraukos 
 
 Vienos eilutės raktai ir reikšmės tiesiogiai skolinasi įvesties pjūvį.
 
-Aukštesnio lygmens [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ir [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) remiasi šiuo sintaksės sluoksniu.
+Aukštesniojo lygio [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ir [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) visi remiasi šiuo sintaksės sluoksniu.
 
 ## Naudojimas
 
-Demonstracinis kodas pateiktas [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Demonstracinį kodą galima rasti [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) faile.
 
 Vykdymo komanda: `cargo run -p nt_syntax --example parse`
 

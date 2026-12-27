@@ -2,7 +2,7 @@
 
 عند تقييم مكتبات التحليل والتسلسل، لا يمكن لقياس الوقت المستغرق وحده أن يعكس ضغط الذاكرة الناتج عن تخصيصات الكومة.
 
-`nt_bench` يوفر معيارًا مرجعيًا للمقارنة بين [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) و[`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+تُوفِّر `nt_bench` معيارَ مقارنةٍ لـ[`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) و[`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 باستخدام [`nested-text`](https://docs.rs/nested-text) كخط أساس، نقيس بشكل متزامن متوسط الوقت المستغرق وعدد تخصيصات الكومة لكل عملية.
 

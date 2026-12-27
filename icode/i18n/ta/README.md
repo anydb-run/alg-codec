@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-முழுமையான இயக்கக்கூடிய குறியீடு [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-இல் உள்ளது.
+முழுமையாக இயக்கக்கூடிய குறியீட்டை [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-இல் பார்க்கவும்.
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -1,4 +1,4 @@
-मूल्याङ्कन स्क्रिप्ट [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) मा हेर्नुहोस्, `profile.bench` कम्पाइल प्यारामिटरहरू (`opt-level = 3, lto = "fat", codegen-units = 1`) प्रयोग गरिएका छन्, तुलना गरिएको संस्करण `bitcode 0.6.9` हो:
+मूल्याङ्कन स्क्रिप्टका लागि [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) हेर्नुहोस्, `profile.bench` कम्पाइलेसन प्यारामिटरहरू (`opt-level = 3, lto = "fat", codegen-units = 1`) प्रयोग गरिएका छन्, र तुलना गरिने संस्करण `bitcode 0.6.9` हो:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

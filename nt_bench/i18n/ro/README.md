@@ -2,7 +2,7 @@
 
 La evaluarea parserului și a bibliotecii de serializare, măsurarea exclusiv a timpului de execuție nu reflectă presiunea de memorie generată de alocările din heap.
 
-`nt_bench` oferă o bază de comparație pentru [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) și [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` furnizează un benchmark comparativ pentru [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) și [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Având [`nested-text`](https://docs.rs/nested-text) ca linie de bază, se măsoară simultan timpul mediu de execuție și numărul de alocări din heap pe operație.
 

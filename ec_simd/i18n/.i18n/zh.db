@@ -4262,3 +4262,55 @@ pCSG11srwLdpJ13dzhQmTg Bygging, kóðun og endurheimt nota enga hrúguúthlutun.
 K0IAcQy8dyo95hsIB4jdBw Kóðunartími O(k + p + kpL).
 U12WnK0MObaj-Q_ZCwGk8g Endurheimtutími O(k + p + kd + krL). Þegar aðeins einn gagnahlutur vantar og fyrsti gátunarhluturinn er tiltækur þarf aðeins XOR til að endurheimta hann.
 dKdvLPnu_dkEPuhkLbeLoQ [fearless_simd](https://crates.io/crates/fearless_simd) býður upp á viguraðgerðir. Undirliggjandi viðmót `mul_slice`, `mul_add_slice` og `xor_slice` vinna aðeins á forskeyti innan lengdar skörunar milli inntaks og úttaks.
+@README.md/hy/BKBNXFHbWJTGaoym1lxLeg
+4wSzFkaDYHfmuEP3GG2EBA # ec_simd
+Z_03CG6i9caiKdlVio5X9w Օբյեկտ-միտված պահեստավորման համակարգային Reed–Solomon ուղղում-սխալների լրացնող կոդ։ Գրման ժամանակ պահպանվում են բնօրինակ տվյալների բեկորները, առաջանում են ստուգիչ բեկորներ։ Ընթերցման հրամանը, եթե հանդիպի անցակից զանգվածի, կարող է վերականգնել միայն պահանջվող բայտային միջակայքը։ Ֆոնային շտկումը կարող է մեկ քայլով լրացնել բոլոր բաց բեկորները։
+BToVobQvOJ2eIicmbQg8UA # Կիրառում
+SfqPpy3Vb3i4SEJkEXYynQ Բեկորները փոխանցվում են՝ տվյալների բեկորները առաջ, ստուգիչ բեկորները հետո հերթականությամբ։ Օրինակում՝ տվյալների `b` բեկորն ու ստուգիչ `q` բեկորն անհասանելի են։
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+xNzmC3mswwpb-gBTP9PbUQ use ec_simd::{Codec, Result};
+id1Oj1WOuisui9rFDYoObA fn main() -> Result<()> {
+gP509aMFmwZB9hRpBkpehA let codec = Codec::new(3, 2)?;
+hpl86PQ6QdBnepJckuxI3w let mut a = [0x11; 4096];
+mjeWfurU0ypwdb2EDk09zA let b = [0x22; 4096];
+13ESWRD1f1eVH5FBOne2yA let mut c = [0x44; 4096];
+Q9gsA9bk_CZ06gS7Ov9l5A let mut p = [0; 4096];
+FcejR_9hSJ3pkBTyROJbww let mut q = [0; 4096];
+eZXkFveEv4ZYUVM4Zqubzg codec.encode(&[&a, &b, &c], &mut [&mut p, &mut q])?;
+OzYiJIpkuNt_ySsDTcp7kg // Անհասանելի ընթերցումը վերականգնում է միայն պահանջված միջակայքը, բաց է թողնում բաց ստուգիչ բեկորը։
+7vnuiGZZdY5nbQK0LaW9SQ let mut out = [0; 512];
+YmXmKYoBcwa3bwUSK7kv9A let present = [true, false, true, true, false];
+3w9lsv8yVIDdnTfBLXy-nA codec.reconstruct_data(
+I5M4QMHqCkPiv2gZQI13HQ &mut [
+--9Szw1NZtzg82A0rzNjJg &mut a[512..1024],
+PIjeWsVL0jZp1eM2W174jg &mut out,
+dwxKjzqfPcNyZcRwCI8oGQ &mut c[512..1024],
+upm4lV0y5B830Xn-Jt8lTg &mut p[512..1024],
+0d7qLJXNC4jWVm5APAwx7w &mut [],
+RdUZFkcEcvJ6HBcMmNz0iQ &present,
+4cypS25koaSFWhfuShDL7A assert_eq!(out, b[512..1024]);
+fvWC6WzjF4XlNj1JclCOqg // Ֆոնային շտկումը լրացնում է երկու բեկոր։
+aRx58ILMU1YOJyO38BeLXg let mut data = [0; 4096];
+5mlrrb-a1_nyK-V9WUsyKw let mut parity = [0; 4096];
+p9_CyIwwokHEkzEbDlKdrw codec.reconstruct(
+TLY2rL7UXSEr8PC9W5dXoA &mut [&mut a, &mut data, &mut c, &mut p, &mut parity],
+RdUZFkcEcvJ6HBcMmNz0iQ &present,
+d8I-YbVu69OuRgozYys0pg assert_eq!(data, b);
+rjhiTgdurAL-f5iH4Sa80g assert_eq!(parity, q);
+IiaUsE3iirBwE11e74ZaEA Ok(())
+j9puHgaNvpb1sY_XsgqlVw ```
+0up8orz2JyehoiD-NkNLzQ # Գրում և ընթերցում
+zTX2NgTwWRbP0KsY51ajcA `Codec::new(k, p)` սահմանում է տվյալների բեկորների և ստուգիչ բեկորների քանակը. երկուսն էլ դրական են և ընդհանուր գումարը չի գերազանցում 255։ Օբյեկտը կարելի է վերաօգտագործել շերտերի միջև։
+qU5xwPaKw_Otyz-PCh4-eg `encode`-ը պահանջում է, որ բոլոր բեկորները հավասար երկարություն ունենան։ Եթե ավարտին շերտից քիչ է, ապա հրավիրողը լրացնում և գրանցում է բնօրինակ երկարությունը։
+uOXJrbEbCc7G9yAdeoCKFg `reconstruct_data`-ը նախատեսված է անհասանելի ընթերցման համար։ Բոլոր հասանելի բեկորներն ու նպատակային բուֆերը պետք է ծածկեն բեկորի ներսի նույն միջակայքը։ Չընթերցված կամ ստուգում չանցած բեկորները նշվում են որպես `false`։ Վերականգնման անհրաժեշտություն չունեցող բաց բեկորների համար անցնում են դատարկ հատվածներ, ստուգիչ բեկորները մնում են անփոփոխ։
+aEe4JPvD-SFhap0bUFikuA `reconstruct`-ը նախատեսված է շտկման համար. բոլոր բաց բեկորների համար պետք է նշել հավասար երկարության գրելի բուֆեր։ Եթե բաց բեկորների ընդհանուր քանակը գերազանցում է `p`-ն, երկու վերականգնման ֆունկցիաները զտում են `TooManyMissing`։
+jX4IH8hRNADuziZYr-kWbg Ուղղում-սխալների լրացնող կոդը չի կարող նույնականացնել սխալմամբ հասանելի նշված վատ բեկորները։ Ընթերցումից առաջ ստուգեք բեկորի ստուգման գումարը. միջակայքի ընթերցման համար պետք է ծածկել համապատասխան ստուգման միավորը։
+RXlCVlaWC-ngPZmOyS2Gpg # Պահեստավորման ձևաչափ
+AiVQ6kcE7OYI8Fbnbh_IaQ Օգտագործվում է GF(2⁸), պրիմիտիվ բազմանդամը՝ `0x11d`։ Տվյալների `j` սյունակի կոորդինատը՝ `z = p + j`, ստուգիչ `i` շարքի գործակիցը՝ `z / (i XOR z)`, բաշխումը կատարվում է սահմանափակ դաշտում, շարքերն ու սյունակները սկսվում են զրոյից։
+QlTwGI2OkIzdWRuGwsVIBA Նախագույն ստուգիչ բեկորը բոլոր տվյալների բեկորների XOR-ն է։ Այս ձևաչաֆը համատեղելի չէ աննորմալիզացված հնի ստուգիչ բեկորների հետ։ Օբյեկտի մետաթվյալներում պետք է գրանցել կոդավորման ձևաչաֆը, բեկորների դասավորությունը և շերտի չափը։ Փոխադրման ժամանակ ստուգիչ բեկորները պետք է նորոգել ամբողջական տվյալներից։
+Aqjj_e29tZarMSmmq7adFg # Հաշվարային ծանրաբեռնվածություն
+pCSG11srwLdpJ13dzhQmTg Կոնստրուկցիան, կոդավորումը և վերականգնումը չունեն հեապից բաժանում։ Ընդհանուր վերականգնման ուղին ֆիքսեք չափի ստեկային արրեյով պահպանում է կոորդինատներն ու կշիռքները, վերականգնման գործակիցները ուղղակի հաշվում են բաց բեկորների դիրքով։
+8Kz089xfCLyEOUwHA3HdPA Յուրաքանչյուր բեկորում կառավարվում է `L` բայտ, բաց են `d` տվյալի բեկորներ, դուրս է գալիս `r` բեկորներ։
+K0IAcQy8dyo95hsIB4jdBw Կոդավորումը ժամանակ է ծախսում O(k + p + kpL)։
+U12WnK0MObaj-Q_ZCwGk8g Վերականգնումը ժամանակ է ծախսում O(k + p + kd + krL)։ Եթե բաց է միայն մեկ տվյալի բեկոր և նախագույն ստուգիչ բեկորը հասանելի է, ապա այն բեկորի վերականգնումը պահանջում է միայն XOR։
+dKdvLPnu_dkEPuhkLbeLoQ [fearless_simd](https://crates.io/crates/fearless_simd)-ը ապահովում է վեկտորային գործողություններ։ Ստորգոտային ինտերֆեյսները `mul_slice`, `mul_add_slice` և `xor_slice`-ը կառավարում են միայն մուտքի և արտաքոյ փոխկրկին հատվածի երկարության շրջանակում։

@@ -2,7 +2,7 @@
 
 ਪਰਸ਼ੇਰ ਅਤੇ ਸੀਰੀਅਲਾਈਜ਼ੇਸ਼ਨ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਮੁਲਾਂਕਤ ਕਰਦੇ ਵੇਲੇ ਸਿਰਫ਼ ਸਮਾਂ ਮਾਪਣ ਨਾਲ ਹਿੱਪ ਅਲੌਕੇਸ਼ਨ ਕਾਰਨ ਪੈਣ ਵਾਲਾ ਮੈਮੋਰੀ ਦਬਾਅ ਪਤਾ ਨਹੀਂ ਲੱਗਦਾ।
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ਅਤੇ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ਲਈ ਤੁਲਨਾਤਮਕ ਬੈਂਚਮਾਰਕ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।
+`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ਅਤੇ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ਲਈ ਇੱਕ ਤੁਲਨਾਤਮਕ ਬੈਂਚਮਾਰਕ ਪ੍ਰਦਾਨ ਕਰਦਾ ਹੈ।
 
 [`nested-text`](https://docs.rs/nested-text) ਨੂੰ ਬੇਸਲਾਈਨ ਵਜੋਂ ਲੈਂਦੇ ਹੋਏ ਔਸਤੀ ਸਮਾਂ ਅਤੇ ਹਰ ਆਪਰੇਸ਼ਨ ਵਿੱਚ ਹਿੱਪ ਅਲੌਕੇਸ਼ਨਾਂ ਦੀ ਗਿਣਤੀ ਇਕੱਠੇ ਮਾਪੇ ਜਾਂਦੇ ਹਨ।
 

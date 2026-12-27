@@ -2,7 +2,7 @@
 
 Biçim ayrıştırıcı ve serileştirme kitaplığını değerlendirirken yalnızca süre ölçümü, yığın ayırmanın yarattığı bellek baskısını yansıtmaz.
 
-`nt_bench`, [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ve [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) için karşılaştırmalı bir referans sağlar.
+`nt_bench`, [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ile [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) için karşılaştırma referansı sağlamaktadır.
 
 [`nested-text`](https://docs.rs/nested-text) taban olarak alınarak ortalama süre ve işlem başına yığın ayırma sayısı eşzamanlı olarak ölçülür.
 

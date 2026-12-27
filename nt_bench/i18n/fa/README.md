@@ -2,7 +2,7 @@
 
 هنگام ارزیابی پارسرها و کتابخانه‌های سیریاکلایزر، صرفاً شمارش زمان اجرا، فشار حافظه‌ای ناشی از تخصیص‌های هیپ را بازتاب نمی‌دهد.
 
-`nt_bench` معیارهای مقایسه‌ای برای [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) و [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ارائه می‌دهد.
+`nt_bench` یک معیار مقایسه‌ای برای [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) و [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) فراهم می‌کند.
 
 با تکیه بر [`nested-text`](https://docs.rs/nested-text) به‌عنوان خط مبنا، به‌طور هم‌زمان میانگین زمان اجرا و تعداد تخصیص‌های هیپ در هر عمل اندازه‌گیری می‌شود.
 

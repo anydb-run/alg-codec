@@ -1,4 +1,4 @@
-評価スクリプトは [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) を参照してください。`profile.bench` コンパイルパラメータ（`opt-level = 3, lto = "fat", codegen-units = 1`）を使用し、比較対象バージョンは `bitcode 0.6.9` です：
+評価スクリプトは [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) を参照してください。`profile.bench` コンパイル引数（`opt-level = 3, lto = "fat", codegen-units = 1`）を使用し、比較対象は `bitcode 0.6.9` です：
 
 - Apple M2 Max：`darwin · aarch64 · NEON`
 - AMD EPYC：`linux · x86_64 · AVX2`（EPYC with IBPB）

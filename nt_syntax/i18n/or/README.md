@@ -6,11 +6,11 @@
 
 ଇକ-ଲାଇନ୍ କି ଓ ମୂଲ୍ୟ ଉଭୟ ପ୍ରବେଶ ସ୍ଲାଇସ୍-କୁ ସ୍ୱଳ୍ପରେ ଅଧିକାର କରେ।
 
-ଉଚ୍ଚ ସ୍ତରର [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ଓ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ଉପରୋକ୍ତ ସାଂକେତିକ ସ୍ତର ଉପରେ ଆଧାରିତ।
+ଉପର ସ୍ତରର [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ଏବଂ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ସମସ୍ତେ ଏହି ସିଣ୍ଟାକ୍ସ ସ୍ତର ଉପରେ ଆଧାରିତ।
 
 ## ବ୍ୟବହାର
 
-ଉଦାହରଣ କୋଡ୍ ଦେଖନ୍ତୁ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)।
+ଡେମୋ କୋଡ୍ ପାଇଁ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ଦେଖନ୍ତୁ।
 
 ଚାଲାଇବା କମାଣ୍ଡ: `cargo run -p nt_syntax --example parse`
 

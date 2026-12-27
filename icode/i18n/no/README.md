@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Fullstendig kjørbart kodeeksempel finnes i [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Se [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) for fullt fungerende kode.
 
 ```rust
 use icode::{Buffer, decode, encode};

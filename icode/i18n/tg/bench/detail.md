@@ -1,4 +1,4 @@
-Скрипти арзёбиро дар [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) бинед; параметрҳои таркиби `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) истифода мешаванд; версияи муқоисавӣ — `bitcode 0.6.9`:
+Барои санҷиш ба [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) нигаред; параметрҳои таркибии `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) истифода шуда, версияи муқоисавӣ `bitcode 0.6.9` мебошад:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

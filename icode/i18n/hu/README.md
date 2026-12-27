@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-A teljes, futtatható kód itt található: [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+A teljes, futtatható kód megtalálható itt: [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

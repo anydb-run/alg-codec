@@ -1,4 +1,4 @@
-மதிப்பீட்டு ஸ்கிரிப்ட் [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)-இல் காணலாம்; `profile.bench` கம்பைல் அளவுருக்கள் (`opt-level = 3, lto = "fat", codegen-units = 1`) பயன்படுத்தப்பட்டு, `bitcode 0.6.9` பதிப்புடன் ஒப்பிடப்படுகிறது:
+மதிப்பீட்டு ஸ்கிரிப்டை [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) இல் காண்க; `profile.bench` கம்பைலேஷன் அளவுருக்கள் (`opt-level = 3, lto = "fat", codegen-units = 1`) பயன்படுத்தப்பட்டுள்ளன, ஒப்பீட்டு பதிப்பு `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

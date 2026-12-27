@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-ሙሉ በሙሉ የሚሠራው ኮድ በ[basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ይገኛል።
+ሙሉውን ሊሠራ የሚችል ኮድ በ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ውስጥ ይመልከቱ።
 
 ```rust
 use icode::{Buffer, decode, encode};

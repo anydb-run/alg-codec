@@ -6,11 +6,11 @@
 
 Аднарадковыя ключы і значэнні непасрэдна запазычваюць зрэзы ўваходных даных.
 
-Верхнія ўзроўні [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) і [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) заснаваны на гэтым сінтаксічным узроўні.
+Вышэйшыя [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) і [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) заснаваныя на гэтым сінтаксічным узроўні.
 
 ## Выкарыстанне
 
-Дэманстрацыйны код гл. у [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Дэманстрацыйны код — у [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Каманда запуску: `cargo run -p nt_syntax --example parse`
 

@@ -6,11 +6,11 @@ Dema [NestedText](https://nestedtext.org) tê parsekirin, dabeşkirina leksîkî
 
 Kilît û nirxên yek-rêzî rasterast ji perçeya têketinê deyn têne girtin.
 
-Qatên jorîn [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) û [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) hemû li ser vê qata sentaksê ava ne.
+Her yek ji [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) û [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) yên qata jorîn, hemû li ser vê qata sîntaksê ava bûne.
 
 ## Bikaranîn
 
-Koda nimûne li [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ye.
+Ji bo koda nîşandanê, binêre [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Fermana xebitandinê: `cargo run -p nt_syntax --example parse`
 

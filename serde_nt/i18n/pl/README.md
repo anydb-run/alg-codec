@@ -4,7 +4,7 @@
 
 Przy integracji z ekosystemem [serde](https://serde.rs) najpierw zbudowanie drzewa pośredniego, a następnie konwersja zwiększają narzut alokacji na stercie i kopiowania.
 
-`serde_nt` oparty na [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) zapewnia strumieniową deserializację i serializację.
+`serde_nt` opiera się na [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i zapewnia strumieniową deserializację oraz serializację.
 
 Deserializacja obsługuje pożyczanie bez kopiowania `&str` i `Cow<str>`; wartości liści są mapowane jako łańcuchy znaków na liczby, wartości logiczne, znaki i typy wyliczeniowe.
 
@@ -101,7 +101,7 @@ Niezgodność typów w `from_str` i `from_value` jest klasyfikowana jako `Error:
 
 ## Wydajność
 
-Zmierzone za pomocą [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 zagnieżdżonych słowników, `aarch64`, `--profile bench`, czas każdej operacji i liczba alokacji na stercie.
+Test w [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 zagnieżdżonych słowników, `aarch64`, `--profile bench` – czas każdej operacji i liczba alokacji na stercie.
 
 | Operacja                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Liczba alokacji |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

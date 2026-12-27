@@ -1,4 +1,4 @@
-Skrip evaluasi dapat dilihat di [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), menggunakan parameter kompilasi `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), dengan versi pembanding `bitcode 0.6.9`:
+Skrip evaluasi dapat dilihat di [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), menggunakan parameter kompilasi `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), dengan versi perbandingan `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

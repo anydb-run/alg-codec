@@ -2,7 +2,7 @@
 
 Kun arvioidaan jäsentimiä ja serialisointikirjastoja, pelkkä ajan mittaaminen ei kuvaa kekovarauksista aiheutuvaa muistipainetta.
 
-`nt_bench` tarjoaa vertailubenchmarkin [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)- ja [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-kirjastoille.
+`nt_bench` tarjoaa vertailuperusteen projekteille [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ja [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Käyttäen [`nested-text`](https://docs.rs/nested-text)-kirjastoa perustasona mitataan samanaikaisesti keskimääräistä kestoa ja kekovarauskertojen määrää operaatiota kohden.
 

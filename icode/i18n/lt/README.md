@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Visą veikiančią kodą rasite [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Visą veikiančią kodų programą galite rasti [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -2,7 +2,7 @@
 
 Пры ацэнцы парсераў і бібліятэк серыялізацыі простае вымярэнне часу не адлюстроўвае ціск на памяць ад размеркаванняў у куча.
 
-`nt_bench` забяспечвае параўнальны бенчмарк для [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) і [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` — гэта эталон для параўнання [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) і [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 У якасці базавага варыянту выкарыстоўваецца [`nested-text`](https://docs.rs/nested-text), адначасова вымяраюцца сярэдні час і колькасць размеркаванняў у куча за аперацыю.
 

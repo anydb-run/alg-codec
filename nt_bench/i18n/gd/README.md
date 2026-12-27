@@ -2,7 +2,7 @@
 
 Nuair a thathar a' measadh pharsairean agus leabharlannan sreathachaidh, chan urrainn do chunntas ùine a-mhàin cuideam cuimhne riarachadh na cruachainn a nochdadh.
 
-Bheir `nt_bench` bun-loidhne choimeis do [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) agus [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` a’ toirt bunait-chomharaich do [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) agus [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Le [`nested-text`](https://docs.rs/nested-text) mar bhun-loidhne, tomhaisear an dà chuid an ùine chuibheasach agus an àireamh riarachaidh cruachainn gach obrachadh.
 

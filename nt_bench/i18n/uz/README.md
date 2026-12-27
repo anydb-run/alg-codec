@@ -2,7 +2,7 @@
 
 Parser va serializatsiya kutubxonalarini baholashda faqat vaqt sarfini hisoblash heap allokatsiyasidan kelib chiqadigan xotira bosimini aks ettirmaydi.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) va [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) uchun qiyosiy benchmark taqdim etadi.
+`nt_bench` — [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) va [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) uchun taqqoslash mezonini taqdim etadi.
 
 [`nested-text`](https://docs.rs/nested-text) baseline sifatida olinib, o'rtacha vaqt va har bir operatsiya uchun heap allokatsiyalari soni bir vaqtda o'lchanadi.
 

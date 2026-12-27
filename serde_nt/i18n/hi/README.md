@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) इकोसिस्टम के साथ जुड़ते समय, पहले मध्यवर्ती ट्री बनाकर फिर रूपांतरित करने से हीप आवंटन और प्रतिलिपि लागत बढ़ती है।
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) पर आधारित है और स्ट्रीमिंग डीसेरियलाइज़ेशन व सीरियलाइज़ेशन प्रदान करता है।
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) पर आधारित है और स्ट्रीमिंग डीसीरियलाइज़ेशन एवं सीरियलाइज़ेशन प्रदान करता है।
 
 डीसेरियलाइज़ेशन शून्य-प्रतिलिपि उधार `&str` और `Cow<str>` का समर्थन करता है, लीफ़ मानों को स्ट्रिंग के रूप में संख्याओं, बूलियन, अक्षर और एनम में मैप किया जाता है।
 
 ## उपयोग
 
-डेमो कोड देखें [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)।
+डेमो कोड के लिए [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) देखें।
 
 चलाने का कमांड: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText में स्कीमा बाधाएँ नहीं है�
 
 ## प्रदर्शन
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) वास्तविक माप: 200 नेस्टेड शब्दकोश, `aarch64`, `--profile bench`, प्रति ऑपरेशन लिया गया समय और हीप आवंटन गिनती।
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) वास्तविक परीक्षण: 200 नेस्टेड डिक्शनरी, `aarch64`, `--profile bench`, प्रत्येक ऑपरेशन का समय और हीप आवंटन संख्या।
 
 | ऑपरेशन                      | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | आवंटन संख्या    |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

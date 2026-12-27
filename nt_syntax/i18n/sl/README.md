@@ -6,11 +6,11 @@ Razčlanjanje [NestedText](https://nestedtext.org), kjer so leksikalno razbijanj
 
 Ključ in vrednost v eni vrstici neposredno posodabljata vhodni odsek.
 
-Zgornje ravni [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) in [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) so vse podprte s to sintaktno plastjo.
+Višji moduli [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) in [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) so temeljeni na tem sloju sintakse.
 
 ## Uporaba
 
-Razdemonstrativna koda je v [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Prikazno kodo najdete v [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Ukaz za zagon: `cargo run -p nt_syntax --example parse`
 

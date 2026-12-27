@@ -4,13 +4,13 @@
 
 เมื่อเชื่อมต่อกับระบบนิเวศ [serde](https://serde.rs) การสร้างทรีตัวกลางก่อนแล้วจึงแปลงจะเพิ่มค่าใช้จ่ายในการจัดสรรหน่วยความจำฮีปและการคัดลอก。
 
-`serde_nt` ใช้ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) เป็นพื้นฐานในการให้บริการดีซีเรียลไลซ์และซีเรียลไลซ์แบบสตรีมมิ่ง。
+`serde_nt` ให้บริการการดีซีเรียลไลซ์และซีเรียลไลซ์แบบสตรีมโดยอิงจาก [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)。
 
 การดีซีเรียลไลซ์รองรับการยืมแบบ Zero-copy ของ `&str` และ `Cow<str>` โดยค่าปลายทางจะแมปจากสตริงเป็นตัวเลข บูล อักขระ และอีนัม。
 
 ## การใช้งาน
 
-ดูโค้ดตัวอย่างได้ที่ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)。
+โค้ดตัวอย่างดูได้ที่ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)。
 
 คำสั่งรัน：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText ไม่มีข้อจำกัดของสคีมา ข�
 
 ## ประสิทธิภาพ
 
-ผลทดสอบจริงของ [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench)：พจนานุกรมซ้อนกัน 200 รายการ `aarch64` `--profile bench` เวลาที่ใช้ต่อการดำเนินการและจำนวนครั้งการจัดสรรหน่วยความจำฮีป。
+ผลทดสอบจริงจาก [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): ดิกชันนารีซ้อนกัน 200 รายการ บนสถาปัตยกรรม `aarch64` ด้วยคำสั่ง `--profile bench` แสดงเวลาที่ใช้ต่อการดำเนินการและจำนวนครั้งการจัดสรรหน่วยความจำบนฮีป。
 
 | การดำเนินการ                | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | จำนวนครั้งการจัดสรร |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

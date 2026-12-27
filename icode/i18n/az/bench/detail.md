@@ -1,4 +1,4 @@
-Qiymətləndirmə skripti [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ünvanında yerləşir; `profile.bench` kompilasiya parametrlərindən (`opt-level = 3, lto = "fat", codegen-units = 1`) istifadə olunur, müqayisə versiyası `bitcode 0.6.9`-dur:
+Qiymətləndirmə skripti [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ünvanında yerləşir; `profile.bench` kompilyasiya parametrlərindən (`opt-level = 3, lto = "fat", codegen-units = 1`) istifadə olunur və müqayisə versiyası `bitcode 0.6.9`-dur:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (IBPB ilə EPYC)

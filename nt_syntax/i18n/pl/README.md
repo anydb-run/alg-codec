@@ -6,11 +6,11 @@ Parsowanie [NestedText](https://nestedtext.org) z podziałem na tokenizację lek
 
 Jednowierszowe klucze i wartości bezpośrednio zapożyczają wycinki wejściowe.
 
-Warstwy wyższe [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) i [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) są oparte na tej warstwie składniowej.
+Moduły wyższego poziomu [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) oraz [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) opierają się na tej warstwie składni.
 
 ## Użycie
 
-Kod demonstracyjny znajduje się w [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Przykładowy kod znajduje się w [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Polecenie uruchomienia: `cargo run -p nt_syntax --example parse`
 

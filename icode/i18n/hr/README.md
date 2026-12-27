@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Potpuni izvršni kod nalazi se u [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Kompletan radiv kod nalazi se u [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -6,11 +6,11 @@
 
 Bir satrli kalitlar ham, qiymatlar ham bevosita kirish bo‘lagidan qarz oladi.
 
-Yuqori qatlamdagi [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) va [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) shu sintaksis qatlamiga asoslanadi.
+Yuqori qatlamdagi [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) va [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) modullari hammasi ushbu sintaksis qatlamiga asoslanadi.
 
 ## Foydalanish
 
-Demo kodi [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)da ko‘rsatilgan.
+Namuna kodni [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) faylida ko'rish mumkin.
 
 Ishga tushirish buyrug‘i: `cargo run -p nt_syntax --example parse`
 

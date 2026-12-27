@@ -2,7 +2,7 @@
 
 Анализатор һәм сериализация библиотекаларын бәяләгәндә, бары тик чыгым вакытын гына исәпләү җыя бүленешләре аркасында барлыкка килгән мемориа басымын чагылдыра алмый.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) һәм [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) өчен чагыштыру базасын тәкъдим итә.
+`nt_bench` — [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) һәм [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) өчен чагыштыру эталоны булып тора.
 
 [`nested-text`](https://docs.rs/nested-text) ны база итеп алып, уртача чыгым вакытын һәм һәр гамәлгә heap бүленеше санын берьюлы үлчәү.
 

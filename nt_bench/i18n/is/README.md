@@ -2,7 +2,7 @@
 
 Þegar þáttarar og raðgreiningarsöfn eru metin, endurspeglar mæling eingöngu á tímanotkun ekki minnisálagið sem hrúgúthlutun veldur.
 
-`nt_bench` býður upp á samanburðarviðmið fyrir [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) og [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` veitir samsætiviðmið fyrir [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) og [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Með [`nested-text`](https://docs.rs/nested-text) sem grunnlínu eru samtímis mæld meðaltímanotkun og fjöldi hrúgúthlutana fyrir hverja aðgerð.
 

@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-पूर्ण सञ्चालनयोग्य कोड [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) मा हेर्नुहोस्।
+पूर्ण रूपमा चल्न सक्ने कोड [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) मा हेर्नुहोस्।
 
 ```rust
 use icode::{Buffer, decode, encode};

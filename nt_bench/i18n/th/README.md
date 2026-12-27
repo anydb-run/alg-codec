@@ -2,7 +2,7 @@
 
 เมื่อประเมิน parser และไลบรารี serialization การนับเฉพาะเวลาที่ใช้ไม่สามารถสะท้อนแรงกดดันด้านหน่วยความจำจาก heap allocation ได้
 
-`nt_bench` ให้ benchmark เปรียบเทียบสำหรับ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) และ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)
+`nt_bench` คือเกณฑ์เปรียบเทียบสำหรับ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) และ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)
 
 ใช้ [`nested-text`](https://docs.rs/nested-text) เป็น baseline วัดเวลาเฉลี่ยและจำนวน heap allocation ต่อการดำเนินการพร้อมกัน
 

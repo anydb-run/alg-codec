@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-ดูโค้ดตัวอย่างที่ทำงานได้สมบูรณ์ได้ที่ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)
+ดูโค้ดที่ทำงานได้สมบูรณ์ได้ที่ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)
 
 ```rust
 use icode::{Buffer, decode, encode};

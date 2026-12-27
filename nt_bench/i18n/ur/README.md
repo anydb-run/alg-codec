@@ -2,7 +2,7 @@
 
 پارسر اور سیریلائزیشن لائبریریوں کا جائزہ لیتے وقت، صرف وقت کی پیمائش ہیپ تخصیصات سے پیدا ہونے والے میموری دباؤ کی عکاسی نہیں کرتی۔
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) اور [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) کے لیے تقابلی بینچ مارک فراہم کرتا ہے۔
+`nt_bench`، [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) اور [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) کے لیے ایک تقابلی بنچ مارک فراہم کرتا ہے۔
 
 بنیادی حوالے کے طور پر [`nested-text`](https://docs.rs/nested-text) کو لے کر، اوسط وقت اور فی آپریشن ہیپ تخصیصات کی تعداد بیک وقت ماپی جاتی ہے۔
 

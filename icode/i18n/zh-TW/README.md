@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-完整可執行代碼請見 [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)。
+完整可運行程式碼請見 [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)。
 
 ```rust
 use icode::{Buffer, decode, encode};

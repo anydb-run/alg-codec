@@ -2,7 +2,7 @@
 
 Lorsqu'on évalue des parseurs et des bibliothèques de sérialisation, mesurer uniquement le temps d'exécution ne reflète pas la pression mémoire induite par les allocations sur le tas。
 
-`nt_bench` fournit un benchmark comparatif pour [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) et [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)。
+`nt_bench` fournit une référence de comparaison pour [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) et [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 En prenant [`nested-text`](https://docs.rs/nested-text) comme référence, on mesure simultanément le temps d'exécution moyen et le nombre d'allocations sur le tas par opération。
 

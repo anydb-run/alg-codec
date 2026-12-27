@@ -1,3 +1,4 @@
+use core::fmt::Debug;
 use std::collections::{BTreeMap, BTreeSet};
 
 use icode::{
@@ -298,5 +299,109 @@ fn million_one_byte_vec_and_string_respect_default_budget() -> Result<()> {
     encode(&data)
   };
   assert_eq!(decode::<Vec<Vec<u8>>>(&ok_vec_raw)?.len(), 1_000_000);
+  Ok(())
+}
+
+#[test]
+fn singleton_sets_cannot_share_leaf_budget() -> Result<()> {
+  type Batch = Vec<BTreeSet<[u64; 8]>>;
+  let batch = vec![BTreeSet::from([[0u64; 8]]); 6000];
+  let raw = encode(&batch);
+  let mut buf = Buffer::new();
+  const LOW: usize = 2 * 1024 * 1024;
+  const HIGH: usize = 8 * 1024 * 1024;
+  assert_eq!(
+    decode_with_budget::<Batch>(&raw, DEFAULT_LIMIT, LOW),
+    Err(Error::Len)
+  );
+  assert_eq!(
+    buf.decode_with_budget::<Batch>(&raw, DEFAULT_LIMIT, LOW),
+    Err(Error::Len)
+  );
+  assert_eq!(
+    decode_with_budget::<Batch>(&raw, DEFAULT_LIMIT, HIGH)?,
+    batch
+  );
+  assert_eq!(
+    buf.decode_with_budget::<Batch>(&raw, DEFAULT_LIMIT, HIGH)?,
+    batch
+  );
+  assert_eq!(
+    buf.decode_with_budget::<Batch>(&raw, DEFAULT_LIMIT, LOW),
+    Err(Error::Len)
+  );
+  Ok(())
+}
+
+#[test]
+fn map_budget_tracks_nonempty_roots_with_the_same_flattened_keys() -> Result<()> {
+  type Batch = Vec<BTreeMap<u64, u64>>;
+  // Equal row and key counts. The first batch has one escaped length and 299 empty maps.
+  let mut dense: Batch = vec![BTreeMap::new(); 300];
+  dense[0].extend((0..300).map(|k| (k, k)));
+  let sparse: Batch = (0..300).map(|k| BTreeMap::from([(k, k)])).collect();
+  let dense_raw = encode(&dense);
+  let sparse_raw = encode(&sparse);
+  let budget = find_min_budget::<Batch>(&dense_raw, 256 * 1024);
+  assert_eq!(
+    decode_with_budget::<Batch>(&dense_raw, DEFAULT_LIMIT, budget)?,
+    dense
+  );
+  assert_eq!(
+    decode_with_budget::<Batch>(&sparse_raw, DEFAULT_LIMIT, budget + 16 * 1024),
+    Err(Error::Len)
+  );
+  assert_eq!(
+    decode_with_budget::<Batch>(&sparse_raw, DEFAULT_LIMIT, 256 * 1024)?,
+    sparse
+  );
+  Ok(())
+}
+
+#[test]
+fn first_tree_split_charges_internal_root_for_every_map_and_set() -> Result<()> {
+  const LOW: usize = 1024 * 1024;
+  const HIGH: usize = 4 * LOW;
+  fn check<T>(batch: &T, split: bool) -> Result<()>
+  where
+    T: Encode + for<'a> Decode<'a> + Eq + Debug,
+  {
+    let raw = encode(batch);
+    let mut buf = Buffer::new();
+    if split {
+      assert_eq!(
+        decode_with_budget::<T>(&raw, DEFAULT_LIMIT, LOW),
+        Err(Error::Len)
+      );
+      assert_eq!(
+        buf.decode_with_budget::<T>(&raw, DEFAULT_LIMIT, LOW),
+        Err(Error::Len)
+      );
+    } else {
+      assert_eq!(&decode_with_budget::<T>(&raw, DEFAULT_LIMIT, LOW)?, batch);
+      assert_eq!(
+        &buf.decode_with_budget::<T>(&raw, DEFAULT_LIMIT, LOW)?,
+        batch
+      );
+    }
+    assert_eq!(
+      &buf.decode_with_budget::<T>(&raw, DEFAULT_LIMIT, HIGH)?,
+      batch
+    );
+    assert_eq!(&decode_with_budget::<T>(&raw, DEFAULT_LIMIT, HIGH)?, batch);
+    if split {
+      assert_eq!(
+        buf.decode_with_budget::<T>(&raw, DEFAULT_LIMIT, LOW),
+        Err(Error::Len)
+      );
+    }
+    Ok(())
+  }
+  for len in [11u8, 12] {
+    let keys = (0..len).collect::<BTreeSet<_>>();
+    let pairs = (0..len).map(|k| (k, k)).collect::<BTreeMap<_, _>>();
+    check(&vec![keys; 6000], len == 12)?;
+    check(&vec![pairs; 6000], len == 12)?;
+  }
   Ok(())
 }

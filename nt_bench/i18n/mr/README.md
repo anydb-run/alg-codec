@@ -2,7 +2,7 @@
 
 पार्सर आणि सीरियलायझेशन लायब्ररींचे मूल्यमापन करताना, फक्त वेळ मोजणे हीप अॅलॉकेशनमुळे निर्माण होणारा मेमरी दबाव दर्शवू शकत नाही.
 
-`nt_bench` हे [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) आणि [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) यांसाठी तुलनात्मक बेचमार्क प्रदान करते.
+`nt_bench` हे [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) आणि [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) यांसाठी तुलनात्मक बेंचमार्क प्रदान करते.
 
 [`nested-text`](https://docs.rs/nested-text) ही मूलरेषा म्हणून वापरून, सरासरी वेळ आणि प्रति-ऑपरेशन हीप अॅलॉकेशन संख्या एकाच वेळी मोजली जाते.
 

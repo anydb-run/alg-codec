@@ -6,11 +6,11 @@ Prilikom parsiranja [NestedText](https://nestedtext.org), razbijanje leksičkog 
 
 Jednoredni ključevi i vrijednosti izravno posuđuju ulazni isječak.
 
-Gornji slojevi [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) i [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) svi se zasnivaju na tom sloju sintakse.
+Viši slojevi [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) i [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) svi se temelje na tom sloju sintakse.
 
 ## Korištenje
 
-Demonstracijski kod pogledajte u [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Demo kod nalazi se u [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Komanda za pokretanje: `cargo run -p nt_syntax --example parse`
 

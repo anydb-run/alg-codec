@@ -6,6 +6,7 @@ use std::{
   alloc::{GlobalAlloc, Layout, System},
   borrow::Cow,
   collections::BTreeMap,
+  error::Error,
   hint::black_box,
   sync::atomic::{AtomicUsize, Ordering},
   time::Instant,
@@ -77,14 +78,16 @@ fn sample(n: usize) -> Doc {
     .collect()
 }
 
-fn bench<F: FnMut()>(name: &str, round_n: u32, mut f: F) {
+type BenchResult = Result<(), Box<dyn Error>>;
+
+fn bench(name: &str, round_n: u32, mut f: impl FnMut() -> BenchResult) -> BenchResult {
   for _ in 0..10 {
-    f();
+    f()?;
   }
   let alloc = ALLOC.load(Ordering::Relaxed);
   let start = Instant::now();
   for _ in 0..round_n {
-    f();
+    f()?;
   }
   let elapsed = start.elapsed();
   let alloc = (ALLOC.load(Ordering::Relaxed) - alloc) as f64 / f64::from(round_n);
@@ -93,64 +96,82 @@ fn bench<F: FnMut()>(name: &str, round_n: u32, mut f: F) {
     elapsed / round_n,
     alloc
   );
+  Ok(())
 }
 
-fn main() {
+fn main() -> BenchResult {
   let doc = sample(200);
-  let text = serde_nt::to_string(&doc).unwrap();
+  let text = serde_nt::to_string(&doc)?;
   println!("基准：nt_syntax / serde_nt vs nested-text\n");
 
   // Parsing layer
   bench("nt_syntax::validate", 200, || {
-    nt_syntax::validate(&text).unwrap();
+    nt_syntax::validate(&text)?;
     black_box(());
-  });
+    Ok(())
+  })?;
   bench("nt_syntax::parse", 200, || {
-    black_box(nt_syntax::parse(&text).unwrap());
-  });
+    black_box(nt_syntax::parse(&text)?);
+    Ok(())
+  })?;
   bench("nested_text::loads", 200, || {
-    black_box(nested_text::loads(&text, Top::Any).unwrap());
-  });
+    black_box(nested_text::loads(&text, Top::Any)?);
+    Ok(())
+  })?;
 
   // serde deserialization (owned vs zero-copy borrowed)
   bench("serde_nt::from_str (owned)", 200, || {
-    black_box(serde_nt::from_str::<Doc>(&text).unwrap());
-  });
+    black_box(serde_nt::from_str::<Doc>(&text)?);
+    Ok(())
+  })?;
   bench("serde_nt::from_str (borrow)", 200, || {
-    black_box(serde_nt::from_str::<BorrowedDoc>(&text).unwrap());
-  });
+    black_box(serde_nt::from_str::<BorrowedDoc>(&text)?);
+    Ok(())
+  })?;
   bench("nested_text::from_str", 200, || {
-    black_box(nested_text::from_str::<Doc>(&text).unwrap());
-  });
+    black_box(nested_text::from_str::<Doc>(&text)?);
+    Ok(())
+  })?;
 
   // Serialization
   bench("serde_nt::to_string", 200, || {
-    black_box(serde_nt::to_string(&doc).unwrap());
-  });
+    black_box(serde_nt::to_string(&doc)?);
+    Ok(())
+  })?;
   bench("nested_text::to_string", 200, || {
-    black_box(nested_text::to_string(&doc).unwrap());
-  });
+    black_box(nested_text::to_string(&doc)?);
+    Ok(())
+  })?;
 
-  // Cross-check: both implementations deserialize to the same result, the zero-copy and owned versions match field by field, and serialization round-trips
-  let a: Doc = serde_nt::from_str(&text).unwrap();
-  let b: Doc = nested_text::from_str(&text).unwrap();
-  let borrowed: BorrowedDoc = serde_nt::from_str(&text).unwrap();
-  assert_eq!(a, b);
-  assert_eq!(borrowed.len(), a.len());
+  let a: Doc = serde_nt::from_str(&text)?;
+  let b: Doc = nested_text::from_str(&text)?;
+  let borrowed: BorrowedDoc = serde_nt::from_str(&text)?;
+  if a != b || a != doc {
+    return Err("owned document mismatch".into());
+  }
+  if borrowed.len() != a.len() {
+    return Err("borrowed document length mismatch".into());
+  }
   for (key, v) in &borrowed {
-    let owned = &a[*key];
-    assert_eq!(v.name, owned.name);
-    assert_eq!(v.desc, owned.desc);
-    assert_eq!(v.tag_li, owned.tag_li);
-    assert_eq!(v.nest.len(), owned.nest.len());
-    for (k, val) in &v.nest {
-      assert_eq!(owned.nest.get(*k).map(String::as_str), Some(*val));
+    let owned = a
+      .get(*key)
+      .ok_or_else(|| format!("unknown borrowed section {key}"))?;
+    if v.name != owned.name || v.desc != owned.desc || v.tag_li != owned.tag_li {
+      return Err(format!("borrowed field mismatch in {key}").into());
+    }
+    if v.nest.len() != owned.nest.len()
+      || v
+        .nest
+        .iter()
+        .any(|(k, val)| owned.nest.get(*k).map(String::as_str) != Some(*val))
+    {
+      return Err(format!("nested value mismatch in {key}").into());
     }
   }
-  {
-    let value = &a;
-    let t = serde_nt::to_string(value).unwrap();
-    assert_eq!(serde_nt::from_str::<Doc>(&t).unwrap(), *value);
+  let t = serde_nt::to_string(&a)?;
+  if serde_nt::from_str::<Doc>(&t)? != a {
+    return Err("document round trip mismatch".into());
   }
   println!("\n语义一致性校验通过");
+  Ok(())
 }

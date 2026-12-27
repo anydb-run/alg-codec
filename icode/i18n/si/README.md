@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Complete runnable code [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) හි දැක්වේ.
+සම්පූර්ණයෙන් ක්‍රියාත්මක කළ හැකි කේතය [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) හි දැක්වේ.
 
 ```rust
 use icode::{Buffer, decode, encode};

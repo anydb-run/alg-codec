@@ -1,4 +1,4 @@
-Féach an scríbhinn mheaithe i [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench); úsáidtear na paraiméadair chomhphreabha `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), agus is é `bitcode 0.6.9` an leagan a chuirtear i gcomparáid:
+Féach [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) le haghaidh an scéipe mheastóireachta; úsáidtear na paraiméadair chomhdhlúthaithe `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), agus is é `bitcode 0.6.9` an leagan comparáide:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC le IBPB)

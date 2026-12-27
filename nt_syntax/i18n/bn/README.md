@@ -6,11 +6,11 @@
 
 একক-লাইন কী ও ভ্যালু সরাসরি ইনপুট স্লাইস থেকে ধার করে।
 
-উচ্চস্তরের [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ও [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) সবই এই সিনট্যাক্স স্তরের উপর ভিত্তি করে।
+উপরের স্তরের [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) এবং [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) সবই এই সিনট্যাক্স স্তরের ওপর ভিত্তি করে তৈরি।
 
 ## ব্যবহার
 
-ডেমো কোড দেখুন [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)。
+ডেমো কোডটি দেখুন [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)।
 
 চালনার কমান্ড：`cargo run -p nt_syntax --example parse`
 

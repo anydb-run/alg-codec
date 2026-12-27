@@ -6,11 +6,11 @@
 
 Lyklar og gildi á einni línu fá bæði beint lán úr inntakssneiðinni.
 
-Hærri lög [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) og [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) byggja öll á þessu málfræðilagi.
+[`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) og [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt), sem eru á efra stigi, byggja öll á þessu málfræðilaginu.
 
 ## Notkun
 
-Sýnidæmakóðinn er í [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Sjá kóðadæmi í [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Keyrsluskipun:`cargo run -p nt_syntax --example parse`
 

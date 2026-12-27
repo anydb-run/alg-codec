@@ -1,4 +1,4 @@
-બેન્ચમાર્ક સ્ક્રિપ્ટ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) માં ઉપલબ્ધ છે, જેમાં `profile.bench` કમ્પાઇલ પેરામીટરો (`opt-level = 3, lto = "fat", codegen-units = 1`)નો ઉપયોગ થાય છે, સરખામણી વર્તન `bitcode 0.6.9` છે：
+મૂલ્યાંકન સ્ક્રિપ્ટ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) માં જુઓ, જેમાં `profile.bench` કમ્પાઇલેશન પેરામીટર્સ (`opt-level = 3, lto = "fat", codegen-units = 1`) નો ઉપયોગ કરવામાં આવ્યો છે, અને તુલના માટેનું સંસ્કરણ `bitcode 0.6.9` છે:
 
 - Apple M2 Max：`darwin · aarch64 · NEON`
 - AMD EPYC：`linux · x86_64 · AVX2` (IBPB સાથે EPYC)

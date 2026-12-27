@@ -17,4 +17,6 @@ pub enum Error {
   Digit,
   #[error("nonzero digits beyond the display scale")]
   Precision,
+  #[error("numeric text requires {0} bytes, exceeding the remaining budget")]
+  TextLimit(usize),
 }

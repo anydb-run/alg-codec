@@ -1,4 +1,4 @@
-Bahoqlash skripti [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) da ko‘rsatilgan, `profile.bench` kompilyatsiya parametrlari (`opt-level = 3, lto = "fat", codegen-units = 1`) qo‘llaniladi, taqqoslash versiyasi — `bitcode 0.6.9`:
+Баҳолаш скрипти [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) да кўрсатилган, унда `profile.bench` компиляция параметрлари (`opt-level = 3, lto = "fat", codegen-units = 1`) қўлланади, солиштириладиган версия — `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

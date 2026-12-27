@@ -6,11 +6,11 @@ Bidh `nt_syntax` a' coileanadh dearbhadh co-chòrdadh, parsadh craoibhe luach gu
 
 Bidh iuchraichean agus luachan aon-loidhne a' faighinn iasad dìreach bhon t-slice cuir a-steach.
 
-Tha na sreathan àrda [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) agus [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) uile stèidhichte air an t-sreath co-chòrdadh seo.
+Tha na modulan nas àirde [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) agus [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) uile stèidhichte air an ìre chumhach seo.
 
 ## Cleachdadh
 
-Tha an còd taisbeanaidh ri fhaicinn ann an [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Faic [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) airson còd eisimpleir.
 
 Ruith an àithne: `cargo run -p nt_syntax --example parse`
 

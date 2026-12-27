@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-بۆ کۆدی تەواو و جێبەجێکراو سەیری [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) بکە.
+کۆدی تەواو و جێبەجێکراو لە [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ببینە.
 
 ```rust
 use icode::{Buffer, decode, encode};

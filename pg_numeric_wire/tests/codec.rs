@@ -125,3 +125,49 @@ fn full_width_group_count_is_unsigned() {
     assert_eq!(Numeric::decode(&buf), Ok(Numeric::Decimal(expected)));
   }
 }
+
+#[test]
+fn text_budget_is_checked_before_allocating_or_replacing_the_buffer() {
+  let mut raw = Vec::new();
+  Numeric::write_coefficient(&mut raw, "1", -131071).unwrap();
+  let mut text = String::from("previous");
+  let capacity = text.capacity();
+  let mut remaining = 131071;
+  assert_eq!(
+    Numeric::decode_text_into(&raw, &mut text, &mut remaining),
+    Err(Error::TextLimit(131072))
+  );
+  assert_eq!(text, "previous");
+  assert_eq!(text.capacity(), capacity);
+  assert_eq!(remaining, 131071);
+  remaining += 1;
+  Numeric::decode_text_into(&raw, &mut text, &mut remaining).unwrap();
+  assert_eq!(text.len(), 131072);
+  assert_eq!(remaining, 0);
+  assert!(text.starts_with('1') && text[1..].bytes().all(|v| v == b'0'));
+}
+
+#[test]
+fn text_budget_counts_effective_weight_fraction_and_special_values() {
+  let mut text = String::new();
+  for (wire, expected) in [
+    (&[0, 2, 0, 1, 64, 0, 0, 3, 0, 0, 0, 7][..], "-7.000"),
+    (&[0, 1, 255, 255, 64, 0, 0, 3, 0, 10], "-0.001"),
+    (&[0, 0, 127, 255, 64, 0, 0, 2], "0.00"),
+    (&[0, 0, 0, 0, 192, 0, 0, 0], "NaN"),
+    (&[0, 0, 0, 0, 208, 0, 0, 0], "Infinity"),
+    (&[0, 0, 0, 0, 240, 0, 0, 0], "-Infinity"),
+  ] {
+    let mut budget = expected.len();
+    Numeric::decode_text_into(wire, &mut text, &mut budget).unwrap();
+    assert_eq!(text, expected);
+    assert_eq!(budget, 0);
+  }
+  let mut budget = 0;
+  let invalid = [0, 1, 255, 255, 0, 0, 0, 2, 4, 210];
+  assert_eq!(
+    Numeric::decode_text_into(&invalid, &mut text, &mut budget),
+    Err(Error::Precision)
+  );
+  assert_eq!(text, "-Infinity");
+}

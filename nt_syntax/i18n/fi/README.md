@@ -6,7 +6,7 @@ Kun [NestedText](https://nestedtext.org) -dokumenttia jäsennetään, leksisen p
 
 Yksiriviset avaimet ja arvot lainaavat syöteviipaleita suoraan.
 
-Ylemmät kerrokset [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ja [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) perustuvat tähän syntaksikerrokseen.
+Ylemmässä kerroksessa moduulit [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ja [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) perustuvat kaikki tähän syntaksikerrokseen.
 
 ## Käyttö
 

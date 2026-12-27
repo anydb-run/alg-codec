@@ -6,11 +6,11 @@
 
 Берьюллы ачкычлар һәм кыйммәтләр турыдан-туры кереш кисеменнән алына。
 
-Өске катламдагы [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) һәм [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) барысы да бу синтаксис катламына нигезләнә。
+Өске катламдагы [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) һәм [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) — барысы да шушы синтаксис катламына нигезләнә.
 
 ## Куллану
 
-Демонстрация кодын [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) карагыз。
+Демонстрация кодын [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) файлыннан карагыз.
 
 Эшләтү командасы：`cargo run -p nt_syntax --example parse`
 

@@ -1,4 +1,4 @@
-สคริปต์ประเมินผลดูได้ที่ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) โดยใช้พารามิเตอร์คอมไพล์ `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) โดยเปรียบเทียบกับเวอร์ชัน `bitcode 0.6.9`:
+ดูสคริปต์ประเมินผลได้ที่ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) โดยใช้พารามิเตอร์การคอมไพล์ `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) และเปรียบเทียบกับเวอร์ชัน `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

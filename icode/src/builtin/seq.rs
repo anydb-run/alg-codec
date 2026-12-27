@@ -552,23 +552,28 @@ impl<T: Ord> Tree<T> for BTreeSet<T> {
 
 /// Conservative `std::collections::BTree*` node overhead beyond `total * size_of::<T>()`.
 ///
-/// Rust's `BTree` (`B = 6`, capacity `11`) averages ~6 items per leaf under ordered
-/// insertion; each leaf carries a 2-word header and ~1 internal node spans 11 leaves
-/// with 12 child pointers.
+/// After a split, L leaves hold at least 5L keys and their separators add L - 1.
+/// The root has at least two children, every other internal node at least six.
+/// Thus I internal nodes require at least 2 + 5(I - 1) leaves.
 #[inline]
 fn tree_node_overhead<T>(total: usize) -> Option<usize> {
-  const NODE_CAP: usize = 11;
-  const LEAF_FILL: usize = 6;
-  const INTERNAL_EDGES: usize = 12;
+  const MIN_FANOUT: usize = 6;
+  const NODE_CAP: usize = 2 * MIN_FANOUT - 1;
   let word = size_of::<usize>();
-  let leaf_hdr = 2 * word;
+  let align = word.max(align_of::<T>());
   let raw_leaf = NODE_CAP
     .checked_mul(size_of::<T>())?
-    .checked_add(leaf_hdr)?;
-  let leaf_sz = raw_leaf.checked_add(word - 1)? & !(word - 1);
-  let internal_sz = leaf_sz.checked_add(INTERNAL_EDGES * word)?;
-  let leaves = total.div_ceil(LEAF_FILL);
-  let internal = leaves / NODE_CAP;
+    .checked_add(2 * word)?;
+  let leaf_sz = raw_leaf.checked_next_multiple_of(align)?;
+  let internal_sz = leaf_sz
+    .checked_add((NODE_CAP + 1) * word)?
+    .checked_next_multiple_of(align)?;
+  let (leaves, internal) = if total <= NODE_CAP {
+    (usize::from(total != 0), 0)
+  } else {
+    let leaves = total.checked_add(1)? / MIN_FANOUT;
+    (leaves, (leaves - 1).div_ceil(MIN_FANOUT - 1))
+  };
   let tree_bytes = leaves
     .checked_mul(leaf_sz)?
     .checked_add(internal.checked_mul(internal_sz)?)?;
@@ -582,12 +587,19 @@ impl<'a, T: Decode<'a>, C: Tree<T>> Decoder<'a, C> for TreeDec<'a, T> {
   fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
     self.duplicate = false;
     self.seq.populate(inp, n)?;
-    let total = self.seq.len_dec.sum;
-    if total != 0 {
-      let extra = tree_node_overhead::<T>(total).ok_or(Error::Len)?;
-      if extra != 0 {
-        inp.charge_bytes(extra)?;
+    if self.seq.len_dec.sum != 0 {
+      // Separate trees cannot share partially filled nodes. VecDec already charged the elements.
+      let mut cursor = self.seq.len_dec.cursor();
+      let mut extra = 0usize;
+      for _ in 0..n {
+        // SAFETY: populate validated exactly n lengths, including all escaped values.
+        let len = unsafe { cursor.next() };
+        if len != 0 {
+          let overhead = tree_node_overhead::<T>(len).ok_or(Error::Len)?;
+          extra = extra.checked_add(overhead).ok_or(Error::Len)?;
+        }
       }
+      inp.charge_bytes(extra)?;
     }
     Ok(())
   }

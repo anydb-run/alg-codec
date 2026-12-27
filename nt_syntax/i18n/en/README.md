@@ -6,11 +6,11 @@ When parsing [NestedText](https://nestedtext.org), splitting lexical tokenizatio
 
 Single-line keys and values both directly borrow input slices.
 
-The upper-layer [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse), and [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) are all based on this syntax layer.
+The upper-level [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse), and [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) are all based on this syntax layer.
 
 ## Usage
 
-See [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) for demo code.
+See [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) for example code.
 
 Run command: `cargo run -p nt_syntax --example parse`
 

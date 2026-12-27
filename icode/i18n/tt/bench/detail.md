@@ -1,4 +1,4 @@
-Баһалау скриптын [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) адресыннан карагыз, анда `profile.bench` компиляция параметрлары (`opt-level = 3, lto = "fat", codegen-units = 1`) кулланыла, чагыштыру версиясе — `bitcode 0.6.9`:
+Бәяләү скриптын [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) адресыннан карагыз, анда `profile.bench` компиляция параметрлары (`opt-level = 3, lto = "fat", codegen-units = 1`) кулланыла, чагыштыру версиясе — `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

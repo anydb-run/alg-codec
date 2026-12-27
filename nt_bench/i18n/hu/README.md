@@ -2,7 +2,7 @@
 
 A parser és a szerializáló könyvtárak értékelésekor pusztán az eltelt idő mérése nem tükrözi a heap-allocációk által kiváltott memória-terhelést.
 
-Az `nt_bench` összehasonlító referenciát biztosít az [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) és a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) számára.
+Az `nt_bench` összehasonlítási alapot biztosít az [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) és a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) projektek számára.
 
 Az [`nested-text`](https://docs.rs/nested-text) basist használva egyidejűleg méri az átlagos futási időt és üzemelvenkénti heap-allocációk számát.
 

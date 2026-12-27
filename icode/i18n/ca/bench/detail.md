@@ -1,4 +1,4 @@
-El script de benchmarking es troba a [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), utilitza els paràmetres de compilació `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) i la versió de comparació és `bitcode 0.6.9`:
+Podeu consultar l'script de benchmarking a [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), que utilitza els paràmetres de compilació `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), i el compara amb la versió `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC amb IBPB)

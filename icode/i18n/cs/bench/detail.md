@@ -1,4 +1,4 @@
-Skript pro benchmark je k dispozici v [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), používá kompilační profil `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), srovnávaná verze je `bitcode 0.6.9`:
+Evaluační skripty naleznete v [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), s využitím parametrů kompilace `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), srovnávaná verze je `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

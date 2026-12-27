@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ಪರಿಸರದೊಂದಿಗೆ ಸಂಯೋಜಿಸುವಾಗ, ಮೊದಲು ಮಧ್ಯಂತರ ಮರ ರಚಿಸಿ ನಂತರ ಪರಿವರ್ತಿಸುವುದು ಹೀಪ್ ಆಲೋಕೆ ಮತ್ತು ಕಾಪಿ ಒತ್ತಡವನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ಆಧಾರದ ಮೇಲೆ ಸ್ಟ್ರೀಮಿಂಗ್ ಡಿಸೆರಿಯಲೈಸೇಶನ್ ಮತ್ತು ಸರಿಯಲೈಸೇಶನ್ ನೀಡುತ್ತದೆ.
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ಆಧಾರದ ಮೇಲೆ ಸ್ಟ್ರೀಮಿಂಗ್ ಅನ್‌ಸೀರಿಯಲೈಸೇಶನ್ ಮತ್ತು ಸೀರಿಯಲೈಸೇಶನ್ ಒದಗಿಸುತ್ತದೆ.
 
 ಡಿಸೆರಿಯಲೈಸೇಶನ್ ಸೊಲ್ ಕಾಪಿ ಬೋರೋವಿಂಗ್ `&str` ಮತ್ತು `Cow<str>` ಬೆಂಬಲಿಸುತ್ತದೆ; ಪತ್ರೆಯ ಮೌಲ್ಯಗಳನ್ನು ಪಠ್ಯದಿಂದ ಸಂಖ್ಯೆ, ಬೂಲಿಯನ್, ಅಕ್ಷರ ಮತ್ತು ಪರಮರ್ದಗಳಿಗೆ ನೆರವಾಗಿಸಲಾಗುತ್ತದೆ.
 
 ## ಬಳಕೆ
 
-ಪ್ರದರ್ಶನ ಕೋಡ್ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ನೋಡಿ.
+ಪ್ರದರ್ಶನ ಕೋಡ್‌ಗಾಗಿ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ನೋಡಿ.
 
 ನಡೆಸುವ ಆದೇಶ: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText ಗೆ ಸ್ಕೀಮ್ ನಿರ್ಬಂಧ ಇಲ್ಲ; ಸಿ�
 
 ## ಕಾರ್ಯಕ್ಷಮತೆ
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ಸಹ-ಪ್ರಯೋಗ: 200 ನಿಯೋಜಿತ ಡಿಕ್ಷನರಿಗಳು, `aarch64`, `--profile bench`, ಪ್ರತಿ ಕ್ರಿಯೆಯ ಸಮಯ ಮತ್ತು ಹೀಪ್ ಆಲೋಕೆ ಸಂಖ್ಯೆ.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ನೈಜ ಪರೀಕ್ಷೆ: 200 ನೆಸ್ಟ್ ಮಾಡಿದ ಡಿಕ್ಷನರಿಗಳು, `aarch64`, `--profile bench`, ಪ್ರತಿ ಕಾರ್ಯಾಚರಣೆಗೆ ಕಾಲಕ್ಷಣೆ ಮತ್ತು ಹೀಪ್ ಅಲೋಕೇಶನ್‌ಗಳ ಸಂಖ್ಯೆ.
 
 | ಕಾರ್ಯ                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ವಿತರಣೆಗಳ ಸಂಖ್ಯೆ |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

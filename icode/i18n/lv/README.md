@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Pilnu izpildāmo kodu skatīt: [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Pilnu darbīgo kodu skatiet [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

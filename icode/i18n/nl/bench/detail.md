@@ -1,4 +1,4 @@
-Zie [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) voor het evaluatiescript. Er worden de compilatieparameters `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) gebruikt, en de vergelijkingsversie is `bitcode 0.6.9`:
+Zie [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) voor het evaluatiescript. Er worden de compilatieparameters `profile.bench` gebruikt (`opt-level = 3, lto = "fat", codegen-units = 1`), en de vergelijkingsversie is `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

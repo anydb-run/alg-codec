@@ -6,7 +6,7 @@
 
 Տողային բանալիներն ու արժեքները ուղղակիորեն փոխառնում են մուտքային հատվածները։
 
-Բարձր մակարդակի [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) և [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) բոլորը հիմնված են այս խոսքգրական մակարդակի վրա։
+Վերին շերտի [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) և [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) բաղադրիչները բոլորը հիմնված են այս սինտաքսիսային շերտի վրա։
 
 ## Օգտագործում
 

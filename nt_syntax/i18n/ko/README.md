@@ -6,11 +6,11 @@
 
 단일 라인 키와 값은 모두 입력 슬라이스를 직접 빌로우한다.
 
-상위 레이어의 [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)、[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) 및 [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt)는 모두 이 구문 레이어를 기반으로 한다.
+상위 계층의 [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) 및 [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt)는 모두 이 구문 계층을 기반으로 합니다.
 
 ## 사용
 
-데모 코드는 [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)에서 확인할 수 있다.
+예시 코드는 [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)를 참조하세요.
 
 실행 명령: `cargo run -p nt_syntax --example parse`
 

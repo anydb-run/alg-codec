@@ -4,13 +4,13 @@
 
 لەگەڵ [serde](https://serde.rs) کارکردندا، پەرواسازی دروستکردنی دارێکی ناوەندی و دڵکردنەوەی ئەو دەبێتە هۆی زیادکردنی دابەشکردنی heap و تێچووی کۆپیکردن.
 
-`serde_nt` لەسەر بنەمای [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) دێژاڵکردن و سێریالکردنی ڕووبەرو پێشکەش دەکات.
+`serde_nt` بە پشتیوانی [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) دێسێریالایز و سێریالایزی ڕەوتی پێشکەش دەکات.
 
 دێژاڵکردن پشتگیری بەکارهێنانی بێ کۆپیکردن بە `&str` و `Cow<str>` دەکات، گەڵاکانی دەرەوە بە وەک نووسین بۆ ژمارە، بوولیان، تەنەو و ژێبەڵگە دەگۆڕدرێن.
 
 ## بەکارهێنان
 
-کۆدی نموونە لە [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) دەدۆزرێتەوە.
+کۆدی نموونە لە [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ببینە.
 
 فرمانی جێبەجێکردن: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText هیچ بەستنەوەی پترنێ نییە، هەڵەکانی سی
 
 ## خێرایی
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) شیکردنەوەی ڕاستەوخۆ: ٢٠٠ دیکشنەری ناوێکدا، `aarch64`، `--profile bench`، کاتی هەر کردارێک و ژمارەی دابەشکردنی heap.
+بە تاقیکردنەوەی ڕاستەقینەی [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 دیکشنەری ناوچەپێکراو، `aarch64`، `--profile bench`، کاتی هەر کردارێک و ژمارەی دابەشکردنی هێپ.
 
 | ۆپەراسیۆن                  | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ژمارەى وەشاندنەکان |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

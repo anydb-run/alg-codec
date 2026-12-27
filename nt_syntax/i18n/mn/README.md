@@ -6,11 +6,11 @@
 
 Нэг мөрийн түлхүүр ба утга нь оролтын зүсмэгээс шууд зээлнэ。
 
-Дээд түвшний [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ба [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) нь бүгд энэ синтаксийн давхаргад суурилсан。
+Дээд түвшний [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) болон [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) бүгд энэ синтаксийн давхаргад суурилдаг.
 
 ## Хэрэглээ
 
-Жишээ кодыг [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)-ээс үзнэ үү。
+Демо кодыг [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) -д үзнэ үү.
 
 Ажиллуулах команд：`cargo run -p nt_syntax --example parse`
 

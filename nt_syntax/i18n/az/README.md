@@ -6,11 +6,11 @@
 
 Tək sətirli açarlar və dəyərlər birbaşa giriş diliminə istinad edir.
 
-Yuxarı qatdakı [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) və [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) hamısı bu sintaksis qatına əsaslanır.
+Üst səviyyədəki [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) və [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) modullarının hamısı bu sintaksis qatına əsaslanır.
 
 ## İstifadə
 
-Demo kodu [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)-də verilib.
+Nümunə kodu [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) faylında yerləşir.
 
 İşə salma əmri: `cargo run -p nt_syntax --example parse`
 

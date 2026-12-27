@@ -4,13 +4,13 @@
 
 عند التكامل مع منظومة [serde](https://serde.rs)، فإن بناء شجرة وسيطة أولاً ثم التحويل يضيف كلفة تخصيص على الكومة ونسخ.
 
-`serde_nt` يوفر إلغاء تسلسل وتسلسلاً متدفقًا اعتمادًا على [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+توفر `serde_nt` التسلسل والتسلسل العكسي بشكل تدفقي بناءً على [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 يدعم إلغاء التسلسل الاقتراض دون نسخ لكل من `&str` و`Cow<str>`؛ وتُعيَّن قيم الأوراق النصية إلى أعداد وقيم منطقية ومحارف وتعدادات.
 
 ## الاستخدام
 
-راجع الكود التوضيحي في [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+انظر الكود التوضيحي في [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 أمر التشغيل:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ fn main() -> serde_nt::Result<()> {
 
 ## الأداء
 
-قياس [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) الفعلي:200 قاموسًا متداخلًا، `aarch64`، `--profile bench`، زمن كل عملية وعدد تخصيصات الكومة.
+قياسات فعلية لـ[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 قاموس متداخل، `aarch64`، `--profile bench`، الوقت المستغرق وعدد تخصيصات الكدية لكل عملية.
 
 | العملية                 | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | عدد مرات التخصيص |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

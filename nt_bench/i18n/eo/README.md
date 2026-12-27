@@ -2,7 +2,7 @@
 
 Kiam oni taksas analizilojn kaj serialigajn bibliotekojn, nur mezuri la plenumdaŭron ne povas reflekti la memorpremon kaŭzitan de amasalokado.
 
-`nt_bench` provizas komparan mezurbenkon por [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) kaj [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` provizas komparan etalon por [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) kaj [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Kun [`nested-text`](https://docs.rs/nested-text) kiel referenco, samtempe mezuri la averaĝan plenumdaŭron kaj la nombron de amasalokoj por ĉiu operacio.
 

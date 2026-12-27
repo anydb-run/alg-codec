@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Полный рабочий пример см. в [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Полный рабочий код см. в [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

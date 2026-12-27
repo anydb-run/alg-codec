@@ -4,13 +4,13 @@
 
 Integrējoties ar [serde](https://serde.rs) ekosistēmu, vispirms izveidot starpkoku un pēc tam pārveidot palielina kaudzes alokācijas un kopēšanas izmaksas.
 
-`serde_nt`, pamatojoties uz [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), nodrošina straumējošu deserializāciju un serializāciju.
+`serde_nt` pamatojoties uz [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) nodrošina straumes dešerializāciju un serializāciju.
 
 Deserializācija atbalsta bez kopēšanas aizņemšanos no `&str` un `Cow<str>`, lapu vērtības tiek kartētas no virknēm uz skaitļiem, loģiskajām vērtībām, rakstzīmēm un enumerācijām.
 
 ## Lietošana
 
-Demonstrācijas kods atrodams [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Demo kodu skatīt [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Palaidēšanas komanda:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Teksts ir burtiski identisks oficiālajai implementācijai, piem., `invalid inde
 
 ## Veiktspēja
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) faktiskie mērījumi: 200 ligzdotas vārdnīcas, `aarch64`, `--profile bench`, katras operācijas izpildes laiks un kaudzes alokāciju skaits.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) reālie testi: 200 ieliktas vārdnīcas, `aarch64`, `--profile bench` — katras darbības ilgums un kaudzes allokāciju skaits.
 
 | Darbība                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Allokāciju skaits |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

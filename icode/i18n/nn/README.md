@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Fullt køyrbart kodedøme finnast i [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Komplett, køyrbar kode finst i [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

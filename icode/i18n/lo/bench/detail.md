@@ -1,4 +1,4 @@
-ສະກິບປ໌ເມີນຫຍາບເບິ່ງໄດ້ທີ່ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), ໃຊ້ພາລາມິເຕີການແກ້ໄຂ `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), ເວີຊັນທີ່ໃຊ້ທຽບທຽມຄື `bitcode 0.6.9`:
+ເບິ່ງສະກຣິບປະເມີນໄດ້ທີ່ [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), ໃຊ້ພາລາມິເຕີການແກ້ໄຂ `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), ເວີຊັນທີ່ໃຊ້ທຽບທຽມຄື `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

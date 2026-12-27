@@ -2,7 +2,7 @@
 
 Під час оцінювання парсерів і бібліотек серіалізації вимірювання лише часу виконання не відображає тиску на пам'ять, спричиненого виділенням у купі.
 
-`nt_bench` надає порівняльний бенчмарк для [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) та [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` — це порівняльний еталон для [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) та [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Беручи [`nested-text`](https://docs.rs/nested-text) за базовий рівень, одночасно вимірюють середній час виконання та кількість виділень у купі на одну операцію.
 

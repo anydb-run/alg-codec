@@ -6,11 +6,11 @@
 
 تُستعار المفاتيح والقيم أحادية السطر مباشرةً من شريحة الإدخال.
 
-تعتمد الطبقات العليا [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) و[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) و[`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) جميعها على طبقة الصياغة هذه.
+الطبقات العليا [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) و[`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) و[`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) جميعها مبنية على طبقة الصياغة هذه.
 
 ## الاستخدام
 
-انظر إلى كود العرض في [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+يمكن الاطلاع على الكود التوضيحي في [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 أمر التشغيل: `cargo run -p nt_syntax --example parse`
 

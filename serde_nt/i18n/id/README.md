@@ -4,13 +4,13 @@
 
 Saat terhubung dengan ekosistem [serde](https://serde.rs), membangun pohon perantara terlebih dahulu lalu mengonversi akan menambah overhead alokasi heap dan penyalinan.
 
-`serde_nt` berdasarkan [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) menyediakan deserialisasi dan serialisasi streaming.
+`serde_nt` menyediakan deserialisasi dan serialisasi berbasis aliran berdasarkan [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserialisasi mendukung peminjaman zero-copy `&str` dan `Cow<str>`, nilai daun dipetakan sebagai string ke angka, boolean, karakter, dan enum.
 
 ## Penggunaan
 
-Kode demo lihat [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Kode contoh dapat dilihat di [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Perintah menjalankan: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Ketidakcocokan tipe pada `from_str` dan `from_value` dikategorikan sebagai `Erro
 
 ## Performa
 
-Pengukuran [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 kamus bersarang, `aarch64`, `--profile bench`, waktu per operasi dan jumlah alokasi heap.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) pengujian langsung: 200 kamus bersarang, `aarch64`, `--profile bench`, waktu per operasi dan jumlah alokasi heap.
 
 | Operasi                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Jumlah alokasi  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

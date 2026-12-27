@@ -4,13 +4,13 @@
 
 Wakati wa kuunganisha na mfumo wa [serde](https://serde.rs), kuunda mti wa kati kwanza kisha kubadilisha huongeza gharama za ugawaji wa heap na kunakili.
 
-`serde_nt` inategemea [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) kutoa deserialization na serialization ya mtiririko.
+`serde_nt` inatoa deserialization na serialization za mtiririko kwa kutegemea [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserialization inaunga mkono ukopaji bila kunakili wa `&str` na `Cow<str>`; thamani za majani hupangwa kutoka kwenye kamba kuwa nambari, boolean, herufi na enum.
 
 ## Matumizi
 
-Msimbo wa onyesho upo kwenye [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Kodi ya mfano iko katika [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Amri ya kuendesha:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Kutolingana kwa aina katika `from_str` na `from_value` huwekwa kama `Error::Msg`
 
 ## Utendaji
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) imepima: kamusi 200 zenye viota, `aarch64`, `--profile bench`; muda wa kila operesheni na idadi ya ugawaji wa heap.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) jaribio la uhalisia: dikshinari 200 zilizofungamanishwa, `aarch64`, `--profile bench`, muda wa operesheni kila moja na idadi ya ugawaji wa heap.
 
 | Operesheni                         | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Idadi ya ugawaji wa kumbukumbu |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

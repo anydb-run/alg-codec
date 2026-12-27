@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Ο πλήρης, εκτελέσιμος κώδικας βρίσκεται στο [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Ο πλήρως λειτουργικός κώδικας βρίσκεται στο [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

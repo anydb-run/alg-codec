@@ -4,13 +4,13 @@
 
 A [serde](https://serde.rs) ökoszisztémával való integrációnál a köztes fa előzetes felépítése, majd átalakítása növeli a heap-allokáció és a másolás költségét.
 
-A `serde_nt` a [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) alapján streamelő deszerializálást és szerializálást biztosít.
+A `serde_nt` a [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) alapján streaming deszerializálást és szerializálást biztosít.
 
 A deszerializálás zero-copy kölcsönzést támogat `&str` és `Cow<str>` típusokkal; a levélértékeket szövegként képezi le számokra, logikai értékekre, karakterekre és enumokra.
 
 ## Használat
 
-A demókód itt található: [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+A demókód: [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Futtatási parancs: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ A `from_str` és `from_value` típuseltérései `Error::Msg` kategóriába esnek
 
 ## Teljesítmény
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) mérés: 200 beágyazott szótár, `aarch64`, `--profile bench`, műveletenkénti futási idő és heap-allokációk száma.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) mérései: 200 beágyazott szótár, `aarch64`, `--profile bench`, műveletenkénti időigény és heap-allocációk száma.
 
 | Művelet                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Helyfoglalások száma |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

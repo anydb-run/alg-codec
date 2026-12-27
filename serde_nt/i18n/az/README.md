@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ekosistemi ilə inteqrasiya edərkən əvvəlcə aralıq ağac qurub sonra çevirmək heap ayırması və kopyalama xərclərini artırır。
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) əsasında axın əsaslı deserializasiya və serializasiya təqdim edir。
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) əsasən axınvari deserializasiya və serializasiya imkanı təqdim edir.
 
 Deserializasiya `&str` və `Cow<str>` üçün sıfır kopyalama ilə borc almağı dəstəkləyir; yarpaq dəyərləri sətir kimi rəqəm, boolean, simvol və enum-lara map edilir。
 
 ## İstifadə
 
-Demo kod üçün [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)-ə baxın。
+Nümayiş kodu üçün [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) faylına baxın.
 
 İşə salma əmri: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Mesajlar rəsmi implementasiya ilə hərf-hərf uyğundur, məsələn `invalid i
 
 ## Performans
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) real ölçmə: 200 daxili lüğət, `aarch64`, `--profile bench`, hər əməliyyatın vaxtı və heap ayırma sayı。
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) real ölçmə: 200 qatlı lüğət, `aarch64`, `--profile bench`, hər əməliyyatın müddəti və yığın aloqasiyası sayı.
 
 | Əməliyyat               | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Təyinat sayı    |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

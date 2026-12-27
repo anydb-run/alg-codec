@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-სრული, გასაშლადი კოდი ხელმისაწვდომია [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)-ში.
+სრულად გამოსაყენებელი კოდი ნახეთ [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

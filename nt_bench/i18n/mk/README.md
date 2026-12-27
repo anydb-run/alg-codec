@@ -2,7 +2,7 @@
 
 При оценување на парсери и библиотеки за серијализација, мерењето само на времетраењето не го одразува притисокот врз меморијата што го создава распределбата на heap.
 
-`nt_bench` обезбедува споредбен бенчмарк за [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)。
+`nt_bench` служи како реперна вредност за споредба меѓу [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Со [`nested-text`](https://docs.rs/nested-text) како основна линија, истовремено се мерат просечното времетраење и бројот на распределби на heap по операција。
 

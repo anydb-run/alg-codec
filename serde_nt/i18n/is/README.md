@@ -4,13 +4,13 @@
 
 Þegar tengt er við [serde](https://serde.rs) kerfið, veldur fyrst uppbygging miðlægja gildaviðurskeytis og síðan umbreyting auknum hvölsbúnað og afritun.
 
-`serde_nt` byggir á [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) og veitir straumatlega frumgögnun og gögnun.
+`serde_nt` byggist á [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) og býður upp á streymis­endurraðun og streymis­raðun.
 
 Frumgögnun styður zero-copy lán af `&str` og `Cow<str>`, jaðargildi eru kortuð sem strengir í tölur, boole-gildi, stafir og teljarar.
 
 ## Notkun
 
-Sýniskóði er í [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Sýnikódi er að finna í [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Keyrsluskipur: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Tegundarsamræmisvillur í `from_str` og `from_value` eru flokkaðar sem `Error:
 
 ## Afköst
 
-Raunmælir [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 gímlig vísir, `aarch64`, `--profile bench`, tími og hvölsbúnaðarmun hverju ferli.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) — raunmælingar: 200 flækja­orðabækur, `aarch64`, `--profile bench`, tími fyrir hverja aðgerð og fjöldi hólfs­úthlutanir.
 
 | Aðgerð                  | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Fjöldi minniseyðsla |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

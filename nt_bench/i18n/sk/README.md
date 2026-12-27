@@ -2,7 +2,7 @@
 
 Pri hodnotení parserov a serializačných knižníc samotné meranie času nedokáže odrážať pamäťový tlak spôsobený alokáciami na halde.
 
-`nt_bench` poskytuje porovnávací benchmark pre [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` slúži ako referenčný rámec pre [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Ako základ sa používa [`nested-text`](https://docs.rs/nested-text), pričom sa súčasne meria priemerný čas a počet alokácií na halde na jednu operáciu.
 

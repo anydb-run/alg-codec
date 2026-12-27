@@ -2,7 +2,7 @@
 
 При оценяване на парсери и библиотеки за сериализация, самото измерване на времето не отразява натиска върху паметта, предизвикан от разпределенията в хийпа.
 
-`nt_bench` предоставя сравнителен бенчмарк за [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` предоставя референтен тест за сравнение между [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 С [`nested-text`](https://docs.rs/nested-text) като базова линия се измерват едновременно средното време и броят на разпределенията в хийпа за всяка операция.
 

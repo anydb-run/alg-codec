@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ഏകോപന പരിണാമവുമായി സമാകാലിക്കിക്കുമ്പോൾ, മധ്യ ഇടനില വൃക്ഷം നിർമ്മിച്ച് പരിവർത്തനം ചെയ്യുന്നത് ഹീപ്പ് അലോക്കേഷനും കോപ്പി ചെലവും വർദ്ധിപ്പിക്കുന്നു.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) അടിസ്ഥാനമാക്കി സ്റ്റിമിംഗ് ഡിസീരിലൈസേഷനും സീരിലൈസേഷനും നൽകുന്നു.
+`serde_nt` എന്നത് [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) അടിസ്ഥാനമാക്കി സ്ട്രീമിംഗ് ഡീസീരിയലൈസേഷനും സീരിയലൈസേഷനും നൽകുന്നു.
 
 ഡിസീരിലൈസേഷൻ പൂജ്യം-കോപ്പി ബോറോ `&str` ഉം `Cow<str>` ഉം പിന്തുണയ്ക്കുന്നു; ഇല നിലകൾ സ്ട്രിംഗായി നമ്പറുകളിലേക്കും ബൂലിയനിലേക്കും കറക്ടറിൽേക്കും എനിംഗിലേക്കും മാപ്പ് ചെയ്യുന്നു.
 
 ## ഉപയോഗം
 
-പ്രദർശിപ്പിക്കൽ കോഡ് [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ലിൽ കാണുക.
+ഡെമോ കോഡ് [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ലിങ്കിൽ കാണാം.
 
 റൺ ചെയ്യാൻ: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText ന് സ്കീം പരിമിതികൾ ഇല്ല; ഗ�
 
 ## പ്രകടനം
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) യഥാർത്ഥ ടെസ്റ്റ്: 200 നെസ്റ്റ്ഡ് ഡിക്ടററികൾ, `aarch64`, `--profile bench`, ഓപ്പറേഷൻ സമയവും ഹീപ്പ് അലോക്കേഷൻ എണ്ണവും.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) യഥാർത്ഥ ടെസ്റ്റ്: 200 നെസ്റ്റഡ് ഡിക്ഷണറികൾ, `aarch64`, `--profile bench`, ഓരോ ഓപ്പറേഷന്റെയും സമയവും ഹീപ്പ് അലോകേഷൻ എണ്ണവും.
 
 | പ്രവർത്തനം                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | അലോക്കേഷൻ എണ്ണം |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

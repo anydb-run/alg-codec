@@ -2,7 +2,7 @@
 
 Įvertinant parserius ir serijavimo bibliotekas, vien laiko matavimas neatspindi atminties spaudimo, kurį sukelia kėlinio priskyrimai.
 
-`nt_bench` pateikia palyginamąjį etaloninį testą [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ir [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` yra [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ir [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) palyginimo etalonas.
 
 Naudojant [`nested-text`](https://docs.rs/nested-text) kaip bazę, vienu metu matuojamas vidutinis laiko intervalas ir kėlinio priskyrimų skaičius per operaciją.
 

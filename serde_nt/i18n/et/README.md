@@ -4,13 +4,13 @@
 
 Kui integreerida [serde](https://serde.rs) ökosüsteemiga, suurendab vahepuu ehitamine enne teisendamist hunnieralduste ja kopeerimise kulu.
 
-`serde_nt` pakub [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)-il põhinevat voogavat deserialiseerimist ja serialiseerimist.
+`serde_nt` pakub [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) põhjal voogedastatavat deserialiseerimist ja serialiseerimist.
 
 Deserialiseerimine toetab nullkopeerivat `&str` ja `Cow<str>` laenamist; lehtväärtused kaardistatakse stringidest numbriteks, tõeväärtusteks, tähemärkideks ja enumiteks.
 
 ## Kasutamine
 
-Näidiskood on failis [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Näitekoodi leiate failist [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Käivituskäsk: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Teated on ametliku teostusega sõna-sõnalt identsed, näiteks `invalid indentat
 
 ## Jõudlus
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) mõõdetud: 200 pesastatud sõnastikku, `aarch64`, `--profile bench`, aeg operatsiooni kohta ja hunnieralduste arv.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) praktiline mõõdetus: 200 pesastatud sõnastikku, `aarch64`, `--profile bench` – iga operatsiooni kestus ja mälukope eraldiste arv.
 
 | Toiming                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Allokeerimiste arv |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

@@ -6,11 +6,11 @@ Apabila memparse [NestedText](https://nestedtext.org), pemisahan tokenisasi leks
 
 Kunci dan nilai baris tunggal secara langsung meminjam kepingan input.
 
-Lapisan atas [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) dan [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) semuanya berdasarkan lapisan sintaks ini.
+Lapisan atas [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) dan [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) semuanya berasaskan lapisan sintaks ini.
 
 ## Penggunaan
 
-Rujukan kod demonstrasi dalam [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Kod demonstrasi boleh dilihat dalam [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Perintah laksanakan: `cargo run -p nt_syntax --example parse`
 

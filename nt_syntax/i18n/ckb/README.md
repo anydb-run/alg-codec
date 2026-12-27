@@ -6,11 +6,11 @@
 
 کلیل و بەهای هێڵی تاک بە ڕاستەوخۆ لە بڕگەی ئینپووت قەرز دەگرن.
 
-چینەکانی سەرەوەی [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) و [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) هەموویان لەسەر ئەم چینی ڕێزمانە بنیاد نراون.
+لە لایەنی سەرەوە، [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) و [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) هەموویان لەسەر ئەم چینی ڕستەسازییە بنەڕەت دەکەن.
 
 ## بەکارهێنان
 
-کۆدی نمایش ببینە لە [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+کۆدی نموونە لە [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) ببینە.
 
 فەرمانی جێبەجێکردن: `cargo run -p nt_syntax --example parse`
 

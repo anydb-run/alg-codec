@@ -1,4 +1,4 @@
-मूल्यांकन स्क्रिप्टसाठी [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) पाहा, `profile.bench` संकलन पॅरामीटर (`opt-level = 3, lto = "fat", codegen-units = 1`) वापरून `bitcode 0.6.9` आवृत्तीशी तुलना केली आहे:
+मूल्यांकन स्क्रिप्टसाठी [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) पाहा. `profile.bench` कंपाइलेशन पॅरामीटर्स (`opt-level = 3, lto = "fat", codegen-units = 1`) वापरून `bitcode 0.6.9` आवृत्तीशी तुलना केली आहे:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

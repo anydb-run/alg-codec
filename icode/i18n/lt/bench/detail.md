@@ -1,4 +1,4 @@
-Vertinimo skriptą rasite [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), taikant `profile.bench` kompiliavimo parametrus (`opt-level = 3, lto = "fat", codegen-units = 1`); palyginimui naudojama `bitcode 0.6.9` versija:
+Vertinimo scenarijus pateiktas [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), naudojami `profile.bench` kompiliavimo parametrai (`opt-level = 3, lto = "fat", codegen-units = 1`), palyginimui naudojama versija `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

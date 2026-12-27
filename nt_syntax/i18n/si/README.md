@@ -6,11 +6,11 @@
 
 තනි-පේළි යතුරු සහ අගයන් සියල්ලම ඍජුවම input slices වලින් borrow කරයි.
 
-ඉහළ ස්තරයේ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) සහ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) මෙම ව්‍යාකරණ ස්තරය මත පදනම් වේ.
+ඉහළ ස්තරයේ ඇති [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) සහ [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) සියල්ලම මෙම වාක්‍ය විද්‍යා ස්තරය මත පදනම් වේ.
 
 ## භාවිතය
 
-නිදර්ශන කේතය [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) බලන්න.
+ප්‍රදර්ශන කේතය සඳහා [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) බලන්න.
 
 ධාවන විධානය:`cargo run -p nt_syntax --example parse`
 

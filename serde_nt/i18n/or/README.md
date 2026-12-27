@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ଇକୋସିଷ୍ଟମ୍ ସହିତ ସଂଯୋଗ କରିବାବେଳେ, ପ୍ରଥମେ ମଧ୍ୟବର୍ତ୍ତୀ ଟ୍ରି ନିର୍ମାଣ କରି ପରେ ରୂପାନ୍ତର କରିବା ହିପ୍ ଆଲୋକେସନ୍ ଏବଂ କପି ଖର୍ଚ୍ଚ ବଢ଼ାଏ।
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ଉପରେ ଆଧାରିତ ହୋଇ ଷ୍ଟ୍ରିମିଂ ଡିସେରିଆଲାଇଜେସନ୍ ଏବଂ ସିରିଆଲାଇଜେସନ୍ ପ୍ରଦାନ କରେ।
+`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ଉପରେ ଆଧାରିତ ଭାବରେ ଷ୍ଟ୍ରିମିଂ ଡିସିରିଆଲାଇଜେସନ୍ ଓ ସିରିଆଲାଇଜେସନ୍ ପ୍ରଦାନ କରେ।
 
 ଡିସେରିଆଲାଇଜେସନ୍ `&str` ଏବଂ `Cow<str>` ର ଶୂନ୍ୟ-କପି ବରୋକୁ ସମର୍ଥନ କରେ, ପତ୍ର ମୂଲ୍ୟଗୁଡ଼ିକ ଷ୍ଟ୍ରିଂ ଅନୁସାରେ ସଂଖ୍ୟା, ବୁଲିଆନ୍, ଅକ୍ଷର ଏବଂ ଏନମ୍ ଭାବରେ ମ୍ୟାପ୍ ହୁଏ।
 
 ## ବ୍ୟବହାର
 
-ଡେମୋ କୋଡ୍ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ରେ ଦେଖନ୍ତୁ।
+ଉଦାହରଣ କୋଡ୍ ପାଇଁ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) ଦେଖନ୍ତୁ।
 
 ଚଲାଇବା ନିର୍ଦ୍ଦେଶ: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText ର କୌଣସି ସ୍କିମା ବାଧ୍ୟତା ନା�
 
 ## କାର୍ଯ୍ୟକ୍ଷମତା
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ପରୀକ୍ଷଣ: 200 ଟି ନେଷ୍ଟେଡ୍ ଡିକ୍ସିନାରୀ, `aarch64`, `--profile bench`, ପ୍ରତ୍ୟେକ ଅପରେସନର ସମୟ ଏବଂ ହିପ୍ ଆଲୋକେସନ୍ ସଂଖ୍ୟା।
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ପ୍ରମାଣିକ ପରୀକ୍ଷା: 200 ଟି ନେଷ୍ଟେଡ୍ ଡିକ୍ସନାରୀ, `aarch64`, `--profile bench`—ପ୍ରତି ଅପରେସନ୍‌ରେ ଲାଗୁଥିବା ସମୟ ଓ ହିପ୍ ଆଲୋକେସନ୍ ସଂଖ୍ୟା।
 
 | କାର୍ଯ୍ୟ                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ଆଲୋକେସନ୍ ସଂଖ୍ୟା |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

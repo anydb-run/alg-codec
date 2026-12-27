@@ -10,7 +10,7 @@
 
 ## Использование
 
-Демонстрационный код см. в [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Пример кода см. в [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Команда запуска: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ fn main() -> serde_nt::Result<()> {
 
 ## Производительность
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) на практике: 200 вложенных словарей, `aarch64`, `--profile bench`; время на операцию и число аллокаций в куче.
+Бенчмарк [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 вложенных словарей, `aarch64`, `--profile bench`, время каждой операции и число выделений в куче.
 
 | Операция                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Число аллокаций |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

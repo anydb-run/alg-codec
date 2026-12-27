@@ -4,7 +4,7 @@
 
 [serde](https://serde.rs) ekosistemarekin integratzean, tarteko zuhaitza eraiki eta gero bihurtzeak heap esleipen eta kopiatze kostuak gehitzen ditu.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) oinarri hartuta fluxu bidezko deserializazioa eta serializazioa eskaintzen ditu.
+`serde_nt`-ek [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) oinarritzat hartuta, fluxuko desserializazioa eta serializazioa eskaintzen ditu.
 
 Deserializazioak zero-kopia maileguan hartzea onartzen du `&str` eta `Cow<str>`-rekin, hosto-balioak kate gisa mapatzen dira zenbaki, boolear, karaktere eta enumetara.
 
@@ -101,7 +101,7 @@ Mezuak ofizialarekin hitzez hitz bat datoz, adibidez `invalid indentation.`, `du
 
 ## Errendimendua
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) neurketak: 200 hiztegi habiaratu, `aarch64`, `--profile bench`, eragiketa bakoitzeko denbora eta heap esleipen-kopurua.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) tresnaren proba errealak: 200 hiztegi nestkatu, `aarch64` arkitektura, `--profile bench` aukera, operazio bakoitzaren iraupena eta heap esleipen kopurua.
 
 | Eragiketa                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Banaketa-kopurua |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

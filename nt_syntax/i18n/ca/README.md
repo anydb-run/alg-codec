@@ -6,7 +6,7 @@ nt_syntax completa en una sola passada d'escaneig la validació sintàctica, l'a
 
 Les claus i els valors d'una sola línia manllevan directament la slice d'entrada.
 
-Les capes superiors [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) i [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) es basen en aquesta capa sintàctica.
+Les capes superiors [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) i [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) es basen totes en aquesta capa de sintaxi.
 
 ## Ús
 

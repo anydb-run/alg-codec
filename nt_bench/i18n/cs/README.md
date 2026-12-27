@@ -2,7 +2,7 @@
 
 Při hodnocení analyzérů a knihoven pro serializaci měření pouze času neodráží zátěž paměti způsobenou alokacemi v kódu (heapu).
 
-`nt_bench` poskytuje srovací benchmark pro [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` poskytuje srovnávací benchmark pro [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 S referenčním bodem [`nested-text`](https://docs.rs/nested-text) se současně měří průměrný čas i počet alokací v kódu (heapu) na každou operaci.
 

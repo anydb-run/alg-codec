@@ -2,7 +2,7 @@
 
 Bij het evalueren van parsers en serialisatiebibliotheken is alleen de doorlooptijd niet voldoende om de geheugendruk van heapallocaties weer te geven.
 
-`nt_bench` biedt een referentiebenchmark voor [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) en [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` biedt een vergelijkingsbenchmark voor [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) en [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Met [`nested-text`](https://docs.rs/nested-text) als referentie worden de gemiddelde doorlooptijd en het aantal heapallocaties per bewerking tegelijk gemeten.
 

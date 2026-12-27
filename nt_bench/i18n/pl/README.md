@@ -2,7 +2,7 @@
 
 Przy ocenie parserów i bibliotek serializacji sam pomiar czasu nie odzwierciedla presji pamięciowej wynikającej z alokacji w stercie.
 
-`nt_bench` dostarcza benchmark porównawczy dla [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` stanowi benchmark porównawczy dla [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) oraz [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Biorąc [`nested-text`](https://docs.rs/nested-text) jako linię bazową, jednocześnie mierzy średni czas wykonania oraz liczbę alokacji w stercie na operację.
 

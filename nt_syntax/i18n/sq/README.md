@@ -6,11 +6,11 @@ Kur analizohet [NestedText](https://nestedtext.org), ndarja leksikore, verifikim
 
 Çelësat dhe vlerat njërreshtësh huazohen drejtpërdrejt nga prerja e hyrjes.
 
-Shtresat e sipërme [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) dhe [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) bazohen të gjitha në këtë shtresë sintakse.
+Komponentët e shtresës së lartë [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) dhe [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) bazohen të gjitha mbi këtë shtresë sintaksore.
 
 ## Përdorimi
 
-Kodi demonstrues shihet në [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Kodi demonstrativ ndodhet te [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Komanda për ekzekutim: `cargo run -p nt_syntax --example parse`
 

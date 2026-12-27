@@ -2,7 +2,7 @@
 
 Kapag sinusuri ang mga parser at serialization library, ang pagbilang lamang ng tagal ay hindi nagpapakita ng pressure sa memorya na dulot ng heap allocation.
 
-Nagbibigay ang `nt_bench` ng comparative benchmark para sa [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) at [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+Ang `nt_bench` ay nagsisilbing pambaguhang benchmark para sa [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) at [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Gamit ang [`nested-text`](https://docs.rs/nested-text) bilang baseline, sabay na sinusukat ang average na tagal at bilang ng heap allocation sa bawat operasyon.
 

@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Msimbo kamili unaoweza kutekelezwa unapatikana katika [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Mfano kamili unaoweza kutekelezwa unapatikana katika [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

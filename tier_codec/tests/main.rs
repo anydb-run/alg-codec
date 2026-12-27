@@ -1,7 +1,9 @@
+use std::thread;
+
 use tier_codec::{
-  CodecError, CodecKind, DecodeDict, DefaultCodecPolicy, FRAME_FLAG_HAS_DICT_ID, LocalTierCodec,
-  PreparedDict, TierProfile, pack_crc_frame, probe_entropy, unpack_crc_frame,
-  with_local_tier_codec,
+  CodecError, CodecKind, DEFAULT_SCRATCH_RETAIN_BYTES, DecodeDict, DefaultCodecPolicy,
+  FRAME_FLAG_HAS_DICT_ID, LocalTierCodec, PreparedDict, TierProfile, pack_crc_frame, probe_entropy,
+  unpack_crc_frame, with_local_tier_codec,
 };
 
 fn lcg_random(len: usize) -> Vec<u8> {
@@ -589,6 +591,33 @@ fn test_crc32(data: &[u8]) -> u32 {
     }
   }
   !crc
+}
+
+#[test]
+fn thread_local_codec_reuse_and_teardown() {
+  thread::scope(|scope| {
+    for limit in [1024, 2048, 4096, 8192] {
+      scope.spawn(move || {
+        with_local_tier_codec(|codec| {
+          assert_eq!(codec.scratch_retain_bytes(), DEFAULT_SCRATCH_RETAIN_BYTES);
+          codec.set_scratch_retain_bytes(limit);
+          Ok(())
+        })
+        .unwrap();
+
+        let payload = vec![b'x'; limit];
+        let policy = DefaultCodecPolicy::new();
+        let frame = pack_crc_frame(&[], TierProfile::Hot, &payload, &policy, test_crc32).unwrap();
+        assert_eq!(frame[0], CodecKind::Lz4Fast.tag());
+        assert_eq!(
+          unpack_crc_frame(&[], &frame, limit, test_crc32).unwrap(),
+          payload
+        );
+        let retained = with_local_tier_codec(|codec| Ok(codec.scratch_retain_bytes())).unwrap();
+        assert_eq!(retained, limit);
+      });
+    }
+  });
 }
 
 #[test]

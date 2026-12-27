@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Täielikult käivitatava kood leiate [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Terviklikult töötava koodi leiate [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) failist.
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -16,7 +16,8 @@ pub const CODEC_TAG_MASK: u8 = 0x07;
 pub const FRAME_FLAG_HAS_DICT_ID: u8 = 1 << 3;
 
 thread_local! {
-  static LOCAL_TIER_CODEC: RefCell<Option<LocalTierCodec>> = const { RefCell::new(None) };
+  // Keep the 64-byte-aligned LZ4 table off native TLS, including during thread teardown.
+  static LOCAL_TIER_CODEC: RefCell<Option<Box<LocalTierCodec>>> = const { RefCell::new(None) };
 }
 
 /// Runs `f` with the thread-local [`LocalTierCodec`], failing explicitly with
@@ -29,7 +30,7 @@ pub fn with_local_tier_codec<R>(
       let mut slot = cell.try_borrow_mut().map_err(|_| CodecError::CodecBusy)?;
       let codec = match slot.as_mut() {
         Some(codec) => codec,
-        None => slot.insert(LocalTierCodec::new()?),
+        None => slot.insert(Box::new(LocalTierCodec::new()?)),
       };
       f(codec)
     })

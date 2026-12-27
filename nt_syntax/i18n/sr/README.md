@@ -6,11 +6,11 @@
 
 Једнолинијски кључеви и вредности директно позајмљују исечак улаза.
 
-Виши слојеви [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) и [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) засновани су на овом синтаксном слоју.
+Виши слоjevi [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) i [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) zasnovani su na ovom sintaksičkom sloju.
 
 ## Коришћење
 
-Демонстрациони код је у [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Primer koda pogledajte u [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Команда за покретање: `cargo run -p nt_syntax --example parse`
 

@@ -2,7 +2,7 @@
 
 При оценивању парсера и библиотека за серијализацију, само мерење времена не одражава притисак куп меморије који узрокују алокације.
 
-`nt_bench` пружа упоредни бечмарк за [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` služi kao referentna baza za poređenje [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Користећи [`nested-text`](https://docs.rs/nested-text) као референцу, синхроно се мере просечно време и број алокација на купу по операцији.
 

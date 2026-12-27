@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Ang kumpletong code na maaaring patakbuhin ay makikita sa [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Ang kumpleto at tumatakbong code ay makikita sa [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

@@ -2,7 +2,7 @@
 
 පාර්සර සහ අනුක්රමණ පුස්තකාල ඇගයීමේදී, කාලය පමණක් ගණන් කිරීමෙන් හීප් වෙන් කිරීම් නිසා ඇතිවන මතක පීඩනය පිළිබිඹු නොවේ.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) සහ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) සඳහා සංසන්දනාත්මක මිනුම් සපයයි.
+`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) සහ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) සඳහා සංසන්දනා මිනුම් පදනමක් සපයයි.
 
 [`nested-text`](https://docs.rs/nested-text) මූලික රේඛාව ලෙස භාවිතා කර, සාමාන්ය කාලය සහ එක් මෙහෙයුමකට හීප් වෙන් කිරීම් ගණන එකවර මනින්න.
 

@@ -4,7 +4,7 @@
 
 Lors de l'intégration avec l'écosystème [serde](https://serde.rs), construire d'abord une arborescence intermédiaire puis effectuer la conversion augmente les allocations sur le tas et les surcoûts de copie.
 
-`serde_nt` s'appuie sur [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) pour fournir une désérialisation et une sérialisation en flux.
+`serde_nt` fournit une désérialisation et une sérialisation en flux continu basées sur [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 La désérialisation prend en charge l'emprunt sans copie de `&str` et `Cow<str>` ; les valeurs feuilles sont mappées depuis des chaînes vers les nombres, les booléens, les caractères et les énumérations.
 
@@ -101,7 +101,7 @@ Les incompatibilités de type de `from_str` et `from_value` sont classées comme
 
 ## Performances
 
-Mesures de [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) : 200 dictionnaires imbriqués, `aarch64`, `--profile bench`, temps et nombre d'allocations sur le tas par opération.
+Test réel avec [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) : 200 dictionnaires imbriqués, `aarch64`, `--profile bench` ; temps par opération et nombre d'allocations sur le tas.
 
 | Opération                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Nombre d'allocations |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

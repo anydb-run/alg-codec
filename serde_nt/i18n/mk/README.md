@@ -4,13 +4,13 @@
 
 Кога се поврзува со [serde](https://serde.rs) екосистемот, прво конструирање интермедијарно дрво, а потоа конвертирање, додава надолбени алокации и копии.
 
-`serde_nt` се базира на [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и нуди стриминг десеријализација и серијализација.
+`serde_nt` се заснова врз [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) и овозможува стриминг десеријализација и серијализација.
 
 Десеријализацијата поддржува нула-копија позајмување `&str` и `Cow<str>`, а листовите вредности се мапираат од низови во бројки, булевски, карактери и ениуми.
 
 ## Употреба
 
-Демонстрациска код се наоѓа во [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Примерниот код е достапен во [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Команда за извршување: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText нема ограничувања со шема, синтаксичк
 
 ## Перформанси
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) реално мери: 200 втлечени речници, `aarch64`, `--profile bench`, времетраење на секоја операција и број на надолбени алокации.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) — реално тестирање: 200 вгнездени речници, `aarch64`, `--profile bench`, со времето на секоја операција и бројот на алокации на купот
 
 | Операција                      | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Број на алокации |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

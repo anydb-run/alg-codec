@@ -6,11 +6,11 @@
 
 מפתחות וערכים בשורה יחידה משאילים ישירות את קטע הקלט.
 
-חבילות השכבה העליונה [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ו־[`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) מבוססות כולן על שכבת התחביר הזו.
+השכבות העליונות [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) ו-`[i18n_fmt_nt](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt)` נבנו כולן על שכבת התחביר הזו.
 
 ## שימוש
 
-קוד הדגמה נמצא ב־[`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+לדוגמת קוד, ראו [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 פקודת הרצה: `cargo run -p nt_syntax --example parse`
 

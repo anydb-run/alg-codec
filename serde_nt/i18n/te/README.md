@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) పర్యావరణానికి అనుసంధించేటప్పుడు, మొదట మధ్యవర్తి వృక్షాన్ని నిర్మించి తర్వాత మార్చడం హీప్ అలకరణ మరియు కాపీ ఖర్చును పెంచుతుంది.
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ఆధారంగా స్ట్రీమింగ్ డీసీరియలైజేషన్ మరియు సీరియలైజేషన్‌ను అందిస్తుంది.
+`serde_nt` అనేది [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ఆధారంగా స్ట్రీమింగ్ డీసీరియలైజేషన్ మరియు సీరియలైజేషన్‌ను అందిస్తుంది.
 
 డీసీరియలైజేషన్ జీరో-కాపీ బోరోయింగ్ `&str` మరియు `Cow<str>`‌ను మద్దతు ఇస్తుంది, పాలక విలువలు వచనంగా సంఖ్యలు, బూలియన్లు, అక్షరాలు మరియు ఎంయూమ్‌లుగా మ్యాపవడతాయి.
 
 ## ఉపయోగం
 
-డెమో కోడ్‌ను [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) చూడండి.
+డెమో కోడ్‌ను [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)లో చూడవచ్చు.
 
 అమలు కమాండ్: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText లో స్కీమా నియంత్రణలు లేవు
 
 ## పనితీరు
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) వాస్తవ పరీక్షలు: 200 పుట్లుక్ డీక్ట్‌లు, `aarch64`, `--profile bench`, ప్రతి ఆపరేషన్ పట్టించిన సమయం మరియు హీప్ అలకరణ సంఖ్య.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) బెంచ్‌మార్క్: 200 నెస్టెడ్ డిక్షనరీలు, `aarch64`, `--profile bench`; ప్రతి ఆపరేషన్‌కు పట్టే సమయం మరియు హీప్ అలాటేషన్‌ల సంఖ్య.
 
 | ఆపరేషన్                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | యాలోకనాల సంఖ్య  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

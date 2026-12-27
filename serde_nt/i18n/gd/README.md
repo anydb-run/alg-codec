@@ -4,13 +4,13 @@
 
 Nuair a nithear eadar-ghluasad le [serde](https://serde.rs), bidh togail craoibhe eadar-mheadhanaich an toiseach agus an uair sin a thionndadh a’ meudachadh cosgais riarachadh cruaiche agus lethbhreacadh.
 
-Bidh `serde_nt`, stèidhichte air [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), a’ solarachadh dì-shreathachaidh agus sreathachaidh sruthach.
+Tha `serde_nt` stèidhichte air [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) a' toirt seachad dì-shreathachadh is sreathachadh sruthach.
 
 Bidh dì-shreathachadh a’ toirt taic do bheir air iasad gun lethbhreac de `&str` agus `Cow<str>`; thèid luachan duille a mhapadh bho shreangan gu àireamhan, booleans, caractaran agus enum.
 
 ## Cleachdadh
 
-Chì thu an còd taisbeanaidh ann an [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Faic [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) airson a' chòd demo.
 
 Àithne ruith: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Thèid mì-fhreagairt sheòrsa eadar `from_str` agus `from_value` a chur fo `Err
 
 ## Coileanadh
 
-Tomhas le [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 faclair neadaichte, `aarch64`, `--profile bench`, ùine gach gnìomh agus àireamh de riarachadh cruaiche.
+Deuchainn fìor le [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 de dh'faclairean nestailte, `aarch64`, `--profile bench`, ùine gach obrachaidh agus àireamh de ghintean heap.
 
 | Obra                          | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Àireamh sgeulachan |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

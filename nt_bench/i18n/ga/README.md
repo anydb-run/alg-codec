@@ -2,7 +2,7 @@
 
 Nuair a bhfuil parlaitheoirí agus leabharlanna sraitheaithe á meast, ní thaispeanann tairseach ama amháin an straidhn cuimhne ón n-aiséad sa ghuaise.
 
-Soláthraíonn `nt_bench` bunús comhairim do [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) agus do [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+Tugann `nt_bench` eangú comparáideach do [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) agus do [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Le [`nested-text`](https://docs.rs/nested-text) mar bhunlíne, tomhais an tairseach ama meánach agus líon na n-aiséad sa ghuaise gach oibríocht ar an am céanna.
 

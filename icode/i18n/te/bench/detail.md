@@ -1,4 +1,4 @@
-మూల్యాంకన స్క్రిప్ట్‌ను [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)లో చూడండి, `profile.bench` కంపైలేషన్ పారామీటర్లను (`opt-level = 3, lto = "fat", codegen-units = 1`) ఉపయోగించి, `bitcode 0.6.9`తో పోల్చారు:
+మూల్యాంకన స్క్రిప్ట్‌ను [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)లో చూడండి; `profile.bench` కంపైలేషన్ పారామీటర్లను (`opt-level = 3, lto = "fat", codegen-units = 1`) ఉపయోగించి, `bitcode 0.6.9`తో పోల్చారు:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

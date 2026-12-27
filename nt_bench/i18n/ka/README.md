@@ -2,7 +2,7 @@
 
 პარსერისა და სერიალიზაციის ბიბლიოთეკების შეფასებისას მხოლოდ დროის გაზომვა ვერ ასახავს გროვის ალოკაციით გამოწვეულ მეხსიერების წნეხს.
 
-`nt_bench` გთავაზობთ შედარებით ბენჩმარკს [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) და [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-ისთვის.
+`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) და [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-ისთვის შედარებით სტანდარტს უზრუნველყოფს.
 
 [`nested-text`](https://docs.rs/nested-text)-ის საბაზისოდ გამოყენებით, ერთდროულად იზომება საშუალო დრო და თითო ოპერაციაზე გროვის ალოკაციების რაოდენობა.
 

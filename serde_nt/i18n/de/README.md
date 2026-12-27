@@ -4,13 +4,13 @@
 
 Beim Anbinden an das [serde](https://serde.rs)-Ökosystem führt das Erstellen eines Zwischenbaums vor der Umwandlung zu zusätzlichen Heap-Zuweisungen und Kopierkosten.
 
-`serde_nt` bietet auf Basis von [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) streamende Deserialisierung und Serialisierung.
+`serde_nt` bietet auf Basis von [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) Streaming-Deserialisierung und -Serialisierung.
 
 Die Deserialisierung unterstützt Zero-Clone-Verwendung von `&str` und `Cow<str>`; Blätterwerte werden als Strings auf Zahlen, Boolesche Werte, Zeichen und Enumerationswerte abgebildet.
 
 ## Verwendung
 
-Beispielcode siehe [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Beispielcode: [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Befehl zum Ausführen: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Typunverträglichkeiten in `from_str` und `from_value` werden als `Error::Msg` e
 
 ## Leistung
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) im Praxistest: 200 verschachtelte Wörterbücher, `aarch64`, `--profile bench`, Laufzeit und Anzahl der Heap-Zuweisungen pro Operation.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) Benchmark: 200 verschachtelte Dictionaries, `aarch64`, `--profile bench` – jeweils Laufzeit pro Operation und Anzahl der Heap-Allokationen.
 
 | Operation                        | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Allokationen    |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

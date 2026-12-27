@@ -6,11 +6,11 @@
 
 គន្លឹះ និងតម្លៃបន្ទាត់តែមួយ សុទ្ធតែខ្ចីចំណិតបញ្ចូលដោយផ្ទាល់។
 
-ស្រទាប់ខាងលើ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) និង [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) សុទ្ធតែផ្អែកលើស្រទាប់វាក្យសម្ព័ន្ធនេះ។
+កម្រិតខ្ពស់ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) និង [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) សុទ្ធតែផ្អែកលើស្រទាប់វេយ្យាករណ៍នេះ។
 
 ## ការប្រើប្រាស់
 
-កូដបង្ហាញមាននៅ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)។
+កូដបង្ហាញ សូមមើល [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)។
 
 ពាក្យបញ្ជាដំណើរការ៖`cargo run -p nt_syntax --example parse`
 

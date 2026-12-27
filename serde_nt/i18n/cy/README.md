@@ -4,13 +4,13 @@
 
 Wrth ryngwynebu â'r ecosystem [serde](https://serde.rs), mae adeiladu coeden ganolradd yn gyntaf ac yna trawsnewid yn cynyddu dyrannu ar y pentwr a chostau copïo.
 
-Mae `serde_nt`, yn seiliedig ar [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), yn darparu dadgyfresoli ffrydiol a chyfresoli.
+`serde_nt` yn seiliedig ar [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) i ddarparu anffurfiad a ffurfiad llifol.
 
 Mae dadgyfresoli'n cefnogi benthyca dim copi o `&str` a `Cow<str>`; mae gwerthoedd deilen yn cael eu mapio o linyn i rifau, Boole, nodau ac enumau.
 
 ## Defnyddio
 
-Gweler y cod enghreifftiol yn [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Gweler y cod enghraifft yn [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Gorchymyn rhedeg: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Mae anghysondeb mathau rhwng `from_str` a `from_value` yn cael ei ddosbarthu fel
 
 ## Perfformiad
 
-Mesurwyd gyda [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 o eiriaduron nythog, `aarch64`, `--profile bench`; amser pob gweithrediad a nifer y dyrannu ar y pentwr.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) wedi'i bennu: 200 o ddysgeiriadau nythol, `aarch64`, `--profile bench`, amser fesul gweithrediad a nifer yr dyraniadau heap.
 
 | Gweithred                  | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Cyfrif adrannu  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

@@ -6,7 +6,7 @@ Lors de l'analyse de [NestedText](https://nestedtext.org), le découpage lexical
 
 Les clés et valeurs sur une seule ligne empruntent directement les tranches d'entrée.
 
-Les couches supérieures [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) et [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) reposent toutes sur cette couche syntaxique.
+Les couches supérieures [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) et [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) sont toutes basées sur cette couche syntaxique.
 
 ## Utilisation
 

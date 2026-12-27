@@ -4,7 +4,7 @@
 
 Vid integration med [serde](https://serde.rs)-ekosystemet medför det extra heapallokeringar och kopieringskostnader att först bygga ett mellanträd och sedan konvertera.
 
-`serde_nt` tillhandahåller strömmande deserialisering och serialisering baserat på [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` tillhandahåller strömbaserad deserialisering och serialisering baserat på [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserialiseringen stöder nollkopieringslån av `&str` och `Cow<str>`; lövvärden mappas som strängar till tal, booleaner, tecken och enum.
 
@@ -101,7 +101,7 @@ Typmissmatchningar i `from_str` och `from_value` klassificeras som `Error::Msg` 
 
 ## Prestanda
 
-Uppmätt med [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 nästlade ordböcker, `aarch64`, `--profile bench`; tid och antal heapallokeringar per operation.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) mätning: 200 nästlade dictionaryer, `aarch64`, `--profile bench`, tid per operation och antal heap-allokeringar.
 
 | Operation               | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Antal allokeringar |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

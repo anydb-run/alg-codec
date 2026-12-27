@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Ամբողջական գործող կոդը տես [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs)։
+Ամբողջական աշխատող կոդը տեղադրված է [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) ֆայլում։
 
 ```rust
 use icode::{Buffer, decode, encode};

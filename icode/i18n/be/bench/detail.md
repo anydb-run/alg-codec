@@ -1,4 +1,4 @@
-Скрыпт ацэнкі гл. у [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), выкарыстоўваюцца параметры кампіляцыі `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), параўноўваная версія — `bitcode 0.6.9`:
+Тэставы сцэнарый паглядзіце ў [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench), выкарыстоўваюцца параметры кампіляцыі `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`), версія для параўнання — `bitcode 0.6.9`:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC з IBPB)

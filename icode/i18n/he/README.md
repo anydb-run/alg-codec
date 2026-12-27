@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-הקוד המלא והריציוני מופיע ב-[basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+קוד מלא ופעיל ניתן למצוא ב-[basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

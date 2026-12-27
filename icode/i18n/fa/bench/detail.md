@@ -1,4 +1,4 @@
-اسکریپت ارزیابی را در [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ببینید؛ از پارامترهای کامپایل `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`) استفاده شده و نسخهٔ مقایسه‌ای `bitcode 0.6.9` است:
+اسکریپت ارزیابی را در [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) ببینید. از پارامترهای کامپایل `profile.bench` (یعنی `opt-level = 3, lto = "fat", codegen-units = 1`) استفاده شده و نسخهٔ مورد مقایسه `bitcode 0.6.9` است:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

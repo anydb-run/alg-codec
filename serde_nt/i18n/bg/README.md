@@ -4,13 +4,13 @@
 
 При интеграция с екосистемата на [serde](https://serde.rs), първоначалното изграждане на междинно дърво и последващото преобразуване увеличават разходите за heap алокации и копиране.
 
-`serde_nt`, базиран на [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax), предоставя потоково десериализиране и сериализиране.
+`serde_nt` предоставя потокова десериализация и сериализация въз основа на [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Десериализирането поддържа zero-copy заемане на `&str` и `Cow<str>`; листовите стойности се преобразуват от низ в числа, булеви стойности, символи и enum.
 
 ## Употреба
 
-Демонстрационен код вижте в [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Примерният код е в [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Команда за изпълнение: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText няма ограничения на схемата; синтакти
 
 ## Производителност
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) измерва: 200 вложени речника, `aarch64`, `--profile bench`, време за операция и брой heap алокации.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) – тестове: 200 вложени речника, `aarch64`, `--profile bench`, време за операция и брой аллокации на купчината.
 
 | Операция                        | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Брой на алокациите |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

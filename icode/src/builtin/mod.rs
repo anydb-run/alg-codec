@@ -303,14 +303,23 @@ macro_rules! impl_deref_enc {
   )+};
 }
 
+/// Size model for the two counters followed by the pointee, including alignment
+/// and trailing padding. Never used to inspect an actual pointer.
+#[repr(C)]
+struct CountedAllocation<T> {
+  strong: usize,
+  weak: usize,
+  value: T,
+}
+
 macro_rules! impl_ptr {
-  ($($p:ident),+) => {$(
+  ($($p:ident => $allocation:ty),+) => {$(
     impl_deref_enc!([], $p<T>);
 
     impl<'a, T: Decode<'a>> Decoder<'a, $p<T>> for FromDec<'a, T> {
 
       fn populate(&mut self, inp: &mut In<'a>, n: usize) -> Result<()> {
-        inp.charge_alloc::<T>(n)?;
+        inp.charge_alloc::<$allocation>(n)?;
         self.0.populate(inp, n)
       }
 
@@ -331,9 +340,9 @@ macro_rules! impl_ptr {
   )+};
 }
 
-impl_ptr!(Box, Rc);
+impl_ptr!(Box => T, Rc => CountedAllocation<T>);
 #[cfg(feature = "arc")]
-impl_ptr!(Arc);
+impl_ptr!(Arc => CountedAllocation<T>);
 impl_deref_enc!(['b], &'b T);
 
 /// Rejects a populate count for types that cannot be constructed.

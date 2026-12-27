@@ -2,7 +2,7 @@
 
 Парсерди жана сериалдаштыруу китепканаларын баалоодо убакытты гана эсепке алуу үймө эстутумдун бөлүштүрүлүшүнөн келип чыккан эстутум басымын чагылдыра албайт.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) жана [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) үчүн салыштырмалуу эталондук сыноону сунуштайт.
+`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) жана [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) үчүн салыштыруу негизин сунушат.
 
 [`nested-text`](https://docs.rs/nested-text) баштапкы сызык катары алынып, орточо убакыт жана ар бир операциядагы үймө бөлүштүрүүлөрдүн саны бир убакта өлчөнөт.
 

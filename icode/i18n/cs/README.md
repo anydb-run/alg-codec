@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Úplný spustitelný kód viz [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Úplně funkční kód najdete v [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

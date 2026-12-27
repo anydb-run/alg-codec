@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Kode erabilgarri osoa [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) fitxategian ikusi.
+Kode oso eta exekuta daitekearen helbidea: [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

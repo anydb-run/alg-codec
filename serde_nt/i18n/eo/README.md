@@ -4,13 +4,13 @@
 
 Kiam oni integriĝas kun la [serde](https://serde.rs) ekosistemo, konstrui interan arbon kaj poste konverti pliigas amasajn asignojn kaj kopi-kostojn.
 
-`serde_nt` surbaze de [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) provizas fluan malserialigadon kaj serialigadon.
+`serde_nt` bazas sur [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) por provizi fluigan deserialigon kaj serialigon.
 
 Malserialigado subtenas nul-kopian pruntadon de `&str` kaj `Cow<str>`; foliaj valoroj estas mapataj kiel ĉenoj al nombroj, buleaj valoroj, signoj kaj enumoj.
 
 ## Uzo
 
-Demonstran kodon vidu en [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+La demonstra kodo troviĝas en [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Rulu komandon: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Tipaj malkongruoj de `from_str` kaj `from_value` klasifikiĝas kiel `Error::Msg`
 
 ## Efikeco
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) praktike mezuris: 200 nestitaj vortaroj, `aarch64`, `--profile bench`, daŭro kaj nombro de amasaj asignoj por ĉiu operacio.
+Praktika mezuro per [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 enplektitaj vortaroj, `aarch64`, `--profile bench`, daŭro de ĉiu operacio kaj nombro de stakaj alokoj.
 
 | Ago                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Nombro da alokoj     |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

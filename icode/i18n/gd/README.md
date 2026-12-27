@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Chithear an còd iomlan a ruithidh ann am [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
+Tha an còd iomlan a ghabhas ruith ri fhaighinn ann am [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs).
 
 ```rust
 use icode::{Buffer, decode, encode};

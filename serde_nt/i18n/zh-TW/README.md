@@ -4,13 +4,13 @@
 
 與 [serde](https://serde.rs) 生態對接時，先構造中間樹再轉換會增加堆分配與複製開銷。
 
-`serde_nt` 基於 [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) 提供串流反序列化與序列化。
+`serde_nt` 基於 [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) 提供串流反序列化和序列化。
 
 反序列化支援零複製借用 `&str` 與 `Cow<str>`，葉子值按字串映射為數字、布林、字元與列舉。
 
 ## 使用
 
-示範程式碼見 [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)。
+示範程式碼請見 [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)。
 
 執行命令：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText 沒有模式約束，語法錯誤按行報告。
 
 ## 效能
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) 實測：200 條嵌套字典，`aarch64`，`--profile bench`，每次操作耗時與堆分配次數。
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) 實測：200 個巢狀字典，`aarch64`，`--profile bench`，每次操作的耗時與堆配置次數。
 
 | 操作             | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | 分配次數        |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

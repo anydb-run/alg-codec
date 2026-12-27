@@ -2,7 +2,7 @@
 
 کاتێک پارسەر و کتێبخانەی سێریالیزەکردن هەڵدەسەنگێنین، تەنها ئامارکردنی کاتی بەسەربردن ناتوانێت فشارە بیرگەییەکەی تەرخانکردنی هێپ دەربخات.
 
-`nt_bench` بنچمارکی بەراوردکاری بۆ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) و [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) دابین دەکات.
+`nt_bench` بنچمارکێکی بەراوردکاری بۆ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) و [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) دابین دەکات.
 
 بە [`nested-text`](https://docs.rs/nested-text) وەک بنەڕەت، بە هەمان شێوە تێکڕای کاتی بەسەربردن و ژمارەی تەرخانکردنەکانی هێپ بۆ هەر ئۆپەراسیۆنێک دەپێورێت.
 

@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-Толук иш алып баруучу код [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) дагы көрүңүз.
+Толук иштеген кодду [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) файлынан көрө аласыз.
 
 ```rust
 use icode::{Buffer, decode, encode};

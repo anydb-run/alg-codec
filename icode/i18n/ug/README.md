@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-تولۇق ئىجرا قىلىشقا بولىدىغان كودنى [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) دىن كۆرۈڭ.
+تولۇق يۈرگۈزگىلى بولىدىغان كودنى [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) دىن كۆرۈڭ.
 
 ```rust
 use icode::{Buffer, decode, encode};

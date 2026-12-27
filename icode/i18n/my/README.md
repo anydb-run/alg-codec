@@ -18,7 +18,7 @@ ${ ./bench.md }
 
 ### Rust
 
-ပြည့်စုံသော run-able code ကို [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) တွင် ကြည့်ရှုနိုင်သည်။
+ပြည့်စုံပြီး လည်ပတ်နိုင်သော ကုဒ်ကို [basic.rs](https://atomgit.com/anydb/alg-codec/blob/main/icode/examples/basic.rs) တွင် တွေ့နိုင်သည်။
 
 ```rust
 use icode::{Buffer, decode, encode};

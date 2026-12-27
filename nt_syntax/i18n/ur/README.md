@@ -6,11 +6,11 @@
 
 سنگل لائن کیز اور ویلیوز دونوں براہ راست ان پٹ سلائس سے مستعار لیتے ہیں۔
 
-اوپری پرتیں [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) اور [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) سب اس گرامر لیئر پر مبنی ہیں۔
+اوپری سطح کے [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)، [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) اور [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) سبھی اس گرامر لیئر پر مبنی ہیں۔
 
 ## استعمال
 
-ڈیمو کوڈ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) میں دیکھیں۔
+نمائشی کوڈ کے لیے [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) دیکھیں۔
 
 چلانے کا کمانڈ: `cargo run -p nt_syntax --example parse`
 

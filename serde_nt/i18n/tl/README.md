@@ -4,13 +4,13 @@
 
 Sa pagsasanay sa [serde](https://serde.rs) ecosystem, ang pagbuo ng intermediate tree bago ang conversion ay naidadaagdag ang heap allocation at copy overhead.
 
-Ang `serde_nt` ay nakabatay sa [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) upang magbigay ng streaming deserialization at serialization.
+Ang `serde_nt` ay nag-aalok ng stream-based na deserialization at serialization batay sa [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Ang deserialization ay sumusuporta sa zero-copy borrowing ng `&str` at `Cow<str>`; ang mga leaf value ay naka-mapping bilang string tungo sa numero, boolean, character at enum.
 
 ## Paggamit
 
-Makikita ang sample code sa [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Tingnan ang [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) para sa demonstrasyong code.
 
 Run command: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Ang type mismatch sa `from_str` at `from_value` ay naka-uugnay sa `Error::Msg`, 
 
 ## Pagganap
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) actual measurement: 200 nested dictionaries, `aarch64`, `--profile bench`, oras bawat operation at bilang ng heap allocations.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) — aktwal na pagsusukat: 200 na nested na dictionary, `aarch64`, `--profile bench`, oras na ginugol at bilang ng heap allocation sa bawat operasyon.
 
 | Operasyon                      | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Bilang ng paglalaan |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

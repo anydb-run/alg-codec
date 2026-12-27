@@ -4,13 +4,13 @@
 
 Ao integrarse co ecosistema [serde](https://serde.rs), construír primeiro unha árbore intermedia e logo converter engade sobrecarga de asignacións no montón e copias.
 
-`serde_nt` baséase en [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) para ofrecer desen_serialización e serialización en fluxo.
+`serde_nt` baséase en [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) para ofrecer deserialización e serialización por fluxos.
 
 A desen_serialización admite préstamos sen copia de `&str` e `Cow<str>`; os valores de folla mapeanse desde cadenas a números, booleanos, caracteres e enumeracións.
 
 ## Uso
 
-O código de demostración está en [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+O código de exemplo está en [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Comando de execución: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ As descordanzas de tipo en `from_str` e `from_value` clasifícanse como `Error::
 
 ## Rendemento
 
-Probacións reais de [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 dicionarios anidados, `aarch64`, `--profile bench`, tempo por operación e número de asignacións no montón.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) proba real: 200 dicionarios anidados, `aarch64`, `--profile bench`, tempo por operación e número de asignacións no montón.
 
 | Operación                   | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Número de alocacións |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

@@ -1,4 +1,4 @@
-[rust_serialization_benchmark](https://github.com/djkoloski/rust_serialization_benchmark) の4つのデータセット（`log`、`mesh`、`minecraft_savedata`、`mk48`。評価コードは [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) を参照）に基づき、Apple M2 Max と AMD EPYC の2つのプラットフォーム上で `bitcode 0.6.9` と比較した幾何平均の結果は次の通りです。生のエンコードサイズは33.2%縮小（`zlib` は13.4%縮小、`zstd` は9.2%縮小）、逆シリアル化は1.25倍高速化、`zstd` による2次圧縮は2.15倍高速化しました。シナリオ別の詳細な結果は文末の「性能評価の詳細」をご参照ください。
+[rust_serialization_benchmark](https://github.com/djkoloski/rust_serialization_benchmark) に基づく4つのデータセット（`log`、`mesh`、`minecraft_savedata`、`mk48`。評価コードは [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) を参照）を用い、Apple M2 Max と AMD EPYC の2つのプラットフォームで `bitcode 0.6.9` と比較した幾何平均の結果：生コードのサイズが33.2%削減（`zlib` は13.4%削減、`zstd` は9.2%削減）、逆シリアル化が1.25倍高速化、`zstd` による二次圧縮が2.15倍高速化。各シナリオの詳細な結果は、文末の「性能評価詳細」をご参照ください。
 
 ![クロスプラットフォームにおけるシリアル化、逆シリアル化、zstd 圧縮の速度比較](https://x-0.kdns.fr/_HzA_3SDXkCmo2iYVX_q_OiBzm4fO-yg-Th5AUQfGHU)
 

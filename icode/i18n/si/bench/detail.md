@@ -1,4 +1,4 @@
-ඇගයීම් ස්ක්‍රිප්ටය [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) හි ඇත. `profile.bench` සංකලන පරාමිති (`opt-level = 3, lto = "fat", codegen-units = 1`) භාවිතා කරන අතර, සංසන්දනය කරන සංස්කරණය `bitcode 0.6.9` වේ:
+මිලාසු ක්‍රමලේඛනය [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench) හි දැක්වේ; `profile.bench` සංකලන පරාමිති (`opt-level = 3, lto = "fat", codegen-units = 1`) භාවිත කරන අතර, සංසන්දන සංස්කරණය `bitcode 0.6.9` වේ:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (EPYC with IBPB)

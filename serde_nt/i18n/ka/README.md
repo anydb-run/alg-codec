@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) ეკოსისტემასთან მუშაობისას შუალედული ხის შექმნის შემდეგ გარდაქმნა ჰეფზე გამოყოფისა და კოპირების ზედმეტ ხარჯს ზრდის
 
-`serde_nt` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) -ის საფუძველზე სტრიმული დესერიალიზაციასა და სერიალიზაციას გთავაზობთ
+`serde_nt` ეფუძნება [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)-ს და უზრუნველყოფს ნაკადურ დესერიალიზაციასა და სერიალიზაციას.
 
 დესერიალიზაცია მარაკობს ნულოვანი კოპირების უწოდეს `&str`-სა და `Cow<str>`-ს; ფოლის მნიშვნელობები სტრიქუნად რუპირდება რიცხვებად, ბულიანებად, სიმბოლოებად და ენუმერაციებად
 
 ## გამოყენება
 
-დემო-კოდი ნახავთ [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)-ში
+სადემონსტრაციო კოდი: [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 შესრულების ბრძანება: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText-ს სქემის შეზღუდვები არ აქ�
 
 ## წარმადობა
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) ღებუბი: 200 დაქაჩული მასტი, `aarch64`, `--profile bench`, ყოველი ოპერაციის ხარჯი და ჰეფზე გამოყოფის რაოდენობა
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) რეალური გაზომვა: 200 ჩახლართული ლექსიკონი, `aarch64`, `--profile bench` — თითოეული ოპერაციის შესრულების დრო და ჰიპის ალოკაციების რაოდენობა.
 
 | ოპერაცია                     | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | განაწილებების რაოდენობა |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

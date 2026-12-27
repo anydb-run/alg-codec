@@ -6,11 +6,11 @@
 
 સિંગલ-લાઇન કી અને વેલ્યુ બંને ઇનપુટ સ્લાઇસને સીધા બોરો કરે છે.
 
-ઉપલા સ્તરના [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) અને [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) બધા આ સિન્ટેક્સ સ્તર પર આધારિત છે.
+ઉપરના સ્તરના [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) અને [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) તમામ આ સિન્ટેક્સ સ્તર પર આધારિત છે.
 
 ## વાપરવું
 
-ડેમો કોડ [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) માં જુઓ.
+ડેમો કોડ માટે [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) જુઓ.
 
 ચલાવવાનો આદેશ:`cargo run -p nt_syntax --example parse`
 

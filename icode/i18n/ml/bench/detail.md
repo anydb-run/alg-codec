@@ -1,4 +1,4 @@
-മൂല്യനിർണയ സ്ക്രിപ്റ്റ് [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)-ൽ കാണാം; `profile.bench` കമ്പൈൽ പാരാമീറ്ററുകൾ (`opt-level = 3, lto = "fat", codegen-units = 1`) ഉപയോഗിച്ച് `bitcode 0.6.9` പതിപ്പുമായി താരതമ്യം ചെയ്യുന്നു:
+മൂല്യനിർണയ സ്ക്രിപ്റ്റ് [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)-ൽ കാണാം; `profile.bench` കമ്പൈൽ പരാമീറ്ററുകൾ (`opt-level = 3, lto = "fat", codegen-units = 1`) ഉപയോഗിച്ച്, `bitcode 0.6.9` പതിപ്പുമായി താരതമ്യം ചെയ്യുന്നു:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2` (IBPB-യോടുകൂടിയ EPYC)

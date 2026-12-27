@@ -6,11 +6,11 @@ Bij het parseren van [NestedText](https://nestedtext.org) leidt het opsplitsen v
 
 Enkelregelige sleutels en waarden lenen rechtstreeks uit de invoerslice.
 
-De bovenliggende lagen [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) en [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) zijn allemaal gebaseerd op deze syntaxislaag.
+De bovenliggende modules [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) en [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) zijn allemaal gebaseerd op deze syntaxislaag.
 
 ## Gebruik
 
-Zie [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) voor voorbeeldcode.
+Voor voorbeeldcode, zie [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
 
 Uitvoercommando:`cargo run -p nt_syntax --example parse`
 

@@ -2,7 +2,7 @@
 
 প্যার্সার ও সিরিয়ালাইজেশন লাইব্রেরি মূল্যায়নের সময় কেবলমাত্র সময় পরিমাপ করলে হিউপ অ্যালোকেশনজনিত মেমরি চাপ বোঝা যায় না।
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ও [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-এর জন্য তুলনামূলক বেনচমার্ক প্রদান করে।
+`nt_bench` হলো [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) এবং [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-এর তুলনামূলক বেঞ্চমার্ক।
 
 [`nested-text`](https://docs.rs/nested-text) কে বেসলাইন হিসেবে ধরে, গড় সময় ও প্রতিটি অপারেশনে হিউপ অ্যালোকেশনের সংখ্যা একসাথে পরিমাপ করা হয়।
 

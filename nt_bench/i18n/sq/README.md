@@ -2,7 +2,7 @@
 
 Gjatë vlerësimit të analizuesve dhe bibliotekave të serializimit, matja vetëm e kohës nuk pasqyron presionin e memorieve që shkaktojnë alokimet në grumbull.
 
-`nt_bench` ofron një bazë krahasuese për [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) dhe [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` ofron një bazë krahasimi për [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) dhe [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Duke përdorur [`nested-text`](https://docs.rs/nested-text) si bazë, maten njëkohësisht mesatarja e kohës dhe numri i alokimeve në grumbull për secilën veprim.
 

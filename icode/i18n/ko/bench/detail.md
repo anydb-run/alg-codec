@@ -1,4 +1,4 @@
-평가 스크립트는 [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)에서 확인할 수 있으며, `profile.bench` 컴파일 파라미터(`opt-level = 3, lto = "fat", codegen-units = 1`)를 사용하고 비교 대상 버전은 `bitcode 0.6.9`입니다:
+평가 스크립트는 [icode_bench](https://atomgit.com/anydb/alg-codec/tree/main/icode_bench)를 참조하세요. `profile.bench` 컴파일 파라미터(`opt-level = 3, lto = "fat", codegen-units = 1`)를 사용하며, 비교 대상 버전은 `bitcode 0.6.9`입니다:
 
 - Apple M2 Max: `darwin · aarch64 · NEON`
 - AMD EPYC: `linux · x86_64 · AVX2`（EPYC with IBPB）

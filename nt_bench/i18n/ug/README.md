@@ -2,7 +2,7 @@
 
 پارسې قىلغۇچى ۋە سېرىياللاشتۇرۇش ئامبىرىنى باھالىغاندا، پەقەت ۋاقىت سەرپىياتىنى ستاتىستىكىلاش ھېپ ئورۇنلاشتۇرۇش كەلتۈرۈپ چىقارغان ئىچكى ئىستوراژ بېسىمىنى ئەكس ئەتتۈرەلمەيدۇ.
 
-`nt_bench` [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ۋە [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ئۈچۈن سېلىشتۇرما ئاساس لىنىيە تەمىنلەيدۇ.
+`nt_bench`، [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ۋە [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ئۈچۈن سېلىشتۇرۇش ئۆلچىمى بىلەن تەمىنلەيدۇ.
 
 [`nested-text`](https://docs.rs/nested-text) نى ئاساس لىنىيە قىلىپ، ئوتتۇرىچە ۋاقىت سەرپىياتى بىلەن ھەر قېتىملىق مەشغۇلاتتىكى ھېپ ئورۇنلاشتۇرۇش قېتىم سانىنى بىرلا ۋاقىتتا ئۆلچەيدۇ.
 

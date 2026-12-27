@@ -2,7 +2,7 @@
 
 Vērtējot parsētājus un serializācijas bibliotēkas, tikai izpildes laika mērīšana neatspoguļo kaudzes piešķīrumu radīto atmiņas spiedienu.
 
-`nt_bench` nodrošina salīdzināšanas etalonu [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) un [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
+`nt_bench` nodrošina salīdzinājuma etalons [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) un [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 Par bāzes līniju izmantojot [`nested-text`](https://docs.rs/nested-text), vienlaikus mēra vidējo izpildes laiku un kaudzes piešķīrumu skaitu uz vienu darbību.
 

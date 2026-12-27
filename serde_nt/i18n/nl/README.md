@@ -4,13 +4,13 @@
 
 Bij integratie met het [serde](https://serde.rs)-ecosysteem leidt het eerst opbouwen van een tussentijdse boom en daarna converteren tot extra heapallocaties en kopieeroverhead.
 
-`serde_nt` biedt streamingdeserialisatie en -serialisatie op basis van [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
+`serde_nt` biedt gestroomde deserialisatie en serialisatie op basis van [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax).
 
 Deserialisatie ondersteunt zero-copy lenen van `&str` en `Cow<str>`; bladwaarden worden als string gemapt naar getallen, booleans, tekens en enums.
 
 ## Gebruik
 
-Voorbeeldcode zie [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
+Voor demonstratiecode, zie [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs).
 
 Uitvoeringscommando:`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ Type-mismatches van `from_str` en `from_value` worden als `Error::Msg` gerapport
 
 ## Prestaties
 
-Benchmarkmeting met [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 geneste woordenboeken, `aarch64`, `--profile bench`; tijd per bewerking en aantal heapallocaties.
+Testresultaten van [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 geneste dictionaries, `aarch64`, `--profile bench`, met de doorlooptijd en het aantal heap-allocaties per operatie.
 
 | Operatie                       | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Aantal allocaties |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

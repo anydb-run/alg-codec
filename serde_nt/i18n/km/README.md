@@ -4,13 +4,13 @@
 
 នៅពេលភ្ជាប់ជាមួយប្រព័ន្ធអេកូ [serde](https://serde.rs) ការបង្កើតដើមឈើកម្រិតកណ្តាលជាមុន រួចទើបបំប្លែង នឹងបង្កើនការបែងចែកលើ heap និងការចម្លងដែលចំណាយបន្ថែម។
 
-`serde_nt` ផ្អែកលើ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ដើម្បីផ្តល់ការបំប្លែងពីស៊េរី និងការធ្វើស៊េរីបែបស្ទ្រីម។
+`serde_nt` ផ្តល់នូវការដេស៊េរីយ៉ាលីស្យែល និងស៊េរីយ៉ាលីស្យែលបែបហូរ ដោយផ្អែកលើ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax)។
 
 ការបំប្លែងពីស៊េរីគាំទ្រការខ្ចីដោយគ្មានការចម្លង `&str` និង `Cow<str>` ដោយតម្លៃស្លឹកត្រូវបានផ្គូផ្គងជាលេខ ប៊ូលាន តួអក្សរ និង enum តាមរយៈខ្សែអក្សរ។
 
 ## ការប្រើប្រាស់
 
-កូដសាកល្បងសូមមើល [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)។
+កូដបង្ហាញ សូមមើល [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs)។
 
 ពាក្យបញ្ជាដំណើរការ៖ `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText មិនមានការរឹតបន្តឹងស្គីម
 
 ## សមត្ថភាព
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) បានវាស់ស្ទង់ជាក់ស្តែង៖ វចនានុក្រមបង្កប់ចំនួន 200 `aarch64` `--profile bench` រយៈពេលក្នុងមួយប្រតិបត្តិការ និងចំនួនដងបែងចែកលើ heap។
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) បានធ្វើតេស្តជាក់ស្តែង៖ ឌិកស្យុងបញ្ចូលគ្នាចំនួន 200 មគ្គុទ្ធិក, `aarch64`, `--profile bench`, ពេលវេលាប្រតិបត្តិការនីមួយៗ និងចំនួនការចែកចាយស្តុក។
 
 | ប្រតិបត្តិការ         | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | ចំនួនការបែងចែក  |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

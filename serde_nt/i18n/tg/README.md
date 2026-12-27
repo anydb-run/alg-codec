@@ -4,13 +4,13 @@
 
 Ҳангоми пайвастшавӣ бо экосистемаи [serde](https://serde.rs), аввал сохтани дарахти миёна ва баъд табдил додан боиси тақсимоти иловагии пай ва нусхабардории иловагӣ мегардад.
 
-`serde_nt` бар асоси [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) десаириализатсия ва сериализатсияи ҷараёнӣ-ро фароҳам меорад.
+`serde_nt` дар асоси [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) десериализатсия ва сериализатсияи ҷараёнӣ фароҳам меорад.
 
 Десаириализатсия қарзгирии бе-нусхабардории `&str` ва `Cow<str>`-ро дастгирӣ мекунад; қиматҳои баргӣ аз зангирма ба рақам, булӣ, ҳарф ва enum ҳисоб мешаванд.
 
 ## Истифода
 
-Коди намоиширо дар [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) бинед.
+Барои коди намунавӣ ба [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) нигаред.
 
 Фармони иҷро: `cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText маҳдудияти схема надорад; хатоҳои сун
 
 ## Самарандагӣ
 
-Таҳқиқоти амалии [`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench): 200 луғати ҷойгиршуда (nested), `aarch64`, `--profile bench`, вақти ҳар амал ва шумораи тақсимоти пай.
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) натиҷаҳои санҷиши воқеӣ: 200 диксиони дохилшуда, `aarch64`, `--profile bench`, вақти ҳар амал ва шумораи ҷудосозиҳои куча.
 
 | Оператсия                 | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | Шумораи аллокатсияҳо |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |

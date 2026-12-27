@@ -6,11 +6,11 @@ Ang `nt_syntax` ay gumagawa ng syntax validation, zero-copy value tree parsing, 
 
 Ang single-line key at value ay direktang nagbo-borrow mula sa input slice
 
-Ang mga upper-layer na [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse), at [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) ay nakabatay sa syntax layer na ito.
+Ang mga [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse), at [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) sa itaas ay lahat nakabatay sa antas ng syntax na ito。
 
 ## Paggamit
 
-Tingnan ang demo code sa [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs).
+Makikita ang demo code sa [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs)。
 
 Utos sa pagpapatakbo:`cargo run -p nt_syntax --example parse`
 

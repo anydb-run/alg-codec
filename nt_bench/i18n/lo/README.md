@@ -2,7 +2,7 @@
 
 ເມື່ອປະເມີນ parser ແລະ library serialization, ການນັບພຽງແຕ່ເວລາທີ່ໃຊ້ບໍ່ສາມາດສະທ້ອນຄວາມກົດດັນຫນ່ວຍຄວາມຈຳທີ່ເກີດຈາກການຈັດສັນ heap
 
-`nt_bench` ໃຫ້ benchmark ສຳລັບການປຽບທຽບແກ່ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ແລະ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)
+`nt_bench` ໃຫ້ມາດຕະບົດທຽບສຳລັບ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) ແລະ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt).
 
 ໂດຍໃຊ້ [`nested-text`](https://docs.rs/nested-text) ເປັນ baseline, ວັດແທກພ້ອມກັນທັງເວລາສະເລ່ຍ ແລະ ຈຳນວນການຈັດສັນ heap ຕໍ່ການດຳເນີນການ
 

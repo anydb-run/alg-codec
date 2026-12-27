@@ -6,11 +6,11 @@
 
 ഒറ്റവരി കീകളും മൂല്യങ്ങളും നേരിട്ട് ഇൻപുട്ട് സ്ലൈസുകൾ കടമെടുക്കുന്നു.
 
-മുകൾത്തട്ടിലുള്ള [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse), [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) എന്നിവ ഈ വാക്യഘടനാ പാളിയെ അടിസ്ഥാനമാക്കിയുള്ളതാണ്.
+മുകളിലെ [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse), [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) എന്നിവയെല്ലാം ഈ സിന്റാക്സ് പാളിയെ അടിസ്ഥാനമാക്കിയുള്ളതാണ്.
 
 ## ഉപയോഗം
 
-ഡെമോ കോഡ് [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) കാണുക.
+ഡെമോ കോഡ് [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) എന്നതിൽ കാണാം.
 
 പ്രവർത്തിപ്പിക്കാനുള്ള കമാൻഡ്: `cargo run -p nt_syntax --example parse`
 

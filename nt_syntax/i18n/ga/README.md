@@ -6,11 +6,11 @@ Comhlánaíonn `nt_syntax` bailíochtú comhréire, parsáil chrann luacha gan c
 
 Faigheann eochracha agus luachanna aonlíne ar iasacht go díreach ó shlis ionchuir.
 
-Tá na crates uachtaracha [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) agus [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) bunaithe ar an gciseal comhréire seo.
+Tá na cinn uachtair [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt), [`i18n_nt_parse`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_nt_parse) agus [`i18n_fmt_nt`](https://atomgit.com/i18n-site/i18n.site/tree/main/i18n_fmt_nt) go léir bunaithe ar an sraithe chomhréitigh seo.
 
 ## Úsáid
 
-Féach [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) le haghaidh cód taispeána.
+Féach [`parse.rs`](https://atomgit.com/anydb/alg-codec/blob/main/nt_syntax/examples/parse.rs) chun an cód léirithe a fheiceáil.
 
 Ordú reatha: `cargo run -p nt_syntax --example parse`
 

@@ -2,7 +2,7 @@
 
 বিশ্লেষক আৰু শৃঙ্খলীকৰণ লাইব্ৰেৰীৰ মূল্যায়ন কৰিছোঁতে কেৱল সময় গণনাই হীপ অ্যাল'কেচনৰ বাবে সৃষ্টি হোৱা মেমৰী চাপ প্ৰতিফলিত কৰিব নোৱাৰে।
 
-`nt_bench`-য়ে [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) আৰু [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt) ৰ বাবে তুলনামূলক বেঞ্চমাক প্ৰদান কৰে।
+`nt_bench`-এ [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) আৰু [`serde_nt`](https://atomgit.com/anydb/alg-codec/tree/main/serde_nt)-ৰ বাবে তুলনামূলক বেঞ্চমাৰ্ক প্ৰদান কৰে।
 
 [`nested-text`](https://docs.rs/nested-text) ক ভেটিলাইন হিচাপে গ্ৰহণ কৰি গড় সময় আৰু প্ৰতি-কাৰ্য হীপ অ্যাল'কেচন সংখ্যা একেলগে মাপ কৰা হয়।
 

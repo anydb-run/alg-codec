@@ -4,13 +4,13 @@
 
 [serde](https://serde.rs) इकोसिस्टमसँग जोड्दा पहिले मध्यवर्ती रूख निर्माण गरेर पछि रूपान्तरण गर्दा हिप एलोकेसन र प्रतिलिपि ओभरहेड बढ्छ।
 
-`serde_nt` ले [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) मा आधारित स्ट्रिमिङ डिसेरियलाइजेसन र सिरियलाइजेसन प्रदान गर्छ।
+`serde_nt` ले [`nt_syntax`](https://atomgit.com/anydb/alg-codec/tree/main/nt_syntax) मा आधारित स्ट्रिमिङ डि-सिरियलाइजेसन र सिरियलाइजेसन प्रदान गर्छ।
 
 डिसेरियलाइजेसनले शून्य-प्रतिलिपि उधारो `&str` र `Cow<str>` समर्थन गर्छ, पाता मानहरूलाई स्ट्रिङका आधारमा संख्या, बुलियन, क्यारेक्टर र इनुममा म्याप गर्छ।
 
 ## प्रयोग
 
-प्रदर्शन कोड [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) मा हेर्नुहोस्।
+प्रदर्शन कोडका लागि [`conf.rs`](https://atomgit.com/anydb/alg-codec/blob/main/serde_nt/examples/conf.rs) हेर्नुहोस्।
 
 चलाउने आदेश：`cargo run -p serde_nt --example conf`
 
@@ -101,7 +101,7 @@ NestedText मा स्किमा बाधा हुँदैन, सिन�
 
 ## कार्यसम्पादन
 
-[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) वास्तविक मापन：200 नेस्टेड शब्दकोश, `aarch64`, `--profile bench`, प्रत्येक अपरेसनको समय र हिप एलोकेसन संख्या।
+[`nt_bench`](https://atomgit.com/anydb/alg-codec/tree/main/nt_bench) को वास्तविक परीक्षण: 200 वटा नेस्टेड डिक्सनरी, `aarch64`, `--profile bench`, प्रत्येक अपरेसनमा लाग्ने समय र हिप एलोकेसनको सङ्ख्या।
 
 | सञ्चालन                    | `serde_nt` / `nt_syntax` | [`nested-text`](https://docs.rs/nested-text) | आवंटन संख्या    |
 | ---------------- | ------------------------ | -------------------------------------------- | --------------- |
