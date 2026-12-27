@@ -1,14 +1,12 @@
 # tier_codec
 
-Lagdelt codec-bibliotek til låsefri single-core lagermotorer, med indbygget media-magic-number-bypass, hurtig entropiscreening med FearlessSIMD, beskyttelse mod decompression-bombs og tidsskivebaseret samarbejdende yield.
+Et bibliotek til lagdelt komprimering og kodning til enkeltkernede lagerenheder. Ud fra inputkarakteristika og lagerniveau vælges enten ukomprimeret lagring, LZ4- eller Zstd-komprimering.
 
 ## Hovedfunktioner
 
-- Tilstandsgenbrug inden for kernen: LocalTierCodec markeres eksplicit som ikke-sendbar mellem tråde og holder permanent genbrugt lz4_flex komprimeringshashtabel samt ren Rust mzstd codec.
+- `LocalTierCodec` kan kun bruges på den tråd, der oprettede den. Ved første lån med `with_local_tier_codec` oprettes en justeret codec på heapen; den genbruges efterfølgende på samme tråd og frigives, når tråden afsluttes. Indlejrede lån returnerer `CodecBusy`. Afkodning af rå frames kræver ikke initialisering af en codec.
 - Magic-numre og hurtig screening af høj entropi: Identificerer automatisk komprimerede magic-numre som JPEG, PNG, WebP, MP4, HEIC, GZIP og ZSTD og bypasser dem direkte. For store inputs bruges FearlessSIMD til statistisk prøvetagning af fordeling, med understøttelse af videreformidling af inherited_high_entropy for at undgå gentagen detektion.
 - Gevinster og sikkerhedsrelæer: Hvis komprimeringsraten er under ca. 3,125 % eller inputtet er for lille, falder den automatisk tilbage til Raw. Dekompressionsgrænser og afkodningsvinduer valideres strengt for at forhindre decompression-bombs.
-- Samarbejdende batchplanlægning: Tilbyder asynkront batch-grænseflade uden I/O, som automatisk udløser coroutine-yield baseret på tidsbudgettet.
-- Liste over udfasede gamle mekanismer: Den oprindelige lz4_frame bruges fortsat separat af worker/deploy, kv/format, sql/exec og sql/trigger. Den udfases samlet, når de efterfølgende hver især har planlagt overførslen til tier_codec.
 
 ## Brugsdemonstration
 
@@ -19,7 +17,9 @@ fn main() {
   let mut codec = LocalTierCodec::new().unwrap();
   let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
   let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
-  let dec = codec.decode(enc.codec, &enc.payload, enc.raw_len).unwrap();
+  let dec = codec
+    .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+    .unwrap();
   assert_eq!(dec, input);
 }
 ```

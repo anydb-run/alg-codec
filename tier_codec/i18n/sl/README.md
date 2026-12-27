@@ -1,14 +1,12 @@
 # tier_codec
 
-Knjižnica za hierarhijsko stiskanje in dekodiranje za enojedreni shrambni mehanizem brez zaklepanja, z vgrajenim prehajanjem mimo medijskih identifikatorjev, hitrim pregledom entropije s FearlessSIMD, zaščito pred dekompresijsko bomo in sodelovalnim odstopanjem časovnih rezov.
+Knjižnica za hierarhijsko stiskanje in dekodiranje za enojedrne shrambne mehanizme. Glede na značilnosti vhoda in raven shrambe izbere ohranitev brez sprememb, stiskanje LZ4 ali Zstd.
 
 ## Glavne značilnosti
 
-- Ponovna uporaba stanja znotraj jedra: LocalTierCodec je izrecno označen kot neprenosljiv med nitmi in trajno ponovno uporablja tabelo zgoševalnih hashev stiskalnika lz4_flex ter čistorustovske kodeke mzstd.
+- `LocalTierCodec` je mogoče uporabljati samo v vlaknu, v katerem je bil ustvarjen. `with_local_tier_codec` ob prvi izposoji na kupu ustvari poravnani kodek, ki ga isto vlakno pozneje ponovno uporabi, ob izstopu vlaka pa ga sprosti. Gnezdana izposoja vrne `CodecBusy`. Dekodiranje izvirnih okvirov ne zahteva inicializacije kodeka.
 - Magic numbers in hitri pregled visoke entropije: samodejno prepozna že stisnjene identifikatorje JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD itd. in jih neposredno preskoči; za velike vhodne bloke uporablja FearlessSIMD za statistično analizo porazdelitve na podlagi vzorčenja ter omogoča prenos inherited_high_entropy za izogibanje ponovnemu pregledu.
 - Učinki in varnostne omejitve: če je stopnja stiskanja manjša od približno 3,125 % ali je vhod premajhen, se samodejno povrne na surov način; strogo preverja zgornje meje razširjanja in dekodiralska okna, da prepreči dekompresijske bombe.
-- Sodelovalno skupinsko razporejanje: zagotavlja asinhroni skupinski vmesnik Sans-I/O, ki glede na časovni proračun samodejno sproži odstopanje korutine.
-- Seznam za umik starih mehanizmov: obstoječi lz4_frame še vedno samostojno uporabljajo worker/deploy, kv/format, sql/exec in sql/trigger; po nadaljnem planiranju migracije v tier_codec bo enotno umaknjen.
 
 ## Demo uporabe
 
@@ -19,7 +17,9 @@ fn main() {
   let mut codec = LocalTierCodec::new().unwrap();
   let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
   let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
-  let dec = codec.decode(enc.codec, &enc.payload, enc.raw_len).unwrap();
+  let dec = codec
+    .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+    .unwrap();
   assert_eq!(dec, input);
 }
 ```

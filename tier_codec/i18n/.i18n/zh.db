@@ -1575,3 +1575,1561 @@ DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).u
 nv-5mGrf8meGNG7X1KIA5Q let dec = codec.decode(enc.codec, &enc.payload, enc.raw_len).unwrap();
 rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
 j9puHgaNvpb1sY_XsgqlVw ```
+$yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA 面向单核存储引擎的分层压缩编解码库。根据输入特征和存储层选择原样保存、LZ4 或 Zstd 压缩。
+n69Cd7NvHk3F-bAHeFfKIw # 核心特性
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` 只能在创建它的线程上使用。`with_local_tier_codec` 首次借用时在堆上创建对齐的编解码器，同一线程后续复用，线程退出时释放。嵌套借用返回 `CodecBusy`。原始帧解码无需初始化编解码器。
+Qv3oPva3juGA8kOIb_r-QQ 魔数与高熵快筛：自动识别 JPEG、PNG、WebP、MP4、HEIC、GZIP、ZSTD 等已压缩魔数并直接旁路，对大块输入抽样使用 FearlessSIMD 统计分布，支持透传 inherited_high_entropy 避免重复探测。
+3ms5iKBXokilHGQBEMckEg 收益与安全护栏：压缩率不足约 3.125% 或输入过小时自动回退 Raw；严格校验解压上限与解码窗口防止解压炸弹。
+d43qQInY_dId-WEfcYtS-g # 使用演示
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/de/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Eine hierarchische Komprimierungs- und Dekomprimierungsbibliothek für Single-Core-Speicher-Engines. Je nach Eingabemerkmalen und Speicherschicht wird unveränderte Speicherung, LZ4- oder Zstd-Komprimierung gewählt.
+n69Cd7NvHk3F-bAHeFfKIw # Kerneigenschaften
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` darf nur in dem Thread verwendet werden, in dem es erstellt wurde. Beim ersten Ausleihen durch `with_local_tier_codec` wird ein ausgerichteter Codec auf dem Heap erstellt, im selben Thread anschließend wiederverwendet und beim Beenden des Threads freigegeben. Verschachteltes Ausleihen gibt `CodecBusy` zurück. Die Dekodierung roher Frames erfordert keine Initialisierung des Codecs.
+Qv3oPva3juGA8kOIb_r-QQ Magic-Numbers und schneller Hochentropie-Filter: Erkennt automatisch bereits komprimierte Magic-Numbers wie JPEG, PNG, WebP, MP4, HEIC, GZIP und ZSTD und umgeht diese direkt. Bei großen Eingaben werden Stichproben mittels FearlessSIMD zur Verteilungsanalyse verwendet; inherited_high_entropy kann transparent weitergegeben werden, um wiederholte Erkennungen zu vermeiden.
+3ms5iKBXokilHGQBEMckEg Nutzen und Sicherheitsvorkehrungen: Bei einer Kompressionsrate von unter etwa 3,125 % oder bei zu kleinen Eingaben wird automatisch auf Raw zurückgegriffen; Dekompressionsgrenzen und Dekodierungsfenster werden streng geprüft, um Decompression-Bombs zu verhindern.
+d43qQInY_dId-WEfcYtS-g # Anwendungsbeispiel
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ja/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA シングルコアのストレージエンジン向けの階層型圧縮・復号ライブラリ。入力の特性とストレージ層に応じて、無圧縮保存、LZ4、Zstd 圧縮を選択する。
+n69Cd7NvHk3F-bAHeFfKIw # 主な特徴
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` は生成したスレッド上でのみ使用できる。`with_local_tier_codec` は初回の借用時にヒープ上にアラインメント済みのコーデックを生成し、同一スレッドでは以降それを再利用し、スレッド終了時に解放する。ネストした借用は `CodecBusy` を返す。生フレームのデコードにはコーデックの初期化を要しない。
+Qv3oPva3juGA8kOIb_r-QQ マジックナンバーと高エントロピー高速スクリーニング：JPEG、PNG、WebP、MP4、HEIC、GZIP、ZSTD などの既に圧縮されたマジックナンバーを自動識別して直接バイパス。大容量入力には FearlessSIMD を用いて分布をサンプリングし、inherited_high_entropy を透過伝送することで再探索を回避する。
+3ms5iKBXokilHGQBEMckEg 効果と安全策：圧縮率が約 3.125% に満たない場合や入力が小さい場合は自動的に Raw にフォールバック。デコンプレッションの上限とデコードウィンドウを厳格に検証し、デコンプレッション・ボムを防ぐ。
+d43qQInY_dId-WEfcYtS-g # 使用例
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/en/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA A layered compression codec library for single-core storage engines. Selects no compression, LZ4, or Zstd based on input characteristics and the storage layer.
+n69Cd7NvHk3F-bAHeFfKIw # Core Features
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` can only be used on the thread that created it. On its first borrow, `with_local_tier_codec` creates an aligned codec on the heap; subsequent borrows on the same thread reuse it, and it is freed when the thread exits. A nested borrow returns `CodecBusy`. Decoding raw frames does not require initializing a codec.
+Qv3oPva3juGA8kOIb_r-QQ Magic-number and high-entropy quick screening: Automatically detects already-compressed magic numbers such as JPEG, PNG, WebP, MP4, HEIC, GZIP, and ZSTD and bypasses them directly; for large inputs, samples and applies FearlessSIMD distribution statistics, and supports passing through inherited_high_entropy to avoid redundant probing.
+3ms5iKBXokilHGQBEMckEg Gains and safety guards: Automatically falls back to Raw when the compression ratio is below ~3.125% or the input is too small; strictly validates decompression limits and decode windows to prevent decompression bombs.
+d43qQInY_dId-WEfcYtS-g # Usage Demo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/zh-TW/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA 面向單核儲存引擎的分層壓縮編解碼庫。根據輸入特徵與儲存層選擇原樣保存、LZ4 或 Zstd 壓縮。
+n69Cd7NvHk3F-bAHeFfKIw # 核心特性
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` 只能在建立它的執行緒上使用。`with_local_tier_codec` 首次借用時會在堆上建立對齊的編解碼器，同一執行緒後續重複使用，執行緒結束時釋放。嵌套借用傳回 `CodecBusy`。原始幀解碼無需初始化編解碼器。
+Qv3oPva3juGA8kOIb_r-QQ 魔數與高熵快篩：自動識別 JPEG、PNG、WebP、MP4、HEIC、GZIP、ZSTD 等已壓縮魔數並直接旁路；對大型輸入抽樣使用 FearlessSIMD 統計分佈，支援透傳 inherited_high_entropy 以避免重複偵測。
+3ms5iKBXokilHGQBEMckEg 效益與安全護欄：壓縮率不足約 3.125% 或輸入過小時自動回退 Raw；嚴格校驗解壓上限與解碼視窗以防止解壓炸彈。
+d43qQInY_dId-WEfcYtS-g # 使用示範
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ar/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA مكتبة لتشفير وفك تشفير الضغط متعددة الطبقات موجهة لمحرك تخزين أحادي النواة. تختار بين الحفظ كما هو أو ضغط LZ4 أو Zstd وفقًا لخصائص الإدخال وطبقة التخزين.
+n69Cd7NvHk3F-bAHeFfKIw # الميزات الأساسية
+Rv_2ZLlw59dLvVA6_eQgWA لا يمكن استخدام `LocalTierCodec` إلا في الخيط الذي أُنشئ فيه. عند الاستعارة لأول مرة عبر `with_local_tier_codec`، يُنشأ مُرمِّز/مُفكِّك ترميز محاذًى على الكومة، ثم يُعاد استخدامه لاحقًا في الخيط نفسه، ويُحرَّر عند خروج الخيط. تُرجع الاستعارات المتداخلة `CodecBusy`. لا يتطلب فك ترميز الإطارات الخام تهيئة المُرمِّز/المُفكِّك.
+Qv3oPva3juGA8kOIb_r-QQ العلامات السحرية والفحص السريع للانتروبيا العالية: يتعرف تلقائيًا على علامات مضغوطة مسبقًا مثل JPEG وPNG وWebP وMP4 وHEIC وGZIP وZSTD ويتجاوزها مباشرةً؛ وللمدخلات الكبيرة يعيّن عينات باستخدام التوزيع الإحصائي عبر FearlessSIMD، ويدعم تمرير inherited_high_entropy لتجنّب إعادة الكشف.
+3ms5iKBXokilHGQBEMckEg العائد وضوابط الأمان: إذا كان معدل الضغط أقل من نحو 3.125% أو كان المدخل صغيرًا جدًا، يُرجع تلقائيًا إلى Raw؛ ويُتحقق بصرامة من حد فك الضغط العلوي ونافذة فك الترميز لمنع قنابل فك الضغط.
+d43qQInY_dId-WEfcYtS-g # عرض توضيحي للاستخدام
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/id/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Pustaka kompresi-dekompresi berlapis untuk mesin penyimpanan single-core. Berdasarkan karakteristik input dan lapisan penyimpanan, pustaka ini memilih untuk menyimpan apa adanya, kompresi LZ4, atau kompresi Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Fitur Inti
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` hanya dapat digunakan pada thread yang membuatnya. Saat peminjaman pertama dengan `with_local_tier_codec`, codec yang selaras dibuat di heap, lalu digunakan kembali pada thread yang sama, dan dilepaskan saat thread berakhir. Peminjaman bersarang akan mengembalikan `CodecBusy`. Dekode frame mentah tidak memerlukan inisialisasi codec.
+Qv3oPva3juGA8kOIb_r-QQ Magic number dan penyaringan cepat entropi tinggi: secara otomatis mengenali magic number format terkompresi seperti JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD lalu langsung bypass; untuk input berukuran besar, dilakukan pengambilan sampel distribusi statistik menggunakan FearlessSIMD, serta mendukung penularan inherited_high_entropy untuk menghindari pendeteksian berulang.
+3ms5iKBXokilHGQBEMckEg Batas manfaat dan pengaman: jika rasio kompresi kurang dari sekitar 3,125% atau input terlalu kecil, secara otomatis kembali ke mode Raw; batas dekompresi dan jendela dekode diverifikasi secara ketat untuk mencegah decompression bomb.
+d43qQInY_dId-WEfcYtS-g # Contoh Penggunaan
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/pt/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Biblioteca de codec de compressão em camadas para mecanismos de armazenamento de núcleo único. Conforme as características da entrada e a camada de armazenamento, escolhe entre armazenamento sem alterações, compressão LZ4 ou Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Recursos principais
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` só pode ser usado na thread em que foi criado. Na primeira vez que `with_local_tier_codec` realiza o empréstimo, cria um codec alinhado no heap; nas chamadas seguintes na mesma thread ele é reutilizado e, ao término da thread, é liberado. Empréstimos aninhados retornam `CodecBusy`. A decodificação de quadros brutos não requer a inicialização do codec.
+Qv3oPva3juGA8kOIb_r-QQ Magic numbers e triagem rápida de alta entropia: identifica automaticamente magic numbers de dados já comprimidos, como JPEG, PNG, WebP, MP4, HEIC, GZIP e ZSTD, e os contorna diretamente; para grandes blocos de entrada, realiza amostragem com estatísticas do FearlessSIMD e suporta a propagação de inherited_high_entropy para evitar detecções redundantes.
+3ms5iKBXokilHGQBEMckEg Benefícios e salvaguardas: se a taxa de compressão for inferior a cerca de 3,125% ou a entrada for muito pequena, reverte automaticamente para Raw; valida rigorosamente os limites de descompressão e a janela de decodificação para prevenir bombas de descompressão.
+d43qQInY_dId-WEfcYtS-g # Exemplo de uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/es/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Biblioteca de codificación y decodificación con compresión por niveles para motores de almacenamiento de un solo núcleo. Selecciona entre almacenamiento sin cambios, compresión LZ4 o Zstd según las características de entrada y la capa de almacenamiento.
+n69Cd7NvHk3F-bAHeFfKIw # Características principales
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` solo puede usarse en el hilo en el que se creó. La primera vez que `with_local_tier_codec` realiza un préstamo, crea en el montón un codificador y decodificador alineado; los usos posteriores en el mismo hilo lo reutilizan, y se libera al salir el hilo. Un préstamo anidado devuelve `CodecBusy`. La decodificación de fotogramas brutos no requiere inicializar el codificador y decodificador.
+Qv3oPva3juGA8kOIb_r-QQ Magic numbers y detección rápida de alta entropía: identifica automáticamente los magic numbers de formatos ya comprimidos como JPEG, PNG, WebP, MP4, HEIC, GZIP y ZSTD y los omite directamente; para bloques grandes de entrada, muestrea la distribución estadística mediante FearlessSIMD y permite la transmisión transparente de inherited_high_entropy para evitar nuevas detecciones.
+3ms5iKBXokilHGQBEMckEg Beneficios y salvaguardas: si la tasa de compresión es inferior a aproximadamente el 3,125 % o la entrada es demasiado pequeña, se vuelve automáticamente a Raw; se valida estrictamente el límite de descompresión y la ventana de decodificación para prevenir bombas de descompresión.
+d43qQInY_dId-WEfcYtS-g # Ejemplo de uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ru/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Библиотека многоуровневого сжатия и кодирования для одноядерных систем хранения. В зависимости от характеристик входных данных и уровня хранения выбирается сохранение без изменений, сжатие LZ4 или Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Основные возможности
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` можно использовать только в том потоке, в котором он был создан. При первом заимствовании `with_local_tier_codec` создаёт в куче выровненный кодек, который затем переиспользуется в том же потоке и освобождается при его завершении. При вложенном заимствовании возвращается `CodecBusy`. Для декодирования исходных кадров инициализация кодека не требуется.
+Qv3oPva3juGA8kOIb_r-QQ Магические числа и быстрый отбор высокой энтропии: автоматически распознаёт магические числа уже сжатых форматов (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD и др.) и напрямую их обходит; для больших блоков входных данных выполняет выборочный анализ распределения с помощью FearlessSIMD, поддерживает передачу inherited_high_entropy во избежание повторных проверок.
+3ms5iKBXokilHGQBEMckEg Эффективность и защитные ограничения: при коэффициенте сжатия менее примерно 3,125% или при слишком малом объёме входных данных автоматически переключается на Raw; строго проверяет предельный объём декомпрессии и окно декодирования для предотвращения бомб декомпрессии.
+d43qQInY_dId-WEfcYtS-g # Пример использования
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ko/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA 단일 코어 스토리지 엔진을 위한 계층별 압축/복호화 라이브러리입니다. 입력 특성과 스토리지 계층에 따라 원본 그대로 저장, LZ4 또는 Zstd 압축을 선택합니다.
+n69Cd7NvHk3F-bAHeFfKIw # 핵심 기능
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec`은 생성된 스레드에서만 사용할 수 있습니다. `with_local_tier_codec`은 처음 빌릴 때 힙에 정렬된 코덱을 생성하고, 동일한 스레드에서 이후에 재사용하며, 스레드가 종료될 때 해제합니다. 중첩된 빌림은 `CodecBusy`를 반환합니다. 원시 프레임 복호화 시에는 코덱 초기화가 필요하지 않습니다.
+Qv3oPva3juGA8kOIb_r-QQ 매직 넘버 및 고엔트로피 퀵 스크리닝: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD 등 이미 압축된 매직 넘버를 자동 식별하여 직접 바이패스하고, 대용량 입력에 대해서는 FearlessSIMD로 통계적 분포를 샘플링하며, inherited_high_entropy를 투명 전달하여 중복 탐지를 방지합니다.
+3ms5iKBXokilHGQBEMckEg 이득 및 안전 가드레일: 압축률이 약 3.125%에 미달하거나 입력이 지나치게 작을 경우 자동으로 Raw로 회귀하며, 압축 해제 상한값과 디코딩 윈도우를 엄격히 검증하여 압축 해제 폭탄을 방지합니다.
+d43qQInY_dId-WEfcYtS-g # 사용 예시
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/fr/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Bibliothèque de compression/décompression hiérarchisée pour moteur de stockage monocœur. Sélectionne l'enregistrement brut, la compression LZ4 ou Zstd selon les caractéristiques d'entrée et la couche de stockage.
+n69Cd7NvHk3F-bAHeFfKIw # Fonctionnalités principales
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ne peut être utilisé que sur le thread qui l'a créé. Lors du premier emprunt, `with_local_tier_codec` crée sur le tas un codec aligné, réutilisé ensuite sur le même thread et libéré à la sortie du thread. Un emprunt imbriqué renvoie `CodecBusy`. Le décodage d'une trame brute ne nécessite pas d'initialiser le codec.
+Qv3oPva3juGA8kOIb_r-QQ Signatures et filtrage rapide de haute entropie : identification automatique et contournement direct des signatures déjà compressées (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD, etc.) ; pour les gros blocs d'entrée, échantillonnage et analyse statistique de distribution via FearlessSIMD, avec prise en charge de la transmission transparente de inherited_high_entropy afin d'éviter les détections redondantes.
+3ms5iKBXokilHGQBEMckEg Rendement et garde-fous : retour automatique à Raw si le taux de compression est inférieur à environ 3,125 % ou si l'entrée est trop petite ; vérification stricte des limites de décompression et de la fenêtre de décodage pour prévenir les bombes de décompression.
+d43qQInY_dId-WEfcYtS-g # Exemple d'utilisation
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/it/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Libreria di codifica/decodifica con compressione a livelli per motori di storage single-core. In base alle caratteristiche di input e allo strato di storage, seleziona tra salvataggio senza modifiche, compressione LZ4 o Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Caratteristiche principali
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` può essere utilizzato solo nel thread in cui è stato creato. `with_local_tier_codec` crea un codificatore/decodificatore allineato sullo heap al primo prestito, lo riutilizza per i prestiti successivi nello stesso thread e lo rilascia all'uscita del thread. I prestiti annidati restituiscono `CodecBusy`. La decodifica dei frame grezzi non richiede l'inizializzazione del codificatore/decodificatore.
+Qv3oPva3juGA8kOIb_r-QQ Magic number e screening rapido dell'alta entropia: identifica automaticamente i magic number di formati già compressi come JPEG, PNG, WebP, MP4, HEIC, GZIP e ZSTD, bypassandoli direttamente; per i blocchi di input di grandi dimensioni, utilizza FearlessSIMD per campionare la distribuzione statistica e supporta la propagazione di inherited_high_entropy per evitare ricognizioni duplicate.
+3ms5iKBXokilHGQBEMckEg Benefici e protezioni: se il tasso di compressione è inferiore a circa il 3,125% o l'input è troppo piccolo, si ritorna automaticamente a Raw; vengono rigorosamente verificati i limiti di decompressione e la finestra di decodifica per prevenire le bomb di decompressione.
+d43qQInY_dId-WEfcYtS-g # Esempio d'uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/pl/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Biblioteka warstwowego kodowania i dekodowania kompresji dla silników pamięci jednordzeniowych. W zależności od cech danych wejściowych i warstwy pamięci wybiera zapis bez zmian, kompresję LZ4 lub Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Główne cechy
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` może być używany wyłącznie w wątku, w którym został utworzony. `with_local_tier_codec` przy pierwszym pożyczeniu tworzy na stercie wyrównany kodek, który jest następnie ponownie wykorzystywany w tym samym wątku i zwalniany przy jego zakończeniu. Zagnieżdżone pożyczenie zwraca `CodecBusy`. Dekodowanie surowych ramek nie wymaga inicjalizacji kodeka.
+Qv3oPva3juGA8kOIb_r-QQ Znaki magiczne i szybki przesiew wysokiej entropii: automatyczne rozpoznawanie znaków magicznych skompresowanych formatów (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD) z bezpośrednim omijaniem; próbkowanie dużych wejść z użyciem rozkładu statystycznego FearlessSIMD; wsparcie dla przekazywania inherited_high_entropy w celu uniknięcia ponownego wykrywania.
+3ms5iKBXokilHGQBEMckEg Korzyści i zabezpieczenia: automatyczne cofnięcie do Raw, gdy stopień kompresji jest niższy niż ok. 3,125% lub wejście jest zbyt małe; ścisła walidacja limitu dekompresji i okna dekodowania w celu zapobiegania bombom dekompresji.
+d43qQInY_dId-WEfcYtS-g # Przykład użycia
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/sv/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Ett lagerbaserat komprimerings- och avkodningsbibliotek för enkelkärniga lagringsmotorer. Beroende på indatans egenskaper och lagringslagret väljs oförändrad lagring, LZ4- eller Zstd-komprimering.
+n69Cd7NvHk3F-bAHeFfKIw # Huvudfunktioner
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` kan endast användas i den tråd där den skapades. Vid första lånet i `with_local_tier_codec` skapas en justerad kodare/avkodare på heapen, som sedan återanvänds av samma tråd; den frigörs när tråden avslutas. Nästlade lån returnerar `CodecBusy`. Avkodning av råa ramar kräver ingen initiering av kodaren/avkodaren.
+Qv3oPva3juGA8kOIb_r-QQ Magiska nummer och snabb screening av hög entropi: Identifierar automatiskt redan komprimerade magiska nummer som JPEG, PNG, WebP, MP4, HEIC, GZIP och ZSTD och kör en bypass direkt. För stora inmatningsblock tas stickprov med FearlessSIMD för att analysera statistisk fördelning, och inherited_high_entropy kan vidarebefordras för att undvika upprepad detektering.
+3ms5iKBXokilHGQBEMckEg Avkastning och säkerhetsskydd: Om komprimeringsvinsten understiger cirka 3,125 % eller om inmatningen är för liten, faller systemet automatiskt tillbaka till Raw. Dekompressionsgränser och avkodningsfönster valideras strikt för att förhindra dekompressionsbomber.
+d43qQInY_dId-WEfcYtS-g # Användningsexempel
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/tr/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Tek çekirdekli depolama motorlarına yönelik katmanlı sıkıştırma kodlama/kod çözme kütüphanesi. Girdi özelliklerine ve depolama katmanına göre olduğu gibi saklama, LZ4 veya Zstd sıkıştırmasını seçer.
+n69Cd7NvHk3F-bAHeFfKIw # Temel Özellikler
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` yalnızca oluşturulduğu iş parçacığında kullanılabilir. `with_local_tier_codec` ilk ödünç almada heap üzerinde hizalanmış bir kodlayıcı/kod çözücü oluşturur, aynı iş parçacığındaki sonraki kullanımlarda yeniden kullanılır ve iş parçacığı sonlandığında serbest bırakılır. İç içe ödünç alma `CodecBusy` döndürür. Ham çerçeve kod çözme, kodlayıcı/kod çözücü başlatmayı gerektirmez.
+Qv3oPva3juGA8kOIb_r-QQ İmza ve yüksek entropi hızlı taraması: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD gibi önceden sıkıştırılmış imzaları otomatik tanıyarak doğrudan bypass eder; büyük girdilerde FearlessSIMD ile istatistiksel dağılım örneklemesi yapar, inherited_high_entropy'nin şeffaf aktarımını destekleyerek tekrarlı tespiti önler.
+3ms5iKBXokilHGQBEMckEg Fayda ve güvenlik önlemleri: Sıkıştırma oranı yaklaşık %3,125'in altında kaldığında veya girdi çok küçük olduğunda otomatik olarak Raw moduna geri döner; deşifre bombalarını önlemek için deşifre üst limitlerini ve kod çözme penceresini sıkı şekilde doğrular.
+d43qQInY_dId-WEfcYtS-g # Kullanım Örneği
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/vi/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Thư viện mã hóa và giải mã nén phân tầng dành cho công cụ lưu trữ đơn nhân. Tùy theo đặc điểm dữ liệu đầu vào và tầng lưu trữ mà chọn lưu nguyên trạng, nén LZ4 hoặc nén Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Tính năng cốt lõi
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` chỉ được dùng trên luồng đã tạo ra nó. Khi `with_local_tier_codec` được mượn lần đầu, bộ mã hóa và giải mã được căn chỉnh sẽ được tạo trên heap; các lần mượn tiếp theo trên cùng luồng sẽ tái sử dụng nó, và nó được giải phóng khi luồng kết thúc. Việc mượn lồng nhau trả về `CodecBusy`. Việc giải mã khung thô không cần khởi tạo bộ mã hóa và giải mã.
+Qv3oPva3juGA8kOIb_r-QQ Magic number và sàng lọc nhanh entropy cao: Tự động nhận dạng các magic number đã nén như JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD và bỏ qua trực tiếp; với khối đầu vào lớn, lấy mẫu thống kê phân phối bằng FearlessSIMD, hỗ trợ truyền thẳng inherited_high_entropy để tránh dò lặp lại.
+3ms5iKBXokilHGQBEMckEg Lợi ích và rào chắn an toàn: Khi tỷ lệ nén dưới khoảng 3,125% hoặc đầu vào quá nhỏ, tự động chuyển về Raw; kiểm tra nghiêm ngặt giới hạn giải nén và cửa sổ giải mã để ngăn bom giải nén.
+d43qQInY_dId-WEfcYtS-g # Minh họa sử dụng
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/nl/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Een gelaagde compressie- en coderingsbibliotheek voor single-core storage-engines. Op basis van de kenmerken van de invoer en de opslaglaag wordt gekozen voor ongewijzigde opslag, LZ4- of Zstd-compressie.
+n69Cd7NvHk3F-bAHeFfKIw # Kernkenmerken
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` kan alleen worden gebruikt op de thread waarop het is aangemaakt. Bij de eerste lening via `with_local_tier_codec` wordt een uitgelijnde codec op de heap aangemaakt; deze wordt op dezelfde thread hergebruikt en vrijgegeven wanneer de thread eindigt. Geneste leningen retourneren `CodecBusy`. Voor het decoderen van ruwe frames is geen initialisatie van een codec nodig.
+Qv3oPva3juGA8kOIb_r-QQ Magic numbers en snelle screening op hoge entropie: herkent automatisch reeds gecomprimeerde magic numbers zoals JPEG, PNG, WebP, MP4, HEIC, GZIP en ZSTD en bypass deze direct; voor grote invoerblokken wordt met FearlessSIMD een steekproef van de verdeling genomen, en inherited_high_entropy kan transparant worden doorgegeven om herhaalde detectie te voorkomen.
+3ms5iKBXokilHGQBEMckEg Opbrengst en veiligheidsmarges: bij een compressiewinst van minder dan ongeveer 3,125% of bij te kleine invoer wordt automatisch teruggevallen op Raw; decompressielimieten en decoderingsvensters worden strikt gevalideerd om decompressie-bommen te voorkomen.
+d43qQInY_dId-WEfcYtS-g # Gebruiksvoorbeeld
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/no/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Et hierarkisk komprimerings- og kodekbibliotek for enkjernes lagringsmotorer. Velger mellom å lagre uendret, LZ4- eller Zstd-komprimering basert på inndataegenskapene og lagringslaget.
+n69Cd7NvHk3F-bAHeFfKIw # Hovedfunksjoner
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` kan bare brukes på tråden som opprettet den. Ved første lån via `with_local_tier_codec` opprettes en justert kodek på heapen, som gjenbrukes senere i samme tråd og frigjøres når tråden avsluttes. Nestet lån returnerer `CodecBusy`. Dekoding av rårammer krever ikke initialisering av kodeken.
+Qv3oPva3juGA8kOIb_r-QQ Filtypemerkinger og hurtigscreening for høy entropi: Gjenkjenner automatisk komprimerte filtyper som JPEG, PNG, WebP, MP4, HEIC, GZIP og ZSTD og bypasser dem direkte. For store inndata prøveveies fordelingen med FearlessSIMD, og inherited_high_entropy kan sendes videre for å unngå gjentatt screening.
+3ms5iKBXokilHGQBEMckEg Gevinst og sikkerhetsbegrensninger: Ved en komprimeringsgevinst på under omtrent 3,125 % eller ved for små inndata tilbakestilles det automatisk til Raw. Dekompresjonsgrenser og dekodingsvinduer valideres strengt for å forhindre dekompresjonsbomber.
+d43qQInY_dId-WEfcYtS-g # Brukereksempel
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ms/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Pustaka pengekodan dan penyahkodan pemampatan berperingkat untuk enjin storan teras tunggal. Berdasarkan ciri input dan lapisan storan, ia memilih untuk disimpan secara asal atau dipampat dengan LZ4 atau Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Ciri Teras
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` hanya boleh digunakan pada bebenang yang menciptanya. Apabila `with_local_tier_codec` dipinjam buat kali pertama, ia mencipta pengekod dan penyahkod yang dijajarkan pada timbunan, dan menggunakannya semula pada bebenang yang sama untuk panggilan seterusnya; ia dilepaskan apabila bebenang tersebut tamat. Pinjaman bersarang akan mengembalikan `CodecBusy`. Penyahkodan bingkai mentah tidak memerlukan pemulaan pengekod dan penyahkod.
+Qv3oPva3juGA8kOIb_r-QQ Nombor ajaib dan tapisan pantas entropi tinggi: Mengenal pasti secara automatik nombor ajaib yang telah dimampatkan seperti JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD dan sebagainya lalu dipintas terus; bagi input bersaiz besar, pensampelan menggunakan FearlessSIMD untuk mengira taburan, dan menyokong penghantaran terus inherited_high_entropy bagi mengelakkan pengesanan berulang.
+3ms5iKBXokilHGQBEMckEg Faedah dan penghad keselamatan: Jika kadar pemampatan kurang daripada kira-kira 3.125% atau input terlalu kecil, ia akan jatuh balik kepada Raw secara automatik; had nyahmampat dan tetingkap penyahkodan disemak dengan ketat untuk mencegah bom nyahmampat.
+d43qQInY_dId-WEfcYtS-g # Demonstrasi Penggunaan
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/he/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ספריית קידוד ופירוק דחיסה היררכית למנוע אחסון חד-ליבה. בהתאם למאפייני הקלט ולשכבת האחסון, בוחרת בין שמירה ללא שינוי לבין דחיסה באמצעות LZ4 או Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # תכונות מרכזיות
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ניתן לשימוש רק בשריון שבו הוא נוצר. בשאילה הראשונה של `with_local_tier_codec` נוצר על הערימה מקודד־מפענח מיושר; באותו שריון משתמשים בו שנית, והוא משוחרר כאשר השריון מסתיים. שאילה מצומצמת מחזירה `CodecBusy`. פירוק מסגרת גולמית אינו דורש יצירת מקודד־מפענח מראש.
+Qv3oPva3juGA8kOIb_r-QQ זיהוי סימנים וזיהוי מהיר של אנטרופיה גבוהה: מזהה אוטומטית סימני זיהוי של נתונים דחוסים כגון JPEG, PNG, WebP, MP4, HEIC, GZIP ו־ZSTD ומעקף אותם ישירות; מדגים קלט גדול באמצעות FearlessSIMD לספירת התפלגויות, ותומך בהעברה שקופה של inherited_high_entropy כדי למנוע בדיקות חוזרות.
+3ms5iKBXokilHGQBEMckEg תועלת ומנגנוני בטיחות: כאשר שיעור הדחיסה נמוך מ־3.125% לערך או שהקלט קטן מדי, חוזר אוטומטית ל־Raw; מבצע אימות מחמיר של גבולות הפירוק וחלון הפענוח כדי למנוע פצצות פירוק.
+d43qQInY_dId-WEfcYtS-g # הדגמת שימוש
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/cs/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Knihovna vrstveného kompresního a dekompresního kodeku pro jednojádrové úložné enginy. Podle charakteristik vstupu a úrovně úložiště volí mezi uložením beze změny, kompresí LZ4 nebo kompresí Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Klíčové vlastnosti
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` lze používat pouze ve vlákně, ve kterém byl vytvořen. `with_local_tier_codec` při prvním zapůjčení vytvoří na haldě zarovnaný kodek, ve stejném vlákně se pak znovu využívá a po ukončení vlákna se uvolní. Vnořené zapůjčení vrací `CodecBusy`. Dekomprese původních snímků nevyžaduje inicializaci kodeku.
+Qv3oPva3juGA8kOIb_r-QQ Magic number a rychlý odhad vysoké entropie: automaticky rozpoznává již komprimované magic number (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD apod.) a přímo je obchází; u velkých vstupů provádí vzorkování statistického rozdělení pomocí FearlessSIMD a podporuje přímé přenesení inherited_high_entropy, aby se předešlo opakovanému průzkumu.
+3ms5iKBXokilHGQBEMckEg Úspory a bezpečnostní zábrany: při kompresním poměru nižším než přibližně 3,125 % nebo příliš malém vstupu se automaticky přechází na Raw; přísně ověřuje horní mez dekomprese a dekódovací okno, aby zabránilo dekompresečním bombám.
+d43qQInY_dId-WEfcYtS-g # Ukázka použití
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/da/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Et bibliotek til lagdelt komprimering og kodning til enkeltkernede lagerenheder. Ud fra inputkarakteristika og lagerniveau vælges enten ukomprimeret lagring, LZ4- eller Zstd-komprimering.
+n69Cd7NvHk3F-bAHeFfKIw # Hovedfunktioner
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` kan kun bruges på den tråd, der oprettede den. Ved første lån med `with_local_tier_codec` oprettes en justeret codec på heapen; den genbruges efterfølgende på samme tråd og frigives, når tråden afsluttes. Indlejrede lån returnerer `CodecBusy`. Afkodning af rå frames kræver ikke initialisering af en codec.
+Qv3oPva3juGA8kOIb_r-QQ Magic-numre og hurtig screening af høj entropi: Identificerer automatisk komprimerede magic-numre som JPEG, PNG, WebP, MP4, HEIC, GZIP og ZSTD og bypasser dem direkte. For store inputs bruges FearlessSIMD til statistisk prøvetagning af fordeling, med understøttelse af videreformidling af inherited_high_entropy for at undgå gentagen detektion.
+3ms5iKBXokilHGQBEMckEg Gevinster og sikkerhedsrelæer: Hvis komprimeringsraten er under ca. 3,125 % eller inputtet er for lille, falder den automatisk tilbage til Raw. Dekompressionsgrænser og afkodningsvinduer valideres strengt for at forhindre decompression-bombs.
+d43qQInY_dId-WEfcYtS-g # Brugsdemonstration
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ga/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Leabharlann comhbhrúite agus díchódaithe srathach le haghaidh inneall stórála aonchroí. Roghnaítear coimeád mar atá, comhbhrú LZ4 nó Zstd de réir shaintréithe an ionchuir agus na sraithe stórála.
+n69Cd7NvHk3F-bAHeFfKIw # Príomhghnéithe
+Rv_2ZLlw59dLvVA6_eQgWA Ní féidir `LocalTierCodec` a úsáid ach ar an snáithe a chruthaigh é. Nuair a fhaightear ar iasacht den chéad uair le `with_local_tier_codec`, cruthaítear códaitheoir/díchódaitheoir ailínithe ar an gcarn; athúsáidtear é ar an snáithe céanna ina dhiaidh sin, agus scaoiltear é nuair a fhágann an snáithe. Má dhéantar iasacht neadaithe, filleann sé `CodecBusy`. Ní gá an códaitheoir/díchódaitheoir a thúsú chun frámaí amha a dhíchódú.
+Qv3oPva3juGA8kOIb_r-QQ Uimhreacha mágacha agus scagadh tapa ard-eantropachta: aithníonn sé go huathoibríoch uimhreacha mágacha comhad comhbhrúite mar JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD agus téann sé thar iad go díreach; déanann sé sampláil ar ionchuir mhóra ag baint úsáide as an dáileadh staitistiúil FearlessSIMD; tacaíonn sé le inherited_high_entropy a phasáil chuig chéile chun athdheiseacht a sheachaint.
+3ms5iKBXokilHGQBEMckEg Sochair agus sábháilteacht: má tá an cóimheas comhbhrúite faoi bhun thart ar 3.125% nó má tá an t-ionchur ró-bheag, téann sé ar ais go Raw go huathoibríoch; deimhniú docht ar uasteorainn an díchódaithe agus ar an bhfuinneog dhíchódaithe chun bomaí díchódaithe a chosc.
+d43qQInY_dId-WEfcYtS-g # Léirithe úsáide
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ca/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Biblioteca de codificació/descodificació amb compressió per capes per a motors d'emmagatzematge d'un sol nucli. Segons les característiques d'entrada i la capa d'emmagatzematge, selecciona la conservació sense canvis, la compressió LZ4 o la compressió Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Característiques principals
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` només es pot utilitzar al fil que l'ha creat. En el primer préstec, `with_local_tier_codec` crea a la pila un codificador/descodificador alineat, que es reutilitza en els préstecs posteriors del mateix fil i s'allibera quan el fil finalitza. Els préstecs niats retornen `CodecBusy`. La descodificació de fotogrames bruts no requereix inicialitzar el codificador/descodificador.
+Qv3oPva3juGA8kOIb_r-QQ Bypass de signatures i filtre ràpid d'alta entropia: identifica automàticament les signatures de continguts ja comprimits com JPEG, PNG, WebP, MP4, HEIC, GZIP i ZSTD i els salta directament; per a blocs d'entrada grans, mostra una mostra i n'analitza la distribució estadística amb FearlessSIMD; admet la transmissió transparent de inherited_high_entropy per evitar reexploracions.
+3ms5iKBXokilHGQBEMckEg Reducció i mesures de seguretat: si el guany de compressió és inferior al 3,125 % o l'entrada és massa petita, es reverteix automàticament a Raw; es valida estrictament el límit de descompressió i la finestra de descodificació per prevenir bombes de descompressió.
+d43qQInY_dId-WEfcYtS-g # Exemple d'ús
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ro/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Bibliotecă de codare/decodare cu compresie stratificată pentru motoare de stocare pe un singur nucleu. În funcție de caracteristicile datelor de intrare și de stratul de stocare, alege stocarea nemodificată, compresia LZ4 sau Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Caracteristici principale
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` poate fi utilizat doar pe firul de execuție pe care a fost creat. La prima împrumutare, `with_local_tier_codec` creează pe heap un codificator/decodificator aliniat, care este reutilizat ulterior pe același fir de execuție și eliberat la ieșirea din acesta. Împrumuturile imbricate returnează `CodecBusy`. Decodarea cadrelor brute nu necesită inițializarea codificatorului/decodificatorului.
+Qv3oPva3juGA8kOIb_r-QQ Magic numbers și filtrare rapidă a entropiei ridicate: identifică automat magic numbers ale datelor deja comprimate (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD etc.) și le ocolește direct; pentru blocuri mari de intrare, eșantionează distribuția statistică folosind FearlessSIMD; suportă transmiterea transparentă a inherited_high_entropy pentru a evita redetectarea.
+3ms5iKBXokilHGQBEMckEg Randament și mecanisme de siguranță: dacă rata de compresie este sub aproximativ 3,125% sau intrarea este prea mică, revine automat la Raw; validează strict limitele de decompresie și fereastra de decodare pentru a preveni bombele de decompresie.
+d43qQInY_dId-WEfcYtS-g # Exemplu de utilizare
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/bn/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA একক-কোর স্টোরেজ ইঞ্জিনের জন্য স্তরভিত্তিক কম্প্রেশন-ডিকম্প্রেশন লাইব্রেরি। ইনপুটের বৈশিষ্ট্য ও স্টোরেজ স্তর অনুযায়ী অপরিবর্তিত সংরক্ষণ, LZ4 অথবা Zstd কম্প্রেশন নির্বাচন করে।
+n69Cd7NvHk3F-bAHeFfKIw # মূল বৈশিষ্ট্যসমূহ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` কেবল যে থ্রেডে এটি তৈরি করা হয়েছে সেই থ্রেডেই ব্যবহার করা যায়। `with_local_tier_codec` প্রথমবার ধার নেওয়ার সময় হিপে অ্যালাইনড কোডেক তৈরি করে, একই থ্রেডে পরবর্তী সময়ে সেটি পুনর্ব্যবহার করা হয় এবং থ্রেডটি সমাপ্ত হলে মুক্ত করা হয়। নেস্টেড ধার নেওয়ার চেষ্টা করলে `CodecBusy` ফেরত আসে। কাঁচা ফ্রেম ডিকোড করার জন্য কোডেক ইনিশিয়ালাইজ করার প্রয়োজন নেই।
+Qv3oPva3juGA8kOIb_r-QQ ম্যাজিক-নম্বর ও উচ্চ-এনট্রপি দ্রুত-পরীক্ষা: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD-সহ পূর্ব-কম্প্রেসড ম্যাজিক-নম্বর স্বয়ংক্রিয়ভাবে শনাক্ত করে সরাসরি পাস-থ্রু করা হয়; বৃহৎ ইনপুট ব্লকের জন্য নমুনাভিত্তিক FearlessSIMD পরিসংখ্যান-বিতরণ ব্যবহার করা হয়; পুনরাবৃত্ত অনুসন্ধান এড়াতে inherited_high_entropy পাস-থ্রু সমর্থিত।
+3ms5iKBXokilHGQBEMckEg লাভ ও নিরাপত্তা-সীমা: কম্প্রেশন হার প্রায় 3.125%-এর কম হলে অথবা ইনপুট অত্যন্ত ছোট হলে স্বয়ংক্রিয়ভাবে Raw-তে ফিরে যায়; ডিকম্প্রেশন বোমা প্রতিরোধে ডিকম্প্রেশনের সর্বোচ্চ সীমা ও ডিকোডিং উইন্ডোর কঠোর যাচাই করা হয়।
+d43qQInY_dId-WEfcYtS-g # ব্যবহারের উদাহরণ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/hi/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA एकल-कोर स्टोरेज इंजन के लिए लेयर्ड कंप्रेशन/डीकंप्रेशन लाइब्रेरी। इनपुट विशेषताओं और स्टोरेज लेयर के आधार पर इसे बिना बदलाव के सहेजना, LZ4 या Zstd कंप्रेशन चुनती है।
+n69Cd7NvHk3F-bAHeFfKIw # मुख्य विशेषताएँ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` का उपयोग केवल उसी थ्रेड पर किया जा सकता है जिसमें इसे बनाया गया है। `with_local_tier_codec` पहली बार बॉरो के समय हीप पर एक अलाइन्ड कोडेक बनाता है, जिसे उसी थ्रेड में आगे दोबारा इस्तेमाल किया जाता है, और थ्रेड के समाप्त होने पर मुक्त कर दिया जाता है। नेस्टेड बॉरो पर `CodecBusy` लौटता है। ओरिजिनल फ़्रेम को डीकोड करने के लिए कोडेक को इनिशियलाइज़ करने की आवश्यकता नहीं होती।
+Qv3oPva3juGA8kOIb_r-QQ मैजिक नंबर और उच्च-एन्ट्रॉपी फास्ट-स्क्रीन: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD आदि पहले से कंप्रेस्ड मैजिक नंबरों को स्वतंत्र पहचानकर सीधे बाईपास करता है; बड़े ब्लॉक इनपुट पर FearlessSIMD सांख्यिकीय वितरण के नमूने लेता है, और inherited_high_entropy को पारदर्शी रूप से पास करके पुन: जाँच से बचाता है।
+3ms5iKBXokilHGQBEMckEg लाभ और सुरक्षा रेलिंग: जब कंप्रेशन अनुपात लगभग 3.125% से कम हो या इनपुट बहुत छोटा हो, तो स्वतः Raw पर वापसी करता है; डीकंप्रेशन बमों से रोकने हेतु डीकंप्रेशन सीमा और डिकोडिंग विंडो का कठोर सत्यापन करता है।
+d43qQInY_dId-WEfcYtS-g # उपयोग प्रदर्शन
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ur/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ایک سنگل کور اسٹوریج انجن کے لیے تہہ دار کمپریشن و ڈیکمپریشن لائبریری۔ ان پٹ کی خصوصیات اور اسٹوریج لیئر کے مطابق یہ بغیر تبدیلی محفوظ کرنے، LZ4 یا Zstd کمپریشن کا انتخاب کرتی ہے۔
+n69Cd7NvHk3F-bAHeFfKIw # بنی خصوصیات
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` صرف اسی تھریڈ پر استعمال کیا جا سکتا ہے جس میں اسے بنایا گیا ہو۔ `with_local_tier_codec` پہلی بار ادھار لیتے وقت ہیپ پر ہم آہنگ کوڈیک بناتا ہے، اسی تھریڈ میں بعد کے استعمال پر اسے دوبارہ استعمال کرتا ہے، اور تھریڈ کے ختم ہونے پر اسے آزاد کر دیتا ہے۔ نیسٹڈ ادھار کی صورت میں `CodecBusy` واپس ملتا ہے۔ اصل فریم کو ڈیکوڈ کرنے کے لیے کوڈیک کو انیشیلائز کرنے کی ضرورت نہیں۔
+Qv3oPva3juGA8kOIb_r-QQ میجک نمبر اور اعلیٰ اینٹروپی فاسٹ اسکریننگ: JPEG، PNG، WebP، MP4، HEIC، GZIP، ZSTD جیسے کمپریسڈ میجک نمبرز کو خودکار طور پر شناخت کرکے براہِ راست بائی پاس کرتا ہے؛ بڑے ان پٹ کے لیے FearlessSIMD کے ذریعے سٹیٹسٹیکل ڈسٹری بیوشن کا نمونہ لیتا ہے، اور دوبارہ جانچ سے بچنے کے لیے inherited_high_entropy کو پاس کرنے کی سہولت دیتا ہے۔
+3ms5iKBXokilHGQBEMckEg فائدے اور حفاظتی حدود: اگر کمپریشن ریٹ تقریباً 3.125% سے کم ہو یا ان پٹ بہت چھوٹا ہو تو خودکار طور پر Raw پر واپس آتا ہے؛ ڈیکمپریشن بم سے بچنے کے لیے ڈیکمپریشن کی حد اور ڈیکوڈنگ ونڈو کی سختی سے جانچ کرتا ہے۔
+d43qQInY_dId-WEfcYtS-g # استعمال کی نمائش
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/fi/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Ydinsäikeelle kohdennetun tallennusmoottorin kerroksellinen pakkaus- ja purkauskirjasto. Syöteominaisuuksien ja tallennuskerroksen perusteella valitaan joko alkuperäisen datan säilytys, LZ4- tai Zstd-pakkaus.
+n69Cd7NvHk3F-bAHeFfKIw # Ydinominaisuudet
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec`-objektia saa käyttää vain sen luoneessa säikeessä. Kun `with_local_tier_codec` lainaa sen ensimmäistä kertaa, se luo kekoon kohdistetun pakkaus- ja purkausobjektin, jota sama säie käyttää myöhemmin uudelleen ja joka vapautetaan säikeen päättyessä. Sisäkkäinen lainaus palauttaa virheen `CodecBusy`. Alkuperäisten ruutujen purkaminen ei edellytä pakkaus- ja purkausobjektin alustamista.
+Qv3oPva3juGA8kOIb_r-QQ Magic-numeroiden ja korkean entropian pikasirklaus: tunnistaa automaattisesti JPEG-, PNG-, WebP-, MP4-, HEIC-, GZIP- ja ZSTD-tyyppiset jo painatut magic-numerot ja ohittaa ne suoraan; näytteistää suuret syötteet FearlessSIMD:n tilastollisen jakauman avulla ja tukee inherited_high_entropy-liputteen läpäisyä toistuvien tarkistusten välttämiseksi.
+3ms5iKBXokilHGQBEMckEg Hyödyt ja turvallisuusraide: jos painantatehokkuus on alle n. 3,125 % tai syöte on liian pieni, palautetaan automaattisesti Raw-muotoon; purkutukiraja ja dekoodausikkuna validoidaan tiukasti purkubombin ehkäisemiseksi.
+d43qQInY_dId-WEfcYtS-g # Käyttöesimerkki
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/th/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ไลบรารีการบีบอัด/คลายการบีบอัดแบบหลายชั้นสำหรับเอนจินจัดเก็บข้อมูลแบบคอร์เดียว เลือกวิธีจัดเก็บแบบดิบ LZ4 หรือ Zstd ตามคุณลักษณะของข้อมูลขาเข้าและชั้นการจัดเก็บ
+n69Cd7NvHk3F-bAHeFfKIw # คุณสมบัติหลัก
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ใช้งานได้เฉพาะในเธรดที่สร้างขึ้นเท่านั้น `with_local_tier_codec` จะสร้างตัวเข้ารหัส/ถอดรหัสที่จัดแนวแล้วบนฮีปเมื่อยืมครั้งแรก และนำกลับมาใช้ซ้ำในเธรดเดิมในครั้งถัดไป โดยจะคืนหน่วยความจำเมื่อเธรดสิ้นสุด การยืมแบบซ้อนกันจะคืนค่า `CodecBusy` การถอดรหัสเฟรมดิบไม่จำเป็นต้องเริ่มต้นตัวเข้ารหัส/ถอดรหัส
+Qv3oPva3juGA8kOIb_r-QQ Magic number และการคัดกรองเอนโทรปีสูง: ระบุ magic number ของข้อมูลที่บีบอัดแล้ว เช่น JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD โดยอัตโนมัติและข้ามการประมวลผลไปเลย สำหรับข้อมูลนำเข้าขนาดใหญ่จะสุ่มตัวอย่างใช้ FearlessSIMD วิเคราะห์การกระจายตัวทางสถิติ และรองรับการส่งต่อ inherited_high_entropy เพื่อหลีกเลี่ยงการตรวจสอบซ้ำ
+3ms5iKBXokilHGQBEMckEg ผลตอบแทนและมาตรการป้องกัน: หากอัตราการบีบอัดต่ำกว่าประมาณ 3.125% หรือข้อมูลนำเข้ามีขนาดเล็กเกินไป จะกลับไปใช้ Raw โดยอัตโนมัติ พร้อมตรวจสอบขีดจำกัดการคลายการบีบอัดและหน้าต่างการถอดรหัสอย่างเข้มงวดเพื่อป้องกันการโจมตีแบบ decompression bomb
+d43qQInY_dId-WEfcYtS-g # ตัวอย่างการใช้งาน
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/fa/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA کتابخانهٔ لایه‌ای رمزگذاری و رمزگشایی فشرده‌سازی برای موتورهای ذخیره‌سازی تک‌هسته‌ای. بسته به ویژگی‌های ورودی و لایهٔ ذخیره‌سازی، ذخیره‌سازی بدون تغییر، فشرده‌سازی LZ4 یا Zstd را انتخاب می‌کند.
+n69Cd7NvHk3F-bAHeFfKIw # ویژگی‌های اصلی
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` تنها در رشته‌ای که در آن ایجاد شده قابل استفاده است. `with_local_tier_codec` هنگام اولین استقراض، یک رمزگذار و رمزگشای هم‌تراز را روی هیپ ایجاد می‌کند و در استفاده‌های بعدی همان رشته دوباره به کار می‌رود؛ هنگام خروج رشته آزاد می‌شود. استقراض تو در تو `CodecBusy` را برمی‌گرداند. رمزگشایی فریم‌های خام نیازی به راه‌اندازی رمزگذار و رمزگشا ندارد.
+Qv3oPva3juGA8kOIb_r-QQ شناسه‌ها و غربال سریع آنتروپی بالا: شناسه‌های فشرده‌شدهٔ موجود شامل JPEG، PNG، WebP، MP4، HEIC، GZIP و ZSTD را به‌طور خودکار تشخیص داده و مستقیماً از آن‌ها عبور می‌کند؛ برای ورودی‌های بزرگ، نمونه‌برداری از توزیع آماری با FearlessSIMD انجام می‌دهد و از عبور inherited_high_entropy برای پرهیز از کشف تکراری پشتیبانی می‌کند.
+3ms5iKBXokilHGQBEMckEg بازده و محدودیت‌های ایمنی: در صورت کمتر از حدود 3.125% بودن نرخ فشرده‌سازی یا بسیار کوچک بودن ورودی، به‌طور خودکار به Raw بازمی‌گردد؛ حداکثر مجاز دیکمپرس و پنجرهٔ رمزگشایی را به‌دقت بررسی می‌کند تا از بمب دیکمپرس جلوگیری شود.
+d43qQInY_dId-WEfcYtS-g # نمایش کاربرد
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/el/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Βιβλιοθήκη διαστρωματωμένης συμπίεσης και αποσυμπίεσης για μηχανές αποθήκευσης ενός πυρήνα. Επιλέγει ανάμεσα στην αποθήκευση ως έχει, τη συμπίεση LZ4 ή Zstd ανάλογα με τα χαρακτηριστικά εισόδου και τη στρώση αποθήκευσης.
+n69Cd7NvHk3F-bAHeFfKIw # Βασικά χαρακτηριστικά
+Rv_2ZLlw59dLvVA6_eQgWA Ο `LocalTierCodec` μπορεί να χρησιμοποιηθεί μόνο στο νήμα στο οποίο δημιουργήθηκε. Κατά την πρώτη δανειοδότησή του μέσω του `with_local_tier_codec`, δημιουργείται στον σωρό ένας ευθυγραμμισμένος κωδικοποιητής/αποκωδικοποιητής, ο οποίος επαναχρησιμοποιείται από το ίδιο νήμα και απελευθερώνεται όταν το νήμα τερματίζεται. Η ένθετη δανειοδότηση επιστρέφει `CodecBusy`. Η αποκωδικοποίηση πρωτότυπων καρέ δεν απαιτεί την αρχικοποίηση κωδικοποιητή/αποκωδικοποιητή.
+Qv3oPva3juGA8kOIb_r-QQ Μαγικοί αριθμοί και γρήγορος έλεγχος υψηλής εντροπίας: Αναγνωρίζει αυτόματα ήδη συμπιεσμένα αρχεία με μαγικούς αριθμούς, όπως JPEG, PNG, WebP, MP4, HEIC, GZIP και ZSTD, και τα παρακάμπτει απευθείας. Για μεγάλες εισόδους πραγματοποιεί δειγματοληψία και υπολογίζει στατιστικά στοιχεία με το FearlessSIMD, υποστηρίζοντας επίσης τη διαβίβαση της inherited_high_entropy ώστε να αποφεύγεται η επαναλαμβανόμενη ανίχνευση.
+3ms5iKBXokilHGQBEMckEg Αποδόσεις και φραγμές ασφαλείας: Όταν η μείωση του μεγέθους είναι μικρότερη από περίπου 3,125% ή η είσοδος είναι υπερβολικά μικρή, γίνεται αυτόματη επαναφορά στο Raw. Επιβάλλονται αυστηροί έλεγχοι στα ανώτατα όρια αποσυμπίεσης και στο παράθυρο αποκωδικοποίησης για την πρόληψη εκρηκτικών αποσυμπίεσεων.
+d43qQInY_dId-WEfcYtS-g # Παράδειγμα χρήσης
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/mr/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA एका-कोर स्टोरेज इंजिनसाठीचे स्तरीकृत संपीडन-विसंपीडन लायब्ररी. इनपुटची वैशिष्ट्ये आणि स्टोरेज स्तर यांच्या आधारे मूळ स्वरूपात जतन, LZ4 किंवा Zstd संपीडन यापैकी निवड केली जाते.
+n69Cd7NvHk3F-bAHeFfKIw # मुख्य वैशिष्ट्ये
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` फक्त तो तयार केलेल्या थ्रेडवरच वापरता येतो. `with_local_tier_codec` प्रथमच कर्ज घेतल्यावर हीपवर संरेखित कोडेक तयार करतो, त्याच थ्रेडवर पुढे पुन्हा वापरतो आणि थ्रेड संपल्यावर मोकळा करतो. अंतर्निहित (nested) कर्ज घेतल्यास `CodecBusy` परत मिळतो. मूळ फ्रेमचे डिकोडिंग करण्यासाठी कोडेक इनिशियलाइझ करण्याची गरज नाही.
+Qv3oPva3juGA8kOIb_r-QQ मॅजिक नंबर आणि उच्च-एन्ट्रॉपी फास्ट-स्क्रीन: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD यांसारख्या आधीच संपीडित मॅजिक नंबरची स्वयंचलित ओळख करून थेट बायपास करते; मोठ्या इनपुटसाठी FearlessSIMD वापरून सांख्यिकीय वितरणाचे नमुने तपासते आणि पुनरावृत्त तपासणी टाळण्यासाठी inherited_high_entropy पारदर्शकपणे पास करण्याची सुविधा देते.
+3ms5iKBXokilHGQBEMckEg लाभ आणि सुरक्षा मर्यादा: संपीडन दर सुमारे 3.125% पेक्षा कमी असल्यास किंवा इनपुट अतिशय लहान असल्यास स्वयंचलितपणे Raw मोडवर परतते; डीकंप्रेशन बॉम्ब रोखण्यासाठी डीकंप्रेशनची कमाल मर्यादा आणि डिकोडिंग विंडो कडकपणे तपासते.
+d43qQInY_dId-WEfcYtS-g # वापराचे प्रात्यक्षिक उदाहरण
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/sw/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Maktaba ya uwekaji na utoleaji wa msongamano wa tabaka kwa injini ya hifadhi ya kiini kimoja. Kulingana na sifa za ingizo na tabaka la hifadhi, huchagua kuhifadhi kama ilivyo, au msongamano wa LZ4 au Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Sifa kuu
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` inaweza kutumika tu kwenye uti uliouitengeneza. Mara ya kwanza `with_local_tier_codec` inapokopa, huunda kwenye lundo msimbaji-na-mtenganuzi uliolinganishwa; uti huo huo huutumia tena baadaye, na huachiliwa uti unapotoka. Ukopaji wa ndani hurejesha `CodecBusy`. Utengano wa fremu mbichi hauhitaji kuanzisha msimbaji-na-mtenganuzi.
+Qv3oPva3juGA8kOIb_r-QQ Namba za utambulisho na uchaguzi wa haraka wa entropi ya juu: hutambua kiotomatiki namba za utambulisho za faili zilizokodishwa tayari kama JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD na kuzipita moja kwa moja, kwa ingizo kubwa hutumia sampuli za usambazaji wa takwimu wa FearlessSIMD, na huunga mkono kutuma inherited_high_entropy ili kuepuka utafutaji mara kwa mara.
+3ms5iKBXokilHGQBEMckEg Manufaa na kinga za usalama: kiwango cha ukodishaji kikiwa chini ya takriban 3.125% au ingizo likiwa dogo mno, hudumuza kiotomatiki hadi Raw; hukagua kwa ukikuu kikomo cha juu cha kufungua na dirisha la ukodishaji-duburu ili kuzuia mabomu ya kufungua.
+d43qQInY_dId-WEfcYtS-g # Onyesho la matumizi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/hu/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Egymagos tárolómotorokhoz készült, rétegzett tömörítő-dekódoló könyvtár. A bemeneti jellemzők és a tárolási réteg alapján nyers tárolást, LZ4 vagy Zstd tömörítést választ.
+n69Cd7NvHk3F-bAHeFfKIw # Főbb jellemzők
+Rv_2ZLlw59dLvVA6_eQgWA A `LocalTierCodec` csak azon a szálon használható, amely létrehozta. A `with_local_tier_codec` első kölcsönzéskor a heapen hoz létre egy igazított kódolót-dekódolót, amelyet ugyanaz a szál később újra felhasznál, a szál kilépésekor pedig felszabadítja. Beágyazott kölcsönzés esetén `CodecBusy`-t ad vissza. A nyers képkockák dekódolásához nem kell inicializálni a kódolót-dekódolót.
+Qv3oPva3juGA8kOIb_r-QQ Mágikus szám és nagy entrópiájú gyors szűrés: Automatikusan felismeri és közvetlenül bypass-olja az olyan már tömörített mágikus számokat, mint a JPEG, PNG, WebP, MP4, HEIC, GZIP és ZSTD; nagy bemeneteknél mintavételezéssel alkalmaz FearlessSIMD-alapú statisztikus eloszlást, és támogatja az inherited_high_entropy áttételt az ismételt vizsgálatok elkerülésére.
+3ms5iKBXokilHGQBEMckEg Eredményesség és biztonsági korlátok: Amennyiben a tömörítési arány kevesebb, mint 3.125%, vagy a bemenet túl kicsi, automatikusan visszatér a Raw módra; szigorúan ellenőrzi a dekódolási felső határt és a dekódolási ablakot a dekódolási bombák megelőzésére.
+d43qQInY_dId-WEfcYtS-g # Használati példa
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/uk/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Багаторівнева бібліотека стиснення й кодування/декодування для одноядерних механізмів зберігання. Залежно від характеристик вхідних даних і рівня зберігання обирає збереження без змін, стиснення LZ4 або Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Основні можливості
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` можна використовувати лише в потоці, у якому його створено. Під час першого запозичення `with_local_tier_codec` створює в купі вирівняний кодер/декодер, який надалі повторно використовується в тому самому потоці та звільняється після завершення потоку. Вкладене запозичення повертає `CodecBusy`. Декодування вихідних кадрів не потребує ініціалізації кодера/декодера.
+Qv3oPva3juGA8kOIb_r-QQ Магічні числа та швидкий відбір високої ентропії: автоматично розпізнає вже стиснені магічні числа JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD тощо й одразу обходить їх; для великих блоків вхідних даних вибірково застосовує FearlessSIMD для статистики розподілу та підтримує передачу inherited_high_entropy, щоб уникнути повторного виявлення.
+3ms5iKBXokilHGQBEMckEg Ефективність і запобіжники: за коефіцієнтом стиснення менше приблизно 3,125% або надто малими вхідними даними автоматично повертається до Raw; строго перевіряє межі розпакування та вікно декодування, щоб запобігти бомбам розпакування.
+d43qQInY_dId-WEfcYtS-g # Приклад використання
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/tl/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Isang layered compression/decompression library para sa single-core storage engine. Pinipili nito ang walang pagbabago, LZ4, o Zstd compression batay sa mga katangian ng input at sa storage layer.
+n69Cd7NvHk3F-bAHeFfKIw # Mga pangunahing feature
+Rv_2ZLlw59dLvVA6_eQgWA Ang `LocalTierCodec` ay maaari lamang gamitin sa thread kung saan ito nilikha. Sa unang paghiram gamit ang `with_local_tier_codec`, lumilikha ito ng isang naka-align na codec sa heap; muling ginagamit ito sa mga susunod na paghiram sa parehong thread, at pinapakawalan ito kapag umalis na ang thread. Ang magkakapatong na paghiram ay nagbabalik ng `CodecBusy`. Hindi kailangan ng paunang pag-set up ng codec para sa pag-decode ng mga raw frame.
+Qv3oPva3juGA8kOIb_r-QQ Magic number at high-entropy quick screening: Awtomatikong kinikilala ang mga compressed magic number tulad ng JPEG, PNG, WebP, MP4, HEIC, GZIP, at ZSTD, at direktang binabypass; para sa malalaking input, kumukuha ng sample gamit ang FearlessSIMD statistical distribution, at sinusuportahan ang pagpapasa ng inherited_high_entropy upang maiwasan ang paulit-ulit na pagsusuri.
+3ms5iKBXokilHGQBEMckEg Benepisyo at safety guard: Awtomatikong babalik sa Raw kung ang compression ratio ay wala pang humigit-kumulang 3.125% o kung masyadong maliit ang input; mahigpit na tinitiyak ang decompression limit at decoding window upang maiwasan ang decompression bomb.
+d43qQInY_dId-WEfcYtS-g # Halimbawa ng paggamit
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/kk/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Бір ядролық сақтау қозғалтқышына арналған қабаттық сығу және декодтау кітапханасы. Кіріс сипаттамалары мен сақтау деңгейіне қарай өзгеріссіз сақтауды, LZ4 немесе Zstd сығуын таңдайды.
+n69Cd7NvHk3F-bAHeFfKIw # Негізгі ерекшеліктер
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` тек оны жасаған ағында ғана қолданыла алады. `with_local_tier_codec` алғашқы қарызға алу кезінде үйіндіде тураланған кодекті жасайды, сол ағында кейін қайта пайдаланылады, ағын аяқталғанда босатылады. Кірістірілген қарызға алу `CodecBusy` қайтарады. Бастапқы кадрларды декодтау үшін кодекті инициализациялау қажет емес.
+Qv3oPva3juGA8kOIb_r-QQ Магиялық сандар мен жоғары энтропияны жылдам іріктеу: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD сияқты алдын ала сығылған магиялық сандарды автоматты түрде анықтап тікелей айналып өтеді, ірі кірістерге үлгілеу арқылы FearlessSIMD статистикалық таралымын қолданады және inherited_high_entropy белгісін тікелей өткізуді қолдап қайталанатын зерттеуді болдырмайды.
+3ms5iKBXokilHGQBEMckEg Пайда мен қауіпсіздік қорғау: сығу тиімділігі шамамен 3.125%-тан аз немесе кіріс тым кішкентай болса, автоматты түрде Raw режиміне қайтады; декомпрессия бомбасынан қорғау үшін декомпрессия жоғарғы шегі мен декодтау терезесін қатаң тексереді.
+d43qQInY_dId-WEfcYtS-g # Қолдану мысалы
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/sk/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Vrstvená kompresná a dekompresná knižnica určená pre jednojadrové úložné enginy. Podľa vstupných charakteristík a úrovne úložiska volí medzi uložením bez zmeny, kompresiou LZ4 alebo Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Hlavné vlastnosti
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` možno používať iba vo vlákne, v ktorom bol vytvorený. `with_local_tier_codec` pri prvom požičaní vytvorí na halde zarovnaný kodek, ktorý sa v tom istom vlákne následne opätovne používa a pri ukončení vlákna sa uvoľní. Vnorené požičanie vráti `CodecBusy`. Dekódovanie pôvodných snímok nevyžaduje inicializáciu kodeku.
+Qv3oPva3juGA8kOIb_r-QQ Magické čísla a rýchle detekovanie vysokej entropie: automaticky rozpozná už komprimované magické čísla JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD atď. a priamo ich obchádza; pre veľké vstupy vykonáva odber vzoriek pomocou štatistického rozloženia FearlessSIMD, podporuje priamy prenos inherited_high_entropy, aby sa vyhol opakovanému skenovaniu.
+3ms5iKBXokilHGQBEMckEg Úžitok a bezpečnostné zábrany: ak úspora po kompresii dosiahne menej ako približne 3,125 % alebo je vstup príliš malý, automaticky sa prechádza na Raw; prísne overuje hornú hranicu dekompresie a dekódovacie okno s cieľom zabrániť bombám pri dekompresii.
+d43qQInY_dId-WEfcYtS-g # Ukážka použitia
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/uz/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Bir yadroli saqlash mexanizmi uchun qatlamli siqish-dekodlash kutubxonasi. Kirish xususiyatlari va saqlash qatlamiga qarab, o‘zgartirmasdan saqlash, LZ4 yoki Zstd siqishni tanlaydi.
+n69Cd7NvHk3F-bAHeFfKIw # Asosiy xususiyatlar
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` faqat uni yaratgan tredda ishlatilishi mumkin. `with_local_tier_codec` birinchi marta qarzga olinganda uyumda tekislangan kodek yaratadi, ayni tredda keyinchalik qayta ishlatiladi va tred chiqqanda bo‘shatiladi. Ichma-ich qarz olish `CodecBusy` qaytaradi. Xom kadrni dekodlash kodekni ishga tushirishni talab qilmaydi.
+Qv3oPva3juGA8kOIb_r-QQ Identifikatorlar va yuqori entropiyani tezkor saralash: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD kabi siqilgan formatlarning identifikatorlarini avtomatik aniqlab bevosita chetlab o‘tadi; katta hajmdagi kirishlar uchun FearlessSIMD yordamida statistika taqsimotini namuna asosida hisoblaydi va takrorli tekshiruvlarning oldini olish uchun inherited_high_entropy holatini uzatishni qo‘llab-quvvatlaydi.
+3ms5iKBXokilHGQBEMckEg Natija va xavfsizlik chegaralari: siqish darajasi taxminan 3.125% dan kam yoki kirish hajmi haddan tashqari kichik bo‘lsa, avtomatik ravishda Raw rejimiga qaytadi; dekompressiya bombalarining oldini olish uchun dekompressiya chegarasi va dekodi oynasi qat‘iy tekshiriladi.
+d43qQInY_dId-WEfcYtS-g # Foydalanish namoyishi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/af/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA 'n Gelaagde kompressie- en dekompressiebiblioteek vir enkelkern-bergingenjins. Op grond van die insetkenmerke en die bergingslaag word gekies tussen onveranderde bewaring, LZ4- of Zstd-kompressie.
+n69Cd7NvHk3F-bAHeFfKIw # Kernkenmerke
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` kan slegs op die draad gebruik word waarop dit geskep is. `with_local_tier_codec` skep by die eerste lening 'n uitgelijnde kodeerder/dekodeerder op die hoop; dit word daarna op dieselfde draad hergebruik en vrygestel wanneer die draad beëindig. Geneste lenings gee `CodecBusy` terug. Die dekodering van rou rame vereis geen initialisering van die kodeerder/dekodeerder nie.
+Qv3oPva3juGA8kOIb_r-QQ Magic-nummers en hoë-entropie-snelkeuring: Herken outomaties reeds gekompresseerde magic-nummers soos JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ens. en omseil hulle direk; steekproef groot invoervolumes met FearlessSIMD-standaardverdeling en ondersteun die deurgawe van inherited_high_entropy om herhaalde ondersoeke te vermy.
+3ms5iKBXokilHGQBEMckEg Voordeel- en veiligheidsbeperkings: Val outomaties terug op Raw wanneer die kompresieverhouding minder as ongeveer 3.125% is of die invoer te klein is; valideer streng die maksimum dekompressiegrootte en dekodeervenster om dekompressiebomme te voorkom.
+d43qQInY_dId-WEfcYtS-g # Gebruiksdemonstrasie
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/bg/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Библиотека за йерархично компресиране и декомпресиране за едноядрен хранилищен двигател. В зависимост от характеристиките на входните данни и хранилищния слой избира между запазване без промени, LZ4 или Zstd компресия.
+n69Cd7NvHk3F-bAHeFfKIw # Основни характеристики
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` може да се използва само в нишката, в която е създаден. При първото заимстване `with_local_tier_codec` създава подравнен кодек на купчината; при последващи заимствания в същата нишка се използва вече съществуващият кодек, а при излизане от нишката той се освобождава. Вложено заимстване връща `CodecBusy`. Декомпресирането на сурови рамки не изисква инициализиране на кодека.
+Qv3oPva3juGA8kOIb_r-QQ Магични числа и бърз подбор при висока ентропия: автоматично разпознава вече компресирани магични числа като JPEG, PNG, WebP, MP4, HEIC, GZIP и ZSTD и директно ги заобикаля; при големи входни блокове извлича проба и използва статистическо разпределение с FearlessSIMD, като поддържа предаване на inherited_high_entropy за избягване на повторни проверки.
+3ms5iKBXokilHGQBEMckEg Ползи и предпазни механизми: при компресионен коефициент под около 3,125% или при твърде малък вход автоматично се връща към Raw; строго се проверяват горната граница на разархивирания обем и декодиращият прозорец за предотвратяване на бомби при разархивиране.
+d43qQInY_dId-WEfcYtS-g # Пример за употреба
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/cy/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Llyfrgell deallwng a chodiwr cywasgu haenog ar gyfer injan storio un-gwên. Yn dibynnu ar nodweddion y mewnbwn a'r haen storio, mae'n dewis cadw'n gwreiddiol, cywasu LZ4 neu Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Nodweddion craidd
+Rv_2ZLlw59dLvVA6_eQgWA Dim ond ar y gwên a chreuodd `LocalTierCodec` y gellir ei ddefnyddio. Wrth benthyg am y tro cyntaf, mae `with_local_tier_codec` yn creu deallwng a chodiwr cyfadd ar y pile; mae'r un gwên yn ei ail-ddefnyddio ar gyfer defnyddiau dilynol, ac mae'n ei ryddhau pan fydd y gwên yn gorffen. Mae benthyg nythog yn dychwelyd `CodecBusy`. Nid oes angen cychwyn y deallwng a'r codiwr ar gyfer deallwng fframiau gwreiddiol.
+Qv3oPva3juGA8kOIb_r-QQ Rhifau hud a sgrinio cyflym entropi uchel: adnabod yn awtomatig rhifau hud wedi'u cywasgu fel JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD a phasio o gwmpas yn uniongyrchol; defnyddio samplu dosbarthiad FearlessSIMD ar gyfer mewnbwn blociau mawr, a chefnogi trosglwyddo inherited_high_entropy i osgoi archwilio gwrthrychol.
+3ms5iKBXokilHGQBEMckEg Elw a rhwystrau diogelwch: os yw'r gyfradd cywasgu yn llai na thua 3.125% neu os yw'r mewnbwn yn rhy bach, dychwelyd yn awtomatig i Raw; gwirio'n ddofn y terfyn uchaf dadgywasgu a'r ffenestr dadgodi i atal bomiau dadgywasgu.
+d43qQInY_dId-WEfcYtS-g # Dangosiad defnydd
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/sr/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Библиотека за слојевито компримовање и декодирање намењена једнојезгарним складишним погонима. У зависности од карактеристика улаза и складишног слоја, бира се чување без измена, LZ4 или Zstd компресија.
+n69Cd7NvHk3F-bAHeFfKIw # Основне карактеристике
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` се може користити само у нити у којој је креиран. При првом позајмљивању, `with_local_tier_codec` на хепу креира поравнати кодер/декодер, који се затим поново користи у истој нити и ослобађа се при изласку из нити. Угнежђено позајмљивање враћа `CodecBusy`. Декодирање изворних кадрова не захтева иницијализацију кодера/декодера.
+Qv3oPva3juGA8kOIb_r-QQ Магични бројеви и брза селекција високе ентропије: аутоматски препознаје већ компримоване магичне бројеве (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD) и директно их заобилази; за велике улазне блокове врши узорковање статистичке дистрибуције преко FearlessSIMD-а, подржава проласк inherited_high_entropy да би се избегло поновно откривање.
+3ms5iKBXokilHGQBEMckEg Добитак и безбедносносни ограничавачи: ако је степен компресије испод приближно 3,125% или улаз премали, аутоматски се враћа на Raw; строго се проверавају горње границе декомпресије и прозор за декодирање ради спречавања бомби за декомпресију.
+d43qQInY_dId-WEfcYtS-g # Пример употребе
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ta/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ஒற்றை-கோர் சேமிப்பு எஞ்சினுக்கான அடுக்குப்படுத்தப்பட்ட சுருக்கக் குறியாக்க/விலக்கல் நூலகம். உள்ளீட்டுப் பண்புகள் மற்றும் சேமிப்பு அடுக்கைப் பொறுத்து, அசல் நிலையில் சேமித்து வைத்தல், LZ4 அல்லது Zstd சுருக்கம் ஆகியவற்றில் ஒன்றைத் தேர்ந்தெடுக்கிறது.
+n69Cd7NvHk3F-bAHeFfKIw # முக்கிய அம்சங்கள்
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` அது உருவாக்கப்பட்ட தார்டில் மட்டுமே பயன்படுத்தப்படலாம். `with_local_tier_codec` முதல்முறை கடனாக்கப்படும்போது, ஹீப்பில் சீரமைக்கப்பட்ட குறியாக்கி/விலக்கியை உருவாக்குகிறது; அதே தார்டில் பின்னர் அதையே மீண்டும் பயன்படுத்துகிறது, தார்டு முடிவடையும்போது அதை விடுவிக்கிறது. ஒன்றுக்குள் ஒன்றாக கடனாக்கும் முயற்சி `CodecBusy`-ஐத் திருப்பி வழங்கும். அசல் ஃபிரேம்களை விலக்குவதற்கு குறியாக்கி/விலக்கியை முன்கூட்டியே தொடங்க வேண்டியதில்லை.
+Qv3oPva3juGA8kOIb_r-QQ மஜிக்கு (magic number) மற்றும் உயர் என்ட்ரோபி வேகத் திரிவு: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD போன்ற அழுத்தப்பட்ட மஜிக்கு விவரங்களை தானாகக் கண்டறிந்து நேரடியாக கடத்தல்; பெரிய அளவிலான உள்ளீடுகளுக்கு FearlessSIMD புள்ளியியல் விநியோகம் மாதிரி மூலம் பயன்படுத்தப்படுகிறது; inherited_high_entropy நேரடி கடத்தல் மூலம் மீள் ஆய்வினைத் தவிர்க்க முடியும்.
+3ms5iKBXokilHGQBEMckEg பயன் மற்றும் பாதுகாப்பு விதிகள்: அழுத்த விகிதம் சுமார் 3.125%-ஐ விடக் குறைவாக இருந்தால் அல்லது உள்ளீடு மிகச் சிறியதாக இருந்தால் தானாக Raw-க்குத் திரும்புகிறது; அழுத்த விளைவுகளைத் தவிர்க்க அழுத்த வரம்புகளையும் குறியீடு/வெளியீட்டுச் சாளரங்களையும் கண்டிப்பாகச் சரிபார்க்கிறது.
+d43qQInY_dId-WEfcYtS-g # பயன்பாட்டு விளக்கம்
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/sl/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Knjižnica za hierarhijsko stiskanje in dekodiranje za enojedrne shrambne mehanizme. Glede na značilnosti vhoda in raven shrambe izbere ohranitev brez sprememb, stiskanje LZ4 ali Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Glavne značilnosti
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` je mogoče uporabljati samo v vlaknu, v katerem je bil ustvarjen. `with_local_tier_codec` ob prvi izposoji na kupu ustvari poravnani kodek, ki ga isto vlakno pozneje ponovno uporabi, ob izstopu vlaka pa ga sprosti. Gnezdana izposoja vrne `CodecBusy`. Dekodiranje izvirnih okvirov ne zahteva inicializacije kodeka.
+Qv3oPva3juGA8kOIb_r-QQ Magic numbers in hitri pregled visoke entropije: samodejno prepozna že stisnjene identifikatorje JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD itd. in jih neposredno preskoči; za velike vhodne bloke uporablja FearlessSIMD za statistično analizo porazdelitve na podlagi vzorčenja ter omogoča prenos inherited_high_entropy za izogibanje ponovnemu pregledu.
+3ms5iKBXokilHGQBEMckEg Učinki in varnostne omejitve: če je stopnja stiskanja manjša od približno 3,125 % ali je vhod premajhen, se samodejno povrne na surov način; strogo preverja zgornje meje razširjanja in dekodiralska okna, da prepreči dekompresijske bombe.
+d43qQInY_dId-WEfcYtS-g # Demo uporabe
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/hr/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Višeslojna biblioteka za komprimiranje i dekomprimiranje namijenjena jednojezgrenom mehanizmu pohrane. Ovisno o karakteristikama ulaza i sloju pohrane odabire pohranu bez promjena, kompresiju LZ4 ili Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Ključne značajke
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` može se upotrebljavati samo u niti u kojoj je stvoren. `with_local_tier_codec` pri prvom posuđivanju na hrpi stvara poravnat kodek koji se zatim ponovno upotrebljava u istoj niti, a oslobađa se po završetku niti. Ugniježđeno posuđivanje vraća `CodecBusy`. Dekodiranje sirovih okvira ne zahtijeva inicijalizaciju kodeka.
+Qv3oPva3juGA8kOIb_r-QQ Potpisne oznake i brzi odabir visoke entropije: automatski prepoznaje već komprimirane potpisne oznake poput JPEG-a, PNG-a, WebP-a, MP4-a, HEIC-a, GZIP-a i ZSTD-a te ih izravno zaobilazi; za velike ulazne blokove uzorkuje statističku raspodjelu pomoću FearlessSIMD-a te podržava proziran prijenos inherited_high_entropy kako bi se izbjeglo ponovno ispitivanje.
+3ms5iKBXokilHGQBEMckEg Korist i sigurnosne ograde: ako stopa kompresije nije barem približno 3,125 % ili je ulaz premalen, automatski se vraća na Raw; strogo se provjeravaju gornje granice dekompresije i prozor dekodiranja kako bi se spriječili napadi bombaške dekompresije.
+d43qQInY_dId-WEfcYtS-g # Primjer uporabe
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/te/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ఒకే కోర్ స్టోరేజ్ ఇంజిన్‌ల కోసం రూపొందించిన టియర్డ్ కంప్రెషన్/డీకంప్రెషన్ లైబ్రరీ. ఇన్‌పుట్ లక్షణాలు మరియు స్టోరేజ్ టియర్ ఆధారంగా యథాతథ నిల్వ, LZ4 లేదా Zstd కంప్రెషన్‌ను ఎంచుకుంటుంది.
+n69Cd7NvHk3F-bAHeFfKIw # ప్రధాన లక్షణాలు
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec`ను దాన్ని సృష్టించిన థ్రెడ్‌లో మాత్రమే ఉపయోగించవచ్చు. `with_local_tier_codec` మొదటిసారి బారో చేసినప్పుడు హీప్‌పై అలైన్ చేసిన కోడెక్‌ను సృష్టిస్తుంది, అదే థ్రెడ్ తరువాతి సార్లు దాన్ని మళ్లీ ఉపయోగిస్తుంది, థ్రెడ్ ముగిసినప్పుడు దాన్ని విడుదల చేస్తుంది. నెస్టెడ్ బారోలు `CodecBusy`ను తిరిగి ఇస్తాయి. ముడి ఫ్రేమ్ డీకోడింగ్‌కు కోడెక్ ఇనిషియలైజేషన్ అవసరం లేదు.
+Qv3oPva3juGA8kOIb_r-QQ మ్యాజిక్ నంబర్ మరియు హై-ఎంట్రోపీ ఫాస్ట్-స్క్రీనింగ్: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD వంటి కంప్రెస్డ్ మ్యాజిక్ నంబర్‌లను స్వయంచాలకంగా గుర్తించి నేరుగా బైపాస్ చేస్తుంది; పెద్ద ఇన్‌పుట్‌లకు FearlessSIMD గణాంక పంపిణీ నమూనాలను ఉపయోగించి, inherited_high_entropy‌ను పార్శ్వంగా పంపడం ద్వారా పునరావృత పరిశోధనను నివారించడానికి మద్దతు ఇస్తుంది.
+3ms5iKBXokilHGQBEMckEg ప్రయోజనాలు మరియు భద్రతా హాంగ్-గార్డ్‌లు: కంప్రెషన్ రేటు సుమారు 3.125% కంటే తక్కువగా ఉంటే లేదా ఇన్‌పుట్ చాలా చిన్నదైతే స్వయంచాలకంగా Rawకు వెనక్కి మళ్లుతుంది; డీకంప్రెషన్ బాంబ్‌లను నివారించడానికి డీకంప్రెషన్ పరిమితులు మరియు డీకోడింగ్ విండోలను కఠినంగా ధృవీకరిస్తుంది.
+d43qQInY_dId-WEfcYtS-g # ఉపయోగ ఉదాహరణ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/gl/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Biblioteca de codificación/decodificación con compresión por capas para motores de almacenamento dun só núcleo. Segundo as características da entrada e a capa de almacenamento, escolle entre gardar tal cal, compresión LZ4 ou Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Características principais
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` só se pode usar no fío no que se creou. `with_local_tier_codec` crea no montón un codificador/decodificador aliñado no primeiro préstamo, reutilízase nos usos posteriores do mesmo fío e libérase ao saír o fío. Os préstamos aniñados devolven `CodecBusy`. A decodificación de fotogramas orixinais non precisa inicializar o codificador/decodificador.
+Qv3oPva3juGA8kOIb_r-QQ Identificadores de formato e selección rápida de alta entropía: identifica automaticamente e omite directamente os identificadores de formatos xa comprimidos como JPEG, PNG, WebP, MP4, HEIC, GZIP e ZSTD; para entradas grandes, realiza un muestreo mediante FearlessSIMD para analizar a distribución estatística, e permite transmitir inherited_high_entropy para evitar novas deteccións.
+3ms5iKBXokilHGQBEMckEg Beneficios e salvagardas: se a mellora da compresión é inferior a arredor do 3,125 % ou a entrada é demasiado pequena, volve automaticamente a Raw; comproba rigorosamente os límites de descompresión e a xanela de decodificación para evitar bombas de descompresión.
+d43qQInY_dId-WEfcYtS-g # Exemplo de uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/pa/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ਸਿੰਗਲ-ਕੋਰ ਸਟੋਰੇਜ ਇੰਜਣ ਲਈ ਪਰਤਬੱਧ ਕੰਪ੍ਰੈਸ਼ਨ-ਡੀਕੰਪ੍ਰੈਸ਼ਨ ਲਾਇਬ੍ਰੇਰੀ। ਇਨਪੁੱਟ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਅਤੇ ਸਟੋਰੇਜ ਪਰਤ ਦੇ ਆਧਾਰ ’ਤੇ ਮੂਲ ਰੂਪ ਵਿੱਚ ਸੰਭਾਲਣ, LZ4 ਜਾਂ Zstd ਕੰਪ੍ਰੈਸ਼ਨ ਵਿੱਚੋਂ ਚੋਣ ਕਰਦੀ ਹੈ।
+n69Cd7NvHk3F-bAHeFfKIw # ਮੁੱਖ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ਦੀ ਵਰਤੋਂ ਕੇਵਲ ਉਸੇ ਥ੍ਰੈੱਡ ’ਤੇ ਹੀ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ ਜਿਸ ’ਤੇ ਇਸਨੂੰ ਬਣਾਇਆ ਗਿਆ ਹੈ। `with_local_tier_codec` ਪਹਿਲੀ ਵਾਰ ਉਧਾਰ ਲੈਣ ਸਮੇਂ ਹੀਪ ’ਤੇ ਅਲਾਈਨ ਕੀਤਾ ਕੋਡੇਕ ਬਣਾਉਂਦਾ ਹੈ, ਉਸੇ ਥ੍ਰੈੱਡ ਵਿੱਚ ਅੱਗੇ ਵੀ ਇਸਨੂੰ ਮੁੜ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਥ੍ਰੈੱਡ ਦੇ ਬੰਦ ਹੋਣ ਸਮੇਂ ਇਸਨੂੰ ਮੁਕਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਨੈਸਟ ਕੀਤੀ ਉਧਾਰ ਕੋਸ਼ਿਸ਼ `CodecBusy` ਵਾਪਸ ਕਰਦੀ ਹੈ। ਮੂਲ ਫ੍ਰੇਮ ਦੀ ਡੀਕੋਡਿੰਗ ਲਈ ਕੋਡੇਕ ਨੂੰ ਸ਼ੁਰੂ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।
+Qv3oPva3juGA8kOIb_r-QQ ਮੈਜਿਕ-ਨੰਬਰ ਅਤੇ ਉੱਚ-ਐਂਟ੍ਰੋਪੀ ਫਾਸਟ-ਸਕ੍ਰੀਨਿੰਗ: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ਆਦਿ ਪਹਿਲਾਂ ਤੋਂ ਕੰਪ੍ਰੈਸ਼ ਕੀਤੇ ਮੈਜਿਕ-ਨੰਬਰਾਂ ਨੂੰ ਆਪਣੇ ਆਪ ਪਛਾਣ ਕੇ ਸਿੱਧਾ ਬਾਈਪਾਸ ਕਰਦਾ ਹੈ; ਵੱਡੇ ਭਾਗਾਂ ਦੇ ਇਨਪੁੱਟ ਲਈ FearlessSIMD ਰਾਹੀਂ ਸਟੈਟਿਸਟੀਕਲ ਡਿਸਟ੍ਰੀਬਿਊਸ਼ਨ ਦੇ ਨਮੂਨੇ ਲੈਂਦਾ ਹੈ, inherited_high_entropy ਨੂੰ ਟ੍ਰਾਂਸਪੇਰੈਂਟ ਤੌਰ 'ਤੇ ਪਾਸ ਕਰਨ ਦਾ ਸਮਰਥਨ ਦਿੰਦਾ ਹੈ ਤਾਂ ਜੋ ਦੁਹਰਾਈ ਜਾਂਚ ਤੋਂ ਬਚਿਆ ਜਾ ਸਕੇ।
+3ms5iKBXokilHGQBEMckEg ਫਾਇਦੇ ਅਤੇ ਸੁਰੱਖਿਆ ਸੀਮਾਵਾਂ: ਜੇ ਕੰਪ੍ਰੈਸ਼ਨ ਦਰ ਲਗਭਗ 3.125% ਤੋਂ ਘੱਟ ਹੋਵੇ ਜਾਂ ਇਨਪੁੱਟ ਬਹੁਤ ਛੋਟਾ ਹੋਵੇ ਤਾਂ ਆਪਣੇ ਆਪ Raw ਤੇ ਵਾਪਸ ਆ ਜਾਂਦਾ ਹੈ; ਡੀਕੰਪ੍ਰੈਸ਼ਨ ਦੀ ਉੱਪਰੀ ਹੱਦ ਅਤੇ ਡੀਕੋਡਿੰਗ ਵਿੰਡੋ ਦੀ ਸਖ਼ਤੀ ਨਾਲ ਜਾਂਚ ਕਰਕੇ ਡੀਕੰਪ੍ਰੈਸ਼ਨ ਬੌਂਬ ਤੋਂ ਬਚਾਅ ਕਰਦਾ ਹੈ।
+d43qQInY_dId-WEfcYtS-g # ਵਰਤੋਂ ਦਾ ਪ੍ਰਦਰਸ਼ਨ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/eu/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Nukleo bakarreko biltegiratze-motorrerako geruzatutako konpresio-kodeka liburutegia. Sarrerako ezaugarrien eta biltegiratze-geruzaren arabera, jatorriz gordetzea, LZ4 edo Zstd konpresioa aukeratzen du.
+n69Cd7NvHk3F-bAHeFfKIw # Ezaugarri nagusiak
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` sortu duen harian soilik erabil daiteke. `with_local_tier_codec` lehen aldiz maileguan hartzean, heap-ean sortzen du konpresio-kodeka alineatua; hari bereko ondorengo erabilerek berrerabiltzen dute, eta haria irtetean askatzen da. Mailegu habiaratuek `CodecBusy` itzultzen dute. Fotograma gordinak deskodetzeko ez da kodeka hasieratu behar.
+Qv3oPva3juGA8kOIb_r-QQ Magikoak eta entropia-handiko datuen azkar-sailkapena: automatikoki identifikatzen ditu JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD eta bestelako fitxategi konprimatuen magikoak, eta zuzenean saihesten ditu; sarrera handietan laginketa-bidez FearlessSIMD erabiltzen du banaketa estatistikoa neurtzeko, eta inherited_high_entropy transmititzeko aukera ematen du, bilaketa berririk egin ez dadin.
+3ms5iKBXokilHGQBEMckEg Eraginkortasuna eta segurtasun-babesneurriz: konpresio-errendimendua 3.125% ingurukoa baino txikiagoa bada edo sarrera txikiegia bada, automatikoki itzultzen da Rawi; gainera, zorrotz egiaztatzen ditu deskonpresio-muga eta dekodifikazio-leihotia, deskonpresio-bonben aurka babesteko.
+d43qQInY_dId-WEfcYtS-g # Erabilera-adibidea
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/lv/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Slāņota kompresijas un dekompresijas bibliotēka viena kodola atmiņas dzinējiem. Atkarībā no ieejas īpašībām un glabāšanas slāņa tiek izvēlēta saglabāšana nemainītā veidā vai LZ4 vai Zstd kompresija.
+n69Cd7NvHk3F-bAHeFfKIw # Galvenās funkcijas
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` var izmantot tikai tajā pavedienā, kurā tas tika izveidots. Pirmajā aizņēmumā ar `with_local_tier_codec` kaudzē tiek izveidots izlīdzināts kodētājs un dekodētājs, ko tas pats pavediens turpmāk izmanto atkārtoti, un tas tiek atbrīvots, kad pavediens noslēdzas. Iegults aizņēmums atgriež `CodecBusy`. Sākotnējo kadru dekodēšanai kodētājs un dekodētājs nav jāinicializē.
+Qv3oPva3juGA8kOIb_r-QQ Zīmogskaitļu un augstas entropijas ātrā atlase: automātiski identificē jau saspiestos zīmogskaitļus, piemēram, JPEG, PNG, WebP, MP4, HEIC, GZIP un ZSTD, un tos tieši apiet; lieliem ieejas blokiem ar FearlessSIMD veic izlases statistisko sadalījuma analīzi un atbalsto inherited_high_entropy caurlaidi, lai izvairītos no atkārtotas pārbaudes.
+3ms5iKBXokilHGQBEMckEg Ieguvumi un drošības ierobežojumi: ja saspiešanas rādītājs ir mazāks par aptuveni 3,125 % vai ieeja ir pārāk maza, automātiski atgriežas pie Raw; stingri pārbauda dekompresijas robežas un dekodēšanas logu, lai novērstu dekompresijas bumbas.
+d43qQInY_dId-WEfcYtS-g # Lietošanas piemērs
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/et/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Ühe tuuma salvestusmootorile mõeldud kihiline kompressiooni- ja dekompressioonikodekite teek. Sisendomaduste ja salvestuskihi põhjal valitakse algupärane säilitamine, LZ4- või Zstd-kompressioon.
+n69Cd7NvHk3F-bAHeFfKIw # Põhiomadused
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` on kasutatav ainult selle loonud lõimes. `with_local_tier_codec` loob esimesel laenamisel hunnikus joondatud kodeki ning taaskasutab seda samas lõimes hiljem; lõime lõppemisel vabastatakse see. Pesastatud laenamine tagastab `CodecBusy`. Algupäraste kaadrite dekodeerimine ei vaja kodeki lähtestamist.
+Qv3oPva3juGA8kOIb_r-QQ Maagiaarvud ja kõrgentroopia kiirekuju: tuvastab automaatselt JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD jt juba kokkupressitud maagiaarvud ja suunab need otse mööda; suurte sisendite puhul proovide põhjal rakendatakse FearlessSIMD statistilist jaotust; toetab inherited_high_entropy läbisaatmist korduvate uuringute vältimiseks.
+3ms5iKBXokilHGQBEMckEg Tulu ja ohutuskaitse: kui kokkupressimissuhtarv on alla ligikaudu 3,125% või sisend on liiga väike, lülitatakse automaatselt üle Raw-formaatile; dekompressiooni ülempiiri ja dekodeerimise akna ranget kontrolli viiakse läbi dekompressiooniplahvuste vältimiseks.
+d43qQInY_dId-WEfcYtS-g # Kasutuse näide
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/kn/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ಏಕ-ಕೋರ್ ಸಂಗ್ರಹಣಾ ಎಂಜಿನ್‌ಗಳಿಗಾಗಿ ಸ್ತರೀಕೃತ ಸಂಕೋಚನ-ವಿಸಂಕೋಚನ ಗ್ರಂಥಾಲಯ. ಇನ್‌ಪುಟ್ ಲಕ್ಷಣಗಳು ಮತ್ತು ಸಂಗ್ರಹಣಾ ಸ್ತರವನ್ನು ಆಧರಿಸಿ ಮೂಲ ರೂಪದಲ್ಲೇ ಉಳಿಸುವುದು, LZ4 ಅಥವಾ Zstd ಸಂಕೋಚನವನ್ನು ಆಯ್ಕೆಮಾಡುತ್ತದೆ.
+n69Cd7NvHk3F-bAHeFfKIw # ಪ್ರಮುಖ ಲಕ್ಷಣಗಳು
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ಅನ್ನು ಅದನ್ನು ರಚಿಸಿದ ಥ್ರೆಡ್‌ನಲ್ಲಿಯೇ ಮಾತ್ರ ಬಳಸಬಹುದು. `with_local_tier_codec` ಮೊದಲ ಬಾರಿ ಎರವಲು ಪಡೆಯುವಾಗ ಹೀಪ್‌ನಲ್ಲಿ ಜೋಡಿಸಲಾದ ಕೋಡೆಕ್ ಅನ್ನು ರಚಿಸುತ್ತದೆ; ಅದೇ ಥ್ರೆಡ್‌ನಲ್ಲಿ ನಂತರ ಮರುಬಳಕೆ ಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಥ್ರೆಡ್ ನಿರ್ಗಮಿಸುವಾಗ ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ. ಒಳಗೊಳಗಿನ ಎರವಲು `CodecBusy` ಅನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ. ಕಚ್ಚಾ ಫ್ರೇಮ್ ವಿಸಂಕೋಚನಕ್ಕೆ ಕೋಡೆಕ್ ಪ್ರಾರಂಭಿಸುವ ಅಗತ್ಯವಿಲ್ಲ.
+Qv3oPva3juGA8kOIb_r-QQ ಮ್ಯಾಜಿಕ್ ನಂಬರ್ ಮತ್ತು ಉನ್ನತ-ಎಂಟ್ರೋಪಿ ತ್ವರಿತ ಪರಿಶೀಲನೆ: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ಇತ್ಯಾದಿ ಈಗಾಗಲೇ ಸಂಕೋಚಿತ ಮ್ಯಾಜಿಕ್ ನಂಬರ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಗುರುತಿಸಿ ನೇರವಾಗಿ ಬೈಪ್ಯಾಸ್ ಮಾಡಲಾಗಿದೆ; ದೊಡ್ಡದಾದ ಇನ್‌ಪುಟ್‌ಗಳಿಗೆ FearlessSIMD ಅಂಕಿಅಂಶೀಯ ವಿತರಣೆಯ ಮಾದರಿಯನ್ನು ಬಳಸಲಾಗಿದೆ; inherited_high_entropy ಪಾರದರ್ಶಕ ಪ್ರಸರಣವನ್ನು ಬೆಂಬಲಿಸಿ ಪುನರಾವರ್ತಿತ ಪತ್ತೆಗಾರಿಕೆಯನ್ನು ತಡೆಗಟ್ಟಲಾಗಿದೆ.
+3ms5iKBXokilHGQBEMckEg ಉತ್ಪನ್ನದ ಲಾಭ ಮತ್ತು ಸುರಕ್ಷತಾ ರಕ್ಷಣಾ ಘಟಕ: ಸಂಕೋಚನ ದರ ಸುಮಾರು 3.125% ಕ್ಕಿಂತ ಕಡಿಮೆ ಅಥವಾ ಇನ್‌ಪುಟ್ ತುಂಬಾ ಕಡಿಮೆಯಿದ್ದಾಗ Raw ಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಹಿಂತಿರುಗಲಾಗಿದೆ; ಅನ್‌ಪ್ಯಾಕ್ ಬಾಂಬ್‌ಗಳಿಂದ ರಕ್ಷಿಸಲು ವಿಮಾನ್ಯ ಸೀಮೆ ಮತ್ತು ಡೀಕೋಡಿಂಗ್ ವಿಂಡೋವನ್ನು ಖಡಾವರಿಯಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.
+d43qQInY_dId-WEfcYtS-g # ಬಳಕೆ ಪ್ರದರ್ಶನ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ug/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA يەككە يادرولۇق ساقلاش قوزغىتىشچىسىغا يۆنىلىشكەن قاتلاملىق سىقىش-ئېچىش كودلاش كۇتۇپخانىسى. كىرگۈزۈلمە ئالاھىدىلىكلىرى ۋە ساقلاش قاتلىمىغا ئاساسەن، ئەسلى ھالەتتە ساقلاش، LZ4 ياكى Zstd سىقىشنى تاللايدۇ.
+n69Cd7NvHk3F-bAHeFfKIw # ئاساسلىق ئالاھىدىلىكلەر
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` پەقەت ئۇ يارىتىلغان تارماقتىلا ئىشلىتىلىدۇ. `with_local_tier_codec` تۇنجى قېتىم قەرزگە ئالغاندا، يىغىلما ئۈستىدە ماسلاشتۇرۇلغان كودلاش-ئېچىش قورالىنى يارىتىدۇ، شۇ تارماقتىكى كېيىنكى ئىشلىتىشلەردە قايتا ئىشلىتىلىدۇ، تارماق چىققاندا بولسا قويۇۋېتىلىدۇ. قوش قاتلاملىق قەرزگە ئېلىش `CodecBusy` نى قايتۇرىدۇ. ئەسلى رامكىنى ئېچىش ئۈچۈن كودلاش-ئېچىش قورالىنى دەسلەپلەشتۈرۈش ھاجەتسىز.
+Qv3oPva3juGA8kOIb_r-QQ مۆچەل ۋە يۇقىرى ئېنتروپىيەلىك تېز سۈزۈش: JPEG، PNG، WebP، MP4، HEIC، GZIP، ZSTD قاتارلىق ئالدىن سىقىلغان مۆچەللەرنى ئاپتوماتىك پەرقلەندۈرۈپ بىۋاسىتە ئايلىنىپ ئۆتىدۇ؛ چوڭ بۆلەك كىرگۈزۈلمىلەرگە FearlessSIMD ئارقىلىق ستاتىستىكىلىق تارقىلىشنى ئېيتىپ سىنايدۇ، inherited_high_entropy نى شەپەرەڭ ئۆتكۈزۈپ تەكرار تەكشۈرۈشتىن ساقلىنىدۇ.
+3ms5iKBXokilHGQBEMckEg پايدا ۋە بىخەتەرلىك ساقلىنىش: سىقىش نىسبىتى تەخمىنەن 3.125% دىن تۆۋەن بولسا ياكى كىرگۈزۈلمە بەك كىچىك بولسا ئاپتوماتىك ھالدا Raw غا قايتىدۇ؛ ئېچىش چەك قىممىتى ۋە دېكودلاش دېرىزىسىنى قاتتىق تەكشۈرۈپ، ئېچىش بومبىسىدىن ساقلىنىدۇ.
+d43qQInY_dId-WEfcYtS-g # ئىشلىتىش نامايىشى
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/lt/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Vieno branduolio saugojimo variklio sluoksniuota kompresijos ir dekompresijos biblioteka. Atsižvelgiant į įvesties ypatybes ir saugojimo sluoksnį, pasirenkamas išsaugojimas be pakeitimų, LZ4 arba Zstd kompresija.
+n69Cd7NvHk3F-bAHeFfKIw # Pagrindinės savybės
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` galima naudoti tik tą giją, kurioje jis sukurtas. Su `with_local_tier_codec` pirmą kartą skolinantis krūvoje sukuriamas sulygiuotas koduotuvas ir dekoduotuvas, vėlesniems tos pačios gijos skolinimams jis naudojamas pakartotinai, o gijai pasibaigus išleidžiamas. Įterptinis skolinimas grąžina `CodecBusy`. Pradinio kadro dekodavimui koduotuvo ir dekoduotuvo inicijuoti nereikia.
+Qv3oPva3juGA8kOIb_r-QQ Skaitmeniniai požymiai ir didelio entropijos spartintasis atranka: automatiškai atpažįsta jau suspaustų failų skaitmeninius požymius – JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ir kt. – bei juos tiesiogiai apeina; didelių įvesties blokų atveju imtinai renka statistinį pasiskirstymą naudodama FearlessSIMD, palaiko paveldėto didelio entropijos žymos inherited_high_entropy perdavimą, kad būtų išvengta pakartotinių bandymų.
+3ms5iKBXokilHGQBEMckEg Nauda ir saugumo apsaugos: kai suspaudimo rodiklis nesiekia maždaug 3,125 % arba įvestis per maža, automatiškai grįžtama prie Raw; griežtai tikrinami dekompresijos apribojimai ir dekodavimo langas, kad būtų užkirstas kelias dekompresijos bomboms.
+d43qQInY_dId-WEfcYtS-g # Naudojimo demonstracija
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/be/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Шматузроўневая бібліятэка сціскання і расціскання для аднаядзернага рухавіка захоўвання. У залежнасці ад характарыстык уваходных даных і ўзроўню захоўвання выбіраецца захаванне без змен, сцісканне LZ4 або Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # Асноўныя магчымасці
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` можна выкарыстоўваць толькі ў тым патоку, у якім ён быў створаны. `with_local_tier_codec` пры першым запазычанні стварае на купе выраўнаваны кадэр/дэкадэр, які затым паўторна выкарыстоўваецца ў тым жа патоку і вызваляецца пасля завяршэння патоку. Укладзенае запазычанне вяртае `CodecBusy`. Дэкадаванне сырых кадраў не патрабуе ініцыялізацыі кадэра/дэкадэра.
+Qv3oPva3juGA8kOIb_r-QQ Магічныя лічбы і хуткі адбор высокай энтрапіі: аўтаматычна распазнае ўжо сціснутыя магічныя лічбы JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ды іншых фарматаў і адразу абыходзіць іх; для вялікіх аб’ёмаў уваходных даных выбарачна выкарыстоўвае FearlessSIMD для статыстыкі размеркавання і падтрымлівае празрыстую перадачу inherited_high_entropy, каб пазбегнуць паўторнага даследавання.
+3ms5iKBXokilHGQBEMckEg Эфектыўнасць і меры бяспекі: пры ступені сціскання менш за прыкладна 3,125% або занадта малым аб’ёме ўваходу аўтаматычна пераключаецца на Raw; строга правервае верхнія межы дэкадавання і дэкадавальнае акно, каб прадухіліць бомбы дэкадавання.
+d43qQInY_dId-WEfcYtS-g # Прыклад выкарыстання
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/sq/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Bibliotekë shtresore kompresimi/dekompresimi për motor ruajtjeje me një bërthamë. Zgjedh mes ruajtjes së pandryshuar, kompresimit LZ4 ose Zstd sipas karakteristikave të hyrjes dhe shtresës së ruajtjes.
+n69Cd7NvHk3F-bAHeFfKIw # Karakteristikat kryesore
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` mund të përdoret vetëm në fijezën që e krijoi. `with_local_tier_codec` gjatë huazimit të parë krijon në grumbull një kodues të rreshtuar; ri-përdoret më pas në të njëjtën fijezë dhe çlirohet kur fijeza përfundon. Huazimi i ngjizur kthen `CodecBusy`. Dekodimi i kuadroveve origjinale nuk kërkon inicializimin e koduesit.
+Qv3oPva3juGA8kOIb_r-QQ Filtrim i shpejtë i numrave magjikë dhe i entropisë së lartë: njeh automatikisht numrat magjikë të formateve të kompresuara si JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD dhe i anashkalon drejtpërdrejt; për blloqet e mëdha të hyrjeve përdor FearlessSIMD për analizë statistikore të shpërndarjes, mbështet përcjelljen transparente të inherited_high_entropy për të shmangur zbulim të përsëritur.
+3ms5iKBXokilHGQBEMckEg Përfitime dhe masa sigurie: kur norma e kompresimit është më e ulët se rreth 3.125% ose kur hyrja është shumë e vogël, kthehet automatikisht te Raw; kontrollon rreptësisht kufirin e dekomprimimit dhe dritaren e dekodimit për të parandaluar bombat e dekomprimimit.
+d43qQInY_dId-WEfcYtS-g # Demonstrim i përdorimit
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/gu/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA સિંગલ-કોર સ્ટોરેજ એન્જિન માટેની સ્તરીય કમ્પ્રેશન-ડીકમ્પ્રેશન લાઇબ્રેરી. ઇનપુટની લાક્ષણિકતાઓ અને સ્ટોરેજ સ્તરના આધારે જેમ છે તેમ સાચવવું, LZ4 અથવા Zstd કમ્પ્રેશન પસંદ કરે છે.
+n69Cd7NvHk3F-bAHeFfKIw # મુખ્ય વિશેષતાઓ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` નો ઉપયોગ ફક્ત તેને બનાવેલા થ્રેડ પર જ થઈ શકે છે. `with_local_tier_codec` પહેલી વાર ઉધાર લેતી વખતે હીપ પર સંરેખિત કોડેક બનાવે છે, જેનો એ જ થ્રેડ આગળ પુનઃઉપયોગ કરે છે અને થ્રેડ નીકળે ત્યારે તે મુક્ત થાય છે. નેસ્ટેડ ઉધાર લેવાથી `CodecBusy` પાછું આપે છે. મૂળ ફ્રેમનું ડીકોડિંગ કરવા કોડેક ઇનિશિયલાઇઝ કરવાની જરૂર નથી.
+Qv3oPva3juGA8kOIb_r-QQ મેજિક નંબર અને હાઈ-એન્ટ્રોપી ફાસ્ટ-સિક્રિનિંગ: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD વગેરે કમ્પ્રેસ્ડ મેજિક નંબર્સને આપોઆપ ઓળખીને સીધા બાયપાસ કરે છે; મોટા ઇનપુટ માટે સેમ્પલિંગ દ્વારા FearlessSIMD સ્ટેટિસ્ટિકલ ડિસ્ટ્રિબ્યુશનનો ઉપયોગ કરે છે; inherited_high_entropy ને પારદર્શક રીતે પસાર કરી પુનઃ પુનરાવર્તિત પ્રોબિંગ ટાળવાનું સપોર્ટ કરે છે.
+3ms5iKBXokilHGQBEMckEg લાભ અને સિક્યુરિટી ગાર્ડ્રેઇલ: કમ્પ્રેશન રેશો લગભગ 3.125% થી ઓછો હોય અથવા ઇનપુટ ખૂબ નાનો હોય તો આપોઆપ Raw તરફ પાછું ફેરે; ડિકોમપ્રેશન બોમ્બ અટકાવવા ડિકોમપ્રેશન કપ અને ડિકોડિંગ વિન્ડોનું કડક સમાધાન કરે છે.
+d43qQInY_dId-WEfcYtS-g # ઉપયોગ ડેમો
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/az/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Yeganə nüvəli yaddaş mühərrikləri üçün təbəqəli sıxılma və açma kitabxanası. Giriş xüsusiyyətlərinə və yaddaş təbəqəsinə əsasən olduğu kimi saxlamağı, LZ4 və ya Zstd sıxılmasını seçir.
+n69Cd7NvHk3F-bAHeFfKIw # Əsas xüsusiyyətlər
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` yalnız onu yaradan ipdə istifadə edilə bilər. `with_local_tier_codec` ilk borclanma zamanı heap-də düzgün hizalanmış kodlayıcı-dekodlayıcı yaradır, həmin ipdə sonradan təkrar istifadə olunur, ip sona çatdıqda isə sərbəst buraxılır. İç-içə borclanma `CodecBusy` qaytarır. Xam çərçivənin dekodlanması kodlayıcı-dekodlayıcının ilkin qurulmasını tələb etmir.
+Qv3oPva3juGA8kOIb_r-QQ Siqnaturlar və yüksək entropiya sürətli yoxlaması: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD və digər sıxılmış media siqnaturlarını avtomatik müəyyən edib birbaşa keçir; böyük miqdarda giriş məlumatları üçün FearlessSIMD vasitəsilə statistik paylanma nümunələməsi aparır və təkrar axtarışdan yayınmaq üçün inherited_high_entropy parametrinin birbaşa ötürülməsinə dəstək verir.
+3ms5iKBXokilHGQBEMckEg Fayda və təhlükəsizlik qoruyucuları: sıxılma dərəcəsi təxminən 3.125% səviyyəsindən aşağı olduqda və ya giriş çox kiçik olduqda avtomatik olaraq Raw-a qayıdır; dekompressiya bombasının qarşısını almaq üçün dekompressiya limiti və dekodlaşdırma pəncərəsi ciddi şəkildə yoxlanılır.
+d43qQInY_dId-WEfcYtS-g # İstifadə nümunəsi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ku/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Pirtûkxaneya kodkirin û vekodkirina kompresyona qatî ji bo motora depokirina yek-navokî. Li gorî taybetmendiyên têketinê û qata depokirinê, parastina wekî ku ye, kompresyona LZ4 an Zstd tê hilbijartin.
+n69Cd7NvHk3F-bAHeFfKIw # Taybetmendiyên bingehîn
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` tenê di têla ku wê diafirîne de dikare were bikaranîn. `with_local_tier_codec` di carê yekem de ku tê deynkirin, li ser heapê codecê hevahengkirî diafirîne, di heman têlê de ji bo carên paşîn tê dubare bikaranîn, û dema têl derdikeve tê berdan. Deynkirina navxweyî `CodecBusy` vedigerîne. Vekodkirina çarçoveyên orîjînal pêdivî bi destpêkirina codecê nîne.
+Qv3oPva3juGA8kOIb_r-QQ Nîşan û hilbijartina bilez a entropiya bilind: nîşanên pêşkomkirî yên wekî JPEG, PNG, WebP, MP4, HEIC, GZIP û ZSTD bi awayekî xweber têne naskirin û rasterast têne derbaskirin; ji bo parçeyên mezin ên têketinê belavbûna statîstîkî ya FearlessSIMD tê bikaranîn, û piştgirî dide derbaskirina inherited_high_entropy da ku lêkolîna dubare neyê kirin.
+3ms5iKBXokilHGQBEMckEg Fejde û parastinên ewlehiyê: heke rêjeya kompresyonê ji nêzîkî 3.125% kêmtir be an têketin pir biçûk be, xweber vedigere Raw; sînorên herî bilind ên vekirinê û pencereya şîfrevekirinê bi tundî tên kontrolkirin da ku bombeyên vekirinê bên pêşîlêgirtin.
+d43qQInY_dId-WEfcYtS-g # Nîşandana bikaranînê
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ml/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ഒറ്റ-കോർ സ്റ്റോറേജ് എഞ്ചിനുകൾക്കായുള്ള ലെയർഡ് കമ്പ്രഷൻ കോഡെക്കിംഗ് ലൈബ്രറി. ഇൻപുട്ട് സവിശേഷതകളും സ്റ്റോറേജ് ടിയറും അനുസരിച്ച് റോ സൂക്ഷിക്കൽ, LZ4 അല്ലെങ്കിൽ Zstd കമ്പ്രഷൻ തിരഞ്ഞെടുക്കുന്നു.
+n69Cd7NvHk3F-bAHeFfKIw # പ്രധാന സവിശേഷതകൾ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` അത് സൃഷ്ടിച്ച ത്രെഡിൽ മാത്രമേ ഉപയോഗിക്കാനാകൂ. `with_local_tier_codec` ആദ്യത്തെ ബോറോയ്‌ൽ ഹീപ്പിൽ അലൈൻഡ് കോഡെക് സൃഷ്ടിക്കുന്നു; അതേ ത്രെഡിൽ പിന്നീടുള്ള ബോറോകൾക്ക് അതുതന്നെ പുനർബയോജിപ്പിക്കുന്നു; ത്രെഡ് പുറത്തുകടക്കുമ്പോൾ റിലീസ് ചെയ്യുന്നു. നെസ്റ്റഡ് ബോറോകൾ `CodecBusy` തിരികെ നൽകുന്നു. റോ ഫ്രെയിം ഡീകോഡിങ്ങിന് കോഡെക് ഇനിഷ്യലൈസ് ചെയ്യാൻ ആവശ്യമില്ല.
+Qv3oPva3juGA8kOIb_r-QQ മാജിക് നമ്പറുകളും ഉയർന്ന-എൻട്രോപ്പി വേഗപരിശോധന: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD തുടങ്ങിയ കംപ്രസ് ചെയ്ത മാജിക് നമ്പറുകൾ സ്വയമേവ തിരിച്ചറിഞ്ഞ് നേരിട്ട് ബൈപാസ് ചെയ്യുന്നു; വലിയ ഇൻപുട്ടുകൾക്ക് FearlessSIMD ഉപയോഗിച്ച് സാമ്പിൾ എടുത്ത് സ്ഥിതിവിവര വിതരണം കണക്കാക്കുന്നു, ആവർത്തിച്ചുള്ള പരിശോധന ഒഴിവാക്കാൻ inherited_high_entropy പാസ് ചെയ്യാനും കഴിയും.
+3ms5iKBXokilHGQBEMckEg നേട്ടങ്ങളും സുരക്ഷാ സംരക്ഷണങ്ങളും: കംപ്രഷൻ നിരക്ക് ഏകദേശം 3.125%-ൽ താഴെയോ ഇൻപുട്ട് വളരെ ചെറുതോ ആണെങ്കിൽ സ്വയമേവ Raw-ലേക്ക് തിരികെ മാറുന്നു; ഡീകംപ്രഷൻ ബോംബുകൾ തടയാൻ ഡീകംപ്രഷൻ പരിധിയും ഡീകോഡിംഗ് വിൻഡോവും കർശനമായി സ്ഥിരീകരിക്കുന്നു.
+d43qQInY_dId-WEfcYtS-g # ഉപയോഗ ഉദാഹരണം
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/is/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Lagað þjöppunar- og afþjöppunarsafn fyrir einkjarna geymsluvélar. Byggt á inntakseinkennum og geymslulagi velur það óbreytta vistun, LZ4- eða Zstd-þjöppun.
+n69Cd7NvHk3F-bAHeFfKIw # Aðaleiginleikar
+Rv_2ZLlw59dLvVA6_eQgWA Það má aðeins nota `LocalTierCodec` á þeim þræði sem stofnaði það. Þegar `with_local_tier_codec` er fengið að láni í fyrsta sinn býr það til samstilltan kóðara á hrúgunni, endurnýtir hann síðan á sama þræði og losar hann þegar þráðurinn hættir. Innbyggt lán skilar `CodecBusy`. Það þarf ekki að frumstilla kóðara til að afkóða upprunaleg ramma.
+Qv3oPva3juGA8kOIb_r-QQ Markauð- og háentropíuhraðsíun: Greinir sjálfkrafa þjöppuð markauð (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD o.s.frv.) og leiðir beint um þau; tekur úrtak með FearlessSIMD-tölfræðidreifingum fyrir stórar inntakur og styður miðlun inherited_high_entropy til að forðast endurteknar athuganir.
+3ms5iKBXokilHGQBEMckEg Ávinningur og öryggisviðmið: Ef þjöppunarbótin er undir u.þ. 3,125% eða inntakan of lítil, er sjálfkrafa farið aftur í Raw; strangur skrefgátur á afkóðunarmörkum og afkóðunarglugga koma í veg fyrir afkóðunarbombur.
+d43qQInY_dId-WEfcYtS-g # Notkunardæmi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ka/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ერთბირთვიანი შენახვის ძრავებისთვის განკუთვნილი ფენიანი კომპრესიის კოდეკის ბიბლიოთეკა. შეყვანის მახასიათებლებისა და შენახვის ფენის მიხედვით ირჩევს უცვლელ შენახვას, LZ4-ს ან Zstd-ის კომპრესიას.
+n69Cd7NvHk3F-bAHeFfKIw # ძირითადი მახასიათებლები
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` შეიძლება გამოყენებულ იქნეს მხოლოდ იმ თრეიდზე, რომელზეც ის შეიქმნა. `with_local_tier_codec` პირველი სესხის აღებისას ჰეპზე ქმნის გასწორებულ კოდეკს, რომელიც იმავე თრეიდზე შემდგომში ხელახლა გამოიყენება, ხოლო თრეიდის დასრულებისას თავისუფლდება. ჩადგმული სესხის აღება აბრუნებს `CodecBusy`-ს. ნედლი ჩარჩოს დეკოდირებას კოდეკის ინიციალიზაცია არ სჭირდება.
+Qv3oPva3juGA8kOIb_r-QQ მაგიკური ნომრები და მაღალი ენტროპიის სწრაფი შესარჩევი: ავტომატურად ამოიცნობს JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD და სხვა უკვე კომპრესირებული მაგიკური ნომრებისა და პირდაპირ გვერდს ავლენს მათ; დიდი მოცულობის შეყვანისთვის FearlessSIMD-ის მეშვეობით აკეთებს სტატისტიკური განაწილების ნიმუშს და მხარს უჭერს inherited_high_entropy-ის ტრანსპარენტულ გადაცემას, რათა თავიდან აიცილოს განმეორებითი შესწავლა.
+3ms5iKBXokilHGQBEMckEg სარგებლიანობა და უსაფრთხოების საზღვრები: თუ კომპრესიის კოეფიციენტი დაახლოებით 3.125%-ზე ნაკლებია ან შეყვანა ზედმეტად პატარაა, ავტომატურად უბრუნდება Raw-ს; მკაცრად ამოწმებს დეკომპრესიის ზედა ზღვარსა და დეკოდირების ფანჯარას, რათა თავიდან აიცილოს დეკომპრესიის ბომბები.
+d43qQInY_dId-WEfcYtS-g # გამოყენების მაგალითი
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/eo/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Ŝtupara komprim-dekomprim-biblioteko por unukerna stokmaŝino. Laŭ la eniraj ecoj kaj la stokŝtupo, ĝi elektas senŝanĝan konservadon, LZ4-komprimon aŭ Zstd-komprimon.
+n69Cd7NvHk3F-bAHeFfKIw # Ĉefaj trajtoj
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` povas esti uzata nur en la fadeno, kiu kreis ĝin. Kiam `with_local_tier_codec` unuafoje pruntedonas ĝin, ĝi kreas sur la stako alineitan kodilon; en la sama fadeno ĝi poste reuzas ĝin, kaj liberigas ĝin kiam la fadeno finiĝas. Nestita prunto redonas `CodecBusy`. Dekomprimado de krudaj kadroj ne bezonas inicialigi kodilon.
+Qv3oPva3juGA8kOIb_r-QQ Maginombroj kaj rapide preselekto de alta entropio: aŭtomate rekonas la jam komprimajn maginombrojn de JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD kaj aliaj formatoj kaj rekte ilin preterpasas; por grandaj enigaĵoj prelevas specimenojn per FearlessSIMD por statistika distribuo; subtenas la transdonon de inherited_high_entropy por eviti ripetajn esplorojn.
+3ms5iKBXokilHGQBEMckEg Profito kaj sekurecaj gardrajloj: kiam la kompresproporcio estas malpli ol proksimume 3.125% aŭ la enigaĵo estas tro malgranda, aŭtomate revenas al Raw; strikte kontrolas la supran limon de dekompresado kaj la dekodan fenestron por preventi dekompres-bombojn.
+d43qQInY_dId-WEfcYtS-g # Ekzemplo de uzo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ne/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA एकल-कोर स्टोरेज इन्जिनका लागि तहगत कम्प्रेसन कोडेक लाइब्रेरी। इनपुटका विशेषता र स्टोरेज तहका आधारमा जस्ताको तस्तै राख्ने, LZ4 वा Zstd कम्प्रेसन छनोट गरिन्छ।
+n69Cd7NvHk3F-bAHeFfKIw # मुख्य विशेषताहरू
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` लाई यसलाई सिर्जना गरिएको थ्रेडमा मात्र प्रयोग गर्न सकिन्छ। `with_local_tier_codec` ले पहिलोपटक बोरो गर्दा हिपमा अलाइन गरिएको कोडेक सिर्जना गर्छ, त्यही थ्रेडका पछिल्ला प्रयोगहरूमा त्यसैलाई पुनः प्रयोग गरिन्छ र थ्रेड सकिनेबेला मुक्त गरिन्छ। नेस्टेड बोरो गर्दा `CodecBusy` फर्किन्छ। मूल फ्रेम डिकम्प्रेसनका लागि कोडेक इनिसियलाइज गर्नुपर्दैन।
+Qv3oPva3juGA8kOIb_r-QQ म्याजिक नम्बर र उच्च-एन्ट्रोपी द्रुत छनोट: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD जस्ता कम्प्रेस गरिएका म्याजिक नम्बरहरू स्वतः पहिचान गरी सिधै पासथ्रु गर्छ; ठूला इनपुटका लागि नमूना लिई FearlessSIMD सांख्यिकीय वितरण प्रयोग गर्छ, inherited_high_entropy पारदर्शी रूपमा पार गरेर पुनरावृत्ति खोजबाट बचाउँछ।
+3ms5iKBXokilHGQBEMckEg लाभ र सुरक्षा सीमा: कम्प्रेसन दर लगभग 3.125% भन्दा कम वा इनपुट अत्यन्त सानो भएमा स्वतः Raw मा फर्किन्छ; डिकम्प्रेसन बम रोक्न डिकम्प्रेसन सीमा र डिकोड विन्डोलाई कडाइका साथ परीक्षण गर्छ।
+d43qQInY_dId-WEfcYtS-g # प्रयोग प्रदर्शन
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/mn/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Нэг цөмт хадгалах сангийн хөдөлгүүрт зориулсан шатлалт шахах, тайлах кодлогчийн сан. Оролтын шинж чанар болон хадгалах сангийн шатнаас хамааран өөрчлөлгүй хадгалах, LZ4 эсвэл Zstd шахалтыг сонгоно.
+n69Cd7NvHk3F-bAHeFfKIw # Гол онцлогууд
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec`-ийг зөвхөн түүнийг үүсгэсэн урсгал дээр ашиглаж болно. `with_local_tier_codec` анх удаа зээлэх үед овоолго дээр зэрэгцүүлсэн кодлогчийг үүсгэж, мөн урсгал дээр дараа нь дахин ашиглана, урсгал гарахад чөлөөлнө. Давхардсан зээл `CodecBusy`-г буцаана. Анхны фрэймийг тайлахад кодлогчийг эхлүүлэх шаардлагагүй.
+Qv3oPva3juGA8kOIb_r-QQ Магик номер ба өндөр энтропийн хурдан шалгалт: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD зэрэг аль хэдийн шахасан магик номерийг автоматаар таньж шууд тойрон өнгөрнө; том хэмжээний оролтод FearlessSIMD-ээр тархалтын статистик хийж, inherited_high_entropy-г шууд дамжуулахыг дэмжсэнээр давтан хайлтаас зайлсна.
+3ms5iKBXokilHGQBEMckEg Үр өгөөж ба аюулгүй байдлын хязгаар: шахалтын хувь ойролцоогоор 3.125%-аас бага эсвэл оролт хэт бага бол автоматаар Raw руу буцна; тайлах дээд хэмжээ болон тайлалтын цонхыг хатуу шалгаж тайлах бөмбөлөгөөс хамгаална.
+d43qQInY_dId-WEfcYtS-g # Хэрэглээний жишээ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/mk/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Библиотека за слоевито компресирање и кодек наменета за еднoјадрени складишни мотори. Врз основа на карактеристиките на влезот и складишниот слој, избира зачувување без промени, LZ4 или Zstd компресија.
+n69Cd7NvHk3F-bAHeFfKIw # Основни карактеристики
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` може да се користи само во нишката во која е создаден. При првото позајмување преку `with_local_tier_codec`, на купот се создава порамнет кодек, кој потоа се користи повторно од истата нишка, а се ослободува кога нишката ќе заврши. Вгнезденото позајмување враќа `CodecBusy`. За декодирање на оригинални фрејмови не е потребно иницијализирање на кодекот.
+Qv3oPva3juGA8kOIb_r-QQ Сигнатури и брз преглед на висока ентропија: автоматски препознавање на веќе компресирани сигнатури (JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD и сл.) со директно заобиколување; примерочно статистичко анализирање на големите влезови со FearlessSIMD, со поддршка за директно пренесување на inherited_high_entropy за да се избегне повторна детекција.
+3ms5iKBXokilHGQBEMckEg Принос и безбедносни заштити: автоматско враќање на Raw кога стапката на компресија е под околу 3.125% или влезот е премал; строга проверка на горната граница за декомпресија и прозорецот за декодирање за спречување бомби при декомпресија.
+d43qQInY_dId-WEfcYtS-g # Демонстрација на употреба
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/or/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ଏକକ-କୋର ଷ୍ଟୋରେଜ୍ ଇଞ୍ଜିନ୍ ପାଇଁ ସ୍ତରୀକୃତ କମ୍ପ୍ରେସନ୍-ଡିକମ୍ପ୍ରେସନ୍ ଲାଇବ୍ରେରୀ। ଇନପୁଟ୍ ବୈଶିଷ୍ଟ୍ୟ ଏବଂ ଷ୍ଟୋରେଜ୍ ସ୍ତର ଅନୁସାରେ ଯଥା-ଅବସ୍ଥାରେ ସଂରକ୍ଷଣ, LZ4 କିମ୍ବା Zstd କମ୍ପ୍ରେସନ୍ ବାଛାଯାଏ।
+n69Cd7NvHk3F-bAHeFfKIw # ମୁଖ୍ୟ ବୈଶିଷ୍ଟ୍ୟ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` କେବଳ ଏହାକୁ ସୃଷ୍ଟି କରାଯାଇଥିବା ଥ୍ରେଡ୍‌ରେ ବ୍ୟବହାର କରାଯାଇପାରିବ। `with_local_tier_codec` ପ୍ରଥମ ଥର ଋଣ ନେଲେ ହିପ୍‌ରେ ସଂରେଖିତ କୋଡେକ୍ ସୃଷ୍ଟି କରେ, ସେହି ଥ୍ରେଡ୍‌ରେ ପରବର୍ତ୍ତୀ ଥର ପୁନଃବ୍ୟବହାର କରାଯାଏ, ଥ୍ରେଡ୍ ବନ୍ଦ ହେଲେ ମୁକ୍ତ କରାଯାଏ। ନେଷ୍ଟେଡ୍ ଋଣ ନେଲେ `CodecBusy` ଫେରାଇ ଦିଆଯାଏ। ମୂଳ ଫ୍ରେମ୍ ଡିକମ୍ପ୍ରେସନ୍ ପାଇଁ କୋଡେକ୍ ଆରମ୍ଭ କରିବା ଆବଶ୍ୟକ ନୁହେଁ।
+Qv3oPva3juGA8kOIb_r-QQ ମ୍ୟାଜିକ୍ ନମ୍ବର ଏବଂ ଉଚ୍ଚ-ଏଣ୍ଟ୍ରୋପି ଦ୍ରୁତ ଛାଣନ: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ଆଦି ପୂର୍ବରୁ କମ୍ପ୍ରେସ୍ ହୋଇଥିବା ମ୍ୟାଜିକ୍ ନମ୍ବରକୁ ସ୍ୱୟଂଚାଳିତ ଭାବେ ଚିହ୍ନଟ କରି ସିଧାସଳଖ ବାଇପାସ୍ କରେ, ବଡ଼ ଇନ୍‌ପୁଟ୍ ପାଇଁ FearlessSIMD ପରିସଂଖ୍ୟାନ ବିତରଣ ସାମ୍ପ୍ଲିଂ କରେ, ଏବଂ ପୁନରାବୃତ୍ତି ଖୋଜାକୁ ଏଡ଼ାଇବା ପାଇଁ inherited_high_entropy ପାସ୍-ଥ୍ରୁ ସମର୍ଥନ କରେ।
+3ms5iKBXokilHGQBEMckEg ଲାଭ ଏବଂ ସୁରକ୍ଷା ରକ୍ଷାକରାଂଗ: କମ୍ପ୍ରେସନ୍ ହ୍ରାସ ପ୍ରାୟ 3.125% ରୁ କମ୍ ହେଲେ କିମ୍ବା ଇନ୍‌ପୁଟ୍ ଅତ୍ୟଧିକ ଛୋଟ ହେଲେ ସ୍ୱୟଂଚାଳିତ ଭାବେ Raw କୁ ଫେରିଯାଏ; ଡିକମ୍ପ୍ରେସନ୍ ଉଚ୍ଚସୀମା ଏବଂ ଡିକୋଡିଂ ୱିଣ୍ଡୋକୁ କଠୋର ଭାବେ ଯାଞ୍ଚ କରି ଡିକମ୍ପ୍ରେସନ୍ ବୋମାକୁ ରୋକେ।
+d43qQInY_dId-WEfcYtS-g # ବ୍ୟବହାର ପ୍ରଦର୍ଶନ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/nn/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Lagdelt komprimerings- og dekodingsbibliotek for ein-kjerne lagringsmotorar. Vel uendra lagring, LZ4 eller Zstd-komprimering basert på inndataeigenskapar og lagringsnivået.
+n69Cd7NvHk3F-bAHeFfKIw # Hovudfunksjonar
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` kan berre brukast på tråden som oppretta det. `with_local_tier_codec` opprettar ein justert kodek på haugen ved første lån; same tråd brukar han på nytt seinare, og han blir frigjord når tråden avsluttar. Nøsta lån returnerer `CodecBusy`. Dekoding av råe rammer krev ikkje initialisering av kodeken.
+Qv3oPva3juGA8kOIb_r-QQ Magiske tal og rask høg-entropi-filtering: Identifiserer automatisk magiske tal for komprimerte format som JPEG, PNG, WebP, MP4, HEIC, GZIP og ZSTD og bypassar dei direkte. For store inndata samplar han statistisk fordeling med FearlessSIMD, og stuttar gjennomsending av inherited_high_entropy for å unngå gjentakande undersøking.
+3ms5iKBXokilHGQBEMckEg Gevinst og tryggleiksgrenser: Dersom komprimeringsgraden er under om lag 3,125 %, eller inndataa er for små, går han automatisk tilbake til Raw. Dekodingsgrenser og dekodingsvindauge blir strengt kontrollerte for å hindre dekomprimeringsbomber.
+d43qQInY_dId-WEfcYtS-g # Brukardemonstrasjon
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/tt/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Бер үзәкле хәтер движоклары өчен катламлы компрессияләү һәм декодлау китапханәсе. Кереш үзенчәлекләренә һәм хәтер катламына карап, килештерелгән рәвештә саклау, LZ4 яки Zstd компрессиясен сайлый.
+n69Cd7NvHk3F-bAHeFfKIw # Төп үзенчәлекләр
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` аны булдырган потокта гына кулланыла ала. `with_local_tier_codec` беренче тапкыр алынганда, калыплаштырылган кодлау-кодчыгару эшләгечен калдыкка урнаштыра; шул ук потокта соңрак аны кабат куллану мөмкин, поток тәмамланганда исә ул иреккә чыгарыла. Эчтәш алу `CodecBusy` кыйммәтен кайтара. Башлангыч кадрларны декодлау өчен кодлау-кодчыгару эшләгечен башлап җибәрү кирәкми.
+Qv3oPva3juGA8kOIb_r-QQ Магия саны һәм югары энтропия тиз сорты: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD һ.б. алдан компрессияләнгән магия саннары автоматик танылып турыдан-туры тайпыла, зур кисәк кертелгән мәгълүмат өчен FearlessSIMD статистик таралыш белән сыентылу кулланыла, inherited_high_entropy аша тапшыру яңадан тикшерүдән саклый.
+3ms5iKBXokilHGQBEMckEg Файда һәм иминлек чикләре: компрессия дәрәҗәсе якынча 3,125% дән түбән булса яки кертелгән мәгълүмат бик кечкенә булса, автоматик рәвештә Raw-ка кире кайтыла; разархивация чиге һәм декодлау тәрәзәсе каты тикшерелә, разархивация бомбасыннан саклана.
+d43qQInY_dId-WEfcYtS-g # Куллану күрсәтүе
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ky/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Бир өзөктүү сактоо кыймылдаткычы үчүн катмарлуу кысуу-декомпрессиялоо китепканасы. Кириш мүнөздөмөлөрүнө жана сактоо катмарына жараша өзгөртүүсүз сактоону, LZ4 же Zstd кысуусун тандайт.
+n69Cd7NvHk3F-bAHeFfKIw # Негизги өзгөчөлүктөрү
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` аны түзгөн жипте гана колдонулушу мүмкүн. `with_local_tier_codec` биринчи жолу карызга алынганда, үймөктө тегизделген кодекти түзөт, ошол эле жипте кийинки жолу кайра колдонулат, жип бүткөндө бошотулат. Ич ичине карызга алуу `CodecBusy` кайтарат. Баштапкы кадрларды декоддоо кодекти инициализациялоону талап кылбайт.
+Qv3oPva3juGA8kOIb_r-QQ Магиялык белгилер жана жогорку энтропияны тез тандоо: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD сыяктуу кышилган файлдардын магиялык белгилерин автоматтык аныктап түз эле айланып өтөт; чоң киргизүүлөрдөн үлгү алып FearlessSIMD аркылуу статистикалык бөлүштүрүүнү эсептейт жана кайталанган аныктоодон сактануу үчүн inherited_high_entropy маалыматын өткөрүп берүүнү колдойт.
+3ms5iKBXokilHGQBEMckEg Натыйжалуулук жана коопсуздук чектөөлөрү: кышуу деңгээли болжол менен 3.125%тан аз болсо же киргизүү өтө кичине болсо, автоматтык түрдө Raw режимине кайра өтөт; чечүүнүн жогорку чегин жана декоддоо терезесин катуу текшерип, чечүү бомбасынан сактайт.
+d43qQInY_dId-WEfcYtS-g # Колдонуу мисалы
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/tg/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Китобхонаи кодкунӣ-декодкунии фишурдани қабатӣ барои муҳаррики захиракунӣ бо як ядро. Вобаста ба хусусиятҳои вуруд ва қабати захиракунӣ, нигоҳ доштани аслӣ, фишурдани LZ4 ё Zstd интихоб мешавад.
+n69Cd7NvHk3F-bAHeFfKIw # Хусусиятҳои асосӣ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec`-ро танҳо дар нахи, ки онро сохтааст, истифода бурдан мумкин аст. `with_local_tier_codec` ҳангоми аввалин қарзгирӣ кодкунанда-декодкунандаи мувофиқшударо дар тӯдаи хотира месозад, дар нахи ҳамон нах баъдан аз нав истифода мешавад ва ҳангоми баромади нах озод мегардад. Қарзгирии дохилӣ `CodecBusy`-ро бармегардонад. Барои декод кардани кадрҳои аслӣ ибтидо сохтани кодкунанда-декодкунанда лозим нест.
+Qv3oPva3juGA8kOIb_r-QQ Маҷмуъҳо ва санҷиши зудэнтропиявӣ: Маҷмуъҳои аллакай фишурдашудаи JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ва ғайраро ба таври худкор шинохта, мустақиман канор мегузаронад; барои дохилоти калон бо FearlessSIMD тақсимоти намунавиро истифода мебарад, ҳамчунин мегузаронии inherited_high_entropy-ро дастгирӣ мекунад, то аз санҷиши такрорӣ пешгирӣ шавад.
+3ms5iKBXokilHGQBEMckEg Фоида ва ҳифзи амният: Агар сатҳи фишурдашавӣ тақрибан 3.125%-ро нарасонад ё дохилот хеле хурд бошад, ба таври худкор ба Raw бармегардад; ҳадди болоии декодкунӣ ва тирезаи декодкунӣ-ро сахт санҷида, аз бомбаҳои декодкунӣ пешгирӣ мекунад.
+d43qQInY_dId-WEfcYtS-g # Намоиши истифода
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/my/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA တစ်ကိုယ်တည်း core သိုလှောင်မှုအင်ဂျင်အတွက် အလွှာခွဲ ဖိသိပ်ခြင်း/ဖိသိပ်ဖွင့်ခြင်း လိုင်ဘရာရီ။ ထည့်သွင်းဒေတာ၏ လက္ခဏာနှင့် သိုလှောင်မှုအလွှာအပေါ် မူတည်၍ မူရင်းအတိုင်း သိမ်းဆည်းခြင်း၊ LZ4 သို့မဟုတ် Zstd ဖိသိပ်ခြင်းတို့ကို ရွေးချယ်သည်။
+n69Cd7NvHk3F-bAHeFfKIw # အဓိကလက္ခဏာများ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ကို ၎င်းကို ဖန်တီးထားသော thread တွင်သာ အသုံးပြုနိုင်သည်။ `with_local_tier_codec` သည် ပထမဆုံး ငှားယူချိန်တွင် heap ပေါ်၌ aligned codec ကို ဖန်တီးပြီး ထို့ thread ထဲ၌ နောက်ဆက်တွဲ ပြန်လည်အသုံးပြုသည်၊ thread ထွက်သည့်အခါ လွှတ်ပေးသည်။ nested borrow ဖြစ်ပေါ်ပါက `CodecBusy` ကို ပြန်ပေးသည်။ မူရင်း frame ကို decode လုပ်ရန်အတွက် codec ကို စတင်တည်ဆောက်ရန် မလိုအပ်ပါ။
+Qv3oPva3juGA8kOIb_r-QQ မော်နူမ်းနှင့် အင်ထရိုပီမြင့် အမြန်စစ်ဆေးမှု: JPEG၊ PNG၊ WebP၊ MP4၊ HEIC၊ GZIP၊ ZSTD စသည့် ဖိသိပ်ပြီးသား မော်နူမ်းများကို အလိုအလျောက် ခွဲခြားသတ်မှတ်ကာ တိုက်ရိုက်ဖြတ်သန်းပေးသည်။ အကြီးစား အသုံးပြုသည့်ဒေတာများအတွက် FearlessSIMD ဖြင့် ဖြန့်ဝေမှုကို နမူနာယူစစ်ဆေးပြီး inherited_high_entropy ကို ဖြတ်သန်းပေးနိုင်သဖြင့် ထပ်တလဲလဲ စူးစမ်းမှုများမှာ ရှောင်ရှားနိုင်သည်။
+3ms5iKBXokilHGQBEMckEg အကျိုးအမြတ်နှင့် ဘေးကင်းရေးအကန့်အသတ်များ: ဖိသိပ်နှုန်းသည် 3.125% ခန့်ထက် နည်းပါးသည်ဖြစ်စေ၊ အသုံးပြုသည့်ဒေတာသည် အလွန်သေးငယ်သည်ဖြစ်စေ Raw သို့ အလိုအလျောက် ပြန်လည်ပြောင်းသည်။ ဖွင့်ဖော်မှုအမြင့်ဆုံးနှင့် ဖွင့်ဖော်မှုဝင်းဒိုးတို့ကို တင်းကျပ်စွာ စစ်ဆေးကာ ဖွင့်ဖော်မှုဗုံးများကို ကာကွယ်သည်။
+d43qQInY_dId-WEfcYtS-g # အသုံးပြုမှုပြသချက်
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/si/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA තනි-හරය ගබඩා එන්ජිම සඳහා වන ස්තරගත සම්පීඩන-විකේතන පුස්තකාලයකි. ආදාන ලක්ෂණ සහ ගබඩා ස්තරය අනුව මුල් පිටපත ලෙස සුරැකීම, LZ4 හෝ Zstd සම්පීඩනය තෝරාගනී.
+n69Cd7NvHk3F-bAHeFfKIw # මූලික ලක්ෂණ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` භාවිත කළ හැක්කේ එය නිර්මාණය කළ තන්තුව මත පමණි. `with_local_tier_codec` පළමු වරට ණයට ගන්නා විට ගොඩ තුළ පෙළගැස්වූ සංකේතක-විකේතකයක් නිර්මාණය කරයි; එම තන්තුවේ පසුව නැවත භාවිත කරන අතර, තන්තුව නික්මෙන විට මුදාහරියි. කැදලි ණය ගැනීම් `CodecBusy` ලෙස ආපසු ලබා දෙයි. අමු රාමු විකේතනය සඳහා සංකේතක-විකේතකය ආරම්භ කිරීම අවශ්‍ය නොවේ.
+Qv3oPva3juGA8kOIb_r-QQ Magic number සහ high-entropy quick screening: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD යනාදි compression magic numbers automatic ලෙස හඳුනාගෙන direct bypass කරයි; භරික input සඳහා FearlessSIMD statistical distribution sampling භාවිතා කරයි; inherited_high_entropy pass-through සහාය කර duplicate probing වළක්වයි.
+3ms5iKBXokilHGQBEMckEg Benefits සහ security guardrails: compression ratio ~3.125% ට අඩු නම් හෝ input ප්‍රමාණය ඉතා කුඩා නම් automatic ලෙස Raw වෙත fallback; decompression ceiling සහ decode window strict validate කර decompression bomb වළක්වයි.
+d43qQInY_dId-WEfcYtS-g # භාවිතා ප්‍රදර්ශනය
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/km/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA បណ្ណាល័យអ៊ិនកូដ/ឌិកូដបង្ហាប់បែងចែកជាស្រទាប់ សម្រាប់ម៉ាស៊ីនផ្ទុកទិន្នន័យស្នូលតែមួយ។ ជ្រើសរើសរក្សាទុកដដែល ការបង្ហាប់ LZ4 ឬ Zstd ដោយផ្អែកលើលក្ខណៈបញ្ចូល និងស្រទាប់ផ្ទុក។
+n69Cd7NvHk3F-bAHeFfKIw # លក្ខណៈសំខាន់ៗ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` អាចប្រើបានតែលើថ្នេដែលបង្កើតវាប៉ុណ្ណោះ។ ពេល `with_local_tier_codec` ខ្ចីជាលើកដំបូង វាបង្កើតឧបករណ៍អ៊ិនកូដ/ឌិកូដដែលបានតម្រឹមនៅលើហ៊ីប ហើយប្រើឡើងវិញនៅពេលបន្ទាប់លើថ្នេដដែល ព្រមទាំងដោះលែងពេលថ្នេចេញ។ ការខ្ចីប៉ះគ្នានឹងត្រឡប់ `CodecBusy`។ ការឌិកូដហ្វ្រេមដើមមិនត្រូវការចាប់ផ្តើមឧបករណ៍អ៊ិនកូដ/ឌិកូដទេ។
+Qv3oPva3juGA8kOIb_r-QQ លេខសម្គាល់ និងការចាត់ចែងលឿនសម្រាប់អង់ត្រូពីខ្ពស់៖ កំណត់ដោយស្វ័យប្រវត្តិនូវលេខសម្គាល់របស់ទិន្នន័យដែលបានបង្កប់រួចដូចជា JPEG, PNG, WebP, MP4, HEIC, GZIP និង ZSTD ហើយឆ្លងកាត់វាដោយផ្ទាល់។ សម្រាប់ទិន្នន័យបញ្ចូលទំហំធំ វាធ្វើសំណាកដោយប្រើ FearlessSIMD ដើម្បីរាប់ស្ថិតិបំណែងចែក និងគាំទ្រការបញ្ជូន inherited_high_entropy ដើម្បីជៀសវាងការស្វែងរកដដែលៗ។
+3ms5iKBXokilHGQBEMckEg ផលប្រយោជន៍ និងវិធានការការពារសុវត្ថិភាព៖ បើអត្រាបង្កប់ទាបជាងប្រហែល 3.125% ឬទិន្នន័យបញ្ចូលតូចពេក វាបត្តិកម្មទៅ Raw ដោយស្វ័យប្រវត្តិ។ វាក៏ផ្ទៀងផ្ទាត់យ៉ាងតឹងរ៉ឹងនូវដែនកំណត់ខាងលើនៃការបំបែកបង្កប់ និងបង្អួចបំបែក ដើម្បីទប់ទល់នឹងការវាយប្រហារបំបែកបង្កប់ដែលបង្កផលប៉ះពាល់ធំ។
+d43qQInY_dId-WEfcYtS-g # ឧទាហរណ៍ប្រើប្រាស់
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/ckb/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA کتابخانەی کۆدێکی کۆمپرێسکردنی چین‌بەچین بۆ بزوێنەری هەڵگرتنی تاکەناوەکی. بەپێی تایبەتمەندییەکانی هاتوو و چینی هەڵگرتن، پاراستنی وەک خۆی، یان کۆمپرێسکردنی LZ4 یان Zstd هەڵدەبژێرێت.
+n69Cd7NvHk3F-bAHeFfKIw # تایبەتمەندی سەرەکییەکان
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` تەنها دەتوانرێت لەو ڕێزەدا بەکاربهێنرێت کە دروستی کردووە. `with_local_tier_codec` لە یەکەم قەرزکردندا کۆدێکێکی ڕێکخراو لەسەر هێپ دروست دەکات، دواتر لە هەمان ڕێزدا دووبارە بەکاردەهێنرێت، و کاتێک ڕێزەکە دەردەچێت ئازاد دەکرێت. قەرزکردنی چین‌چین `CodecBusy` دەگەڕێنێتەوە. دیکۆدکردنی چوارچێوەی سەرەتایی پێویستی بە دەستپێکردنی کۆدێک نییە.
+Qv3oPva3juGA8kOIb_r-QQ ناسنامە و پشکنینی خێرای ئینترۆپیی بەرز: بە شێوەی خۆکار ناسنامەکانی پێشتر پەستاندراوی وەک JPEG، PNG، WebP، MP4، HEIC، GZIP و ZSTD دەناسێتەوە و ڕاستەوخۆ لادەپارێت، بۆ بلۆکە گەورەکانی هاتوو نموونە لە دابەشبوونی ئاماری بە FearlessSIMD وەردەگرێت، و پشتگیری لە گواستنەوەی inherited_high_entropy دەکات بۆ ئەوەی لە پشکنینی دووبارە خۆ بپارێزێت.
+3ms5iKBXokilHGQBEMckEg سوود و سنووری پاراستن: ئەگەر ڕێژەی پەستاندن نزیکەی 3.125% نەبێت یان هاتوو زۆر بچووک بێت، بە شێوەی خۆکار دەگەڕێتەوە بۆ Raw؛ هەروەها سنووری سەرەوەی دیکۆدکردن و پەنجەرەی کۆدشکاندن بە توندی دەپشکنێت بۆ ڕێگرتن لە بۆمبی دیکۆدکردن.
+d43qQInY_dId-WEfcYtS-g # نموونەی بەکارهێنان
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/am/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ለአንድ-ኮር የማከማቻ ኢንጂን የተዘጋጀ የብዙ-ንብርብር የማጠቃለያና ማጥለቂያ ላይብረሪ። በመግቢያ ባህሪያትና በማከማቻ ንብርብር መሠረት ሳታለቀ ማስቀመጥ፣ LZ4 ወይም Zstd ማጠቃለያን ይመርጣል።
+n69Cd7NvHk3F-bAHeFfKIw # ዋና ባህሪያት
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` በዚሁ ትሬድ ላይ ብቻ ሊጠቀምባቸው ይችላል። `with_local_tier_codec` ለመጀመሪያ ጊዜ ሲያግኝ፣ በሂፕ ላይ ተስተካክሎ የተዘጋጀ የማጠቃለያና ማጥለቂያ መሣሪያን ይፈጥራል፤ በዚያው ትሬድ ውስጥ በኋላ ደጋግሞ ይጠቀምበታል፣ ትሬዱ ሲወጣም ያስወግደዋል። የተወሳሰበ ማግኘት `CodecBusy`ን ይመልሳል። የመነሻ ፍሬምን ለማጥለቅ የማጠቃለያና ማጥለቂያ መሣሪያን መጀመር አያስፈልግም።
+Qv3oPva3juGA8kOIb_r-QQ የማጂክ-ነርና ከፍተኛ ኢንትሮፒ ፈጣን ማጣሪያ፦ JPEG፣ PNG፣ WebP፣ MP4፣ HEIC፣ GZIP፣ ZSTD ወዘተ የተቀበሉ ማጂክ-ነሮችን በራሱ በመለየት በቀጥታ ያሸግራል፤ ለትላልቅ የእታወቅ ክፍሎች ደግሞ FearlessSIMDን በመጠቀም የመደበኛነት ስርጭትን ይመረምራል፤ ደጋግሞ ምርመራን ለመከላከል inherited_high_entropyን በ�
+3ms5iKBXokilHGQBEMckEg ጥቅምና የአክቶ መጠበቂያ፡ የመጠቀም ልዩነት ከ 3.125% በታች ከሆነ ወይም መግባቱ በጣም ትንሽ ከሆነ ወደ Raw በራስ-ራስ ይመለሳል፤ የመፍጠን ላይኮቹንና የመፍታት መስኮቶችን በጥብቅ በማረጋገጥ የመፍጠን ባንባ ይከላከላል።
+d43qQInY_dId-WEfcYtS-g # ጥቅም ምሳሌ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/hy/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA Մեկ միջուկով աշխատող պահոցային շարժիչների համար նախատեսված շերտավորված սեղմման ու ապակոդավորման գրադարան։ Մուտքային հատկանիշների և պահպանման շերտի հիման վրա ընտրում է՝ պահել անփոփոխ, սեղմել LZ4-ով, թե Zstd-ով։
+n69Cd7NvHk3F-bAHeFfKIw # Հիմնական հատկություններ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec`-ը կարող է օգտագործվել միայն այն թրեդում, որտեղ ստեղծվել է։ `with_local_tier_codec`-ի առաջին փոխառության ժամանակ կույտի վրա ստեղծվում է հավասարեցված կոդավորիչ-ապակոդավորիչ, որը նույն թրեդի հետագա օգտագործումների համար վերաօգտագործվում է և ազատվում թրեդի ավարտին։ Ներդրված փոխառությունը վերադարձնում է `CodecBusy`։ Սկզբնական կադրերի ապակոդավորումը կոդավորիչ-ապակոդավորիչի նախնական կարգավորում չի պահանջում։
+Qv3oPva3juGA8kOIb_r-QQ Մագիկական թվեր և բարձր էնտրոպիայի արագ զտում՝ ինքնաբերաբար ճանաչում արդեն սեղմված JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD և այլ մագիկական թվերը և կողանցում է, մեծ ծավալի մուտքերի դեպքում օգտագործում է FearlessSIMD վիճակագրական բաշխման օրինակավորում, աջակցում inherited_high_entropy-ի անմիջական փոխանցմանը՝ կրկնակի հետազոտություններից խուսափելու համար։
+3ms5iKBXokilHGQBEMckEg Շահույթ և անվտանգության երաշխիքներ՝ երբ սեղմման արդյունավետությունը չի հասնում մոտ 3.125%-ի կամ մուտքը չափազանց փոքր է, ինքնաբերաբար վերադառնում է Raw-ի, խիստ ստուգում ապակոդավորման վերին սահմանները և ապակոդավորման պատուհանը՝ ապակոդավորման ռումբերից խուսափելու համար։
+d43qQInY_dId-WEfcYtS-g # Օգտագործման ցուցադրում
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/as/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA একক-কোৰ ষ্ট'ৰেজ ইঞ্জিনৰ বাবে স্তৰযুক্ত সংকোচন ক'ডেক লাইব্ৰেৰী। ইনপুটৰ বৈশিষ্ট্য আৰু ষ্ট'ৰেজ স্তৰ অনুসৰি মূল ৰূপত সংৰক্ষণ, LZ4 বা Zstd সংকোচন বাছনি কৰা হয়।
+n69Cd7NvHk3F-bAHeFfKIw # মূল বৈশিষ্ট্যসমূহ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` কেৱল সেই থ্ৰেডতেহে ব্যৱহাৰ কৰিব পাৰি যিটো থ্ৰেডত ইয়াক সৃষ্টি কৰা হৈছে। `with_local_tier_codec` ৱে প্ৰথমবাৰ ধাৰ লোৱাৰ সময়ত হিপত এটা এলাইন কৰা কোডেক সৃষ্টি কৰে, একেটা থ্ৰেডতে পৰৱৰ্তী সময়ত পুনৰ ব্যৱহাৰ কৰে, আৰু থ্ৰেডটো ওলাই যোৱাৰ সময়ত মুকলি কৰে। নেষ্টেড ধাৰত `CodecBusy` ঘূৰাই দিয়ে। কাঁচা ফ্ৰেম ডিকোডিঙৰ বাবে কোডেক আৰম্ভ কৰাৰ প্ৰয়োজন নাই।
+Qv3oPva3juGA8kOIb_r-QQ মাজিক নম্বৰ আৰু উচ্চ-এন্ট'ৰপি দ্ৰুত-ছাৰ্ণিং: JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD আদি পূৰ্বকৈ কম্প্ৰেছ কৰা ফাইলৰ মাজিক নম্বৰ স্বয়ংক্ৰিয়ভাৱে চিনাক্ত কৰি পোনপটীয়াকৈ পাৰ-পাচ কৰে, ডাঙৰ ইনপুটৰ বাবে নমুনাভিত্তিক FearlessSIMD বিতৰণ পৰিসংখ্যা গণনা কৰে, inherited_high_entropy পাৰ-থ্ৰুৰ মাৰফাত পুনৰ্বাৰী অনুসন্ধান এৰাই চলিব পাৰে।
+3ms5iKBXokilHGQBEMckEg লাভ আৰু সুৰক্ষা-সীমা: কম্প্ৰেছন হাৰ প্ৰায় 3.125% তকৈ কম হ'লে বা ইনপুট অতি সৰু হ'লে স্বয়ংক্ৰিয়ভাৱে Raw-লৈ পিছলৈ যাওঁ; ডিকম্প্ৰেছনৰ সৰ্বোচ্চ সীমা আৰু ডিকোডিং উইন্ড' কঠোৰভাৱে যাচাই কৰি ডিকম্প্ৰেছন বম্ব ৰোধ কৰে।
+d43qQInY_dId-WEfcYtS-g # ব্যৱহাৰৰ প্ৰদৰ্শন
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```
+@README.md/lo/yBjFPuiKJqN7Fo2N8sT4jQ
+F-CIg5ODTEhc86tdocBN9Q # tier_codec
+zqWJQuuUQA-DRgOHH2ShmA ຫ້ອງສະໝຸດການບີບອັດ ແລະ ຖອດລະຫັດແບບຫຼາຍຊັ້ນ ສຳລັບເຄື່ອງຈັກຈັດເກັບຂໍ້ມູນແກນດຽວ. ອີງຕາມລັກສະນະຂອງຂໍ້ມູນເຂົ້າ ແລະ ຊັ້ນການຈັດເກັບ ເພື່ອເລືອກເກັບແບບຕົ້ນສະບັບ, ບີບອັດດ້ວຍ LZ4 ຫຼື Zstd.
+n69Cd7NvHk3F-bAHeFfKIw # ຄຸນສົມບັດຫຼັກ
+Rv_2ZLlw59dLvVA6_eQgWA `LocalTierCodec` ສາມາດນຳໃຊ້ໄດ້ສະເພາະໃນເທຣດທີ່ສ້າງມັນຂຶ້ນເທົ່ານັ້ນ. `with_local_tier_codec` ໃນການຢືມຄັ້ງທຳອິດ ຈະສ້າງ codec ທີ່ຈັດລຽງແລ້ວຢູ່ເທິງ heap, ຈາກນັ້ນນຳມາໃຊ້ຊ້ຳໃນເທຣດດຽວກັນ, ແລະປ່ອຍຄືນເມື່ອເທຣດອອກ. ການຢືມຊ້ອນກັນຈະຄືນຄ່າ `CodecBusy`. ການຖອດລະຫັດເຟຣມດິບບໍ່ຈຳເປັນຕ້ອງເລີ່ມຕົ້ນ codec.
+Qv3oPva3juGA8kOIb_r-QQ ການກວດຫາ magic number ແລະ ເອນໂທຣປີສູງ: ຈຳນອງ magic number ຂອງຂໍ້ມູນທີ່ຖືກບີບອັດແລ້ວເຊັ່ນ JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ໂດຍອັດຕະໂນມັດ ແລະ ຂ້າມໂດຍກົງ, ສຳລັບຂໍ້ມູນອິນພຸດຂະໜາດໃຫຍ່ ຈະສຸ່ມຕົວຢ່າງເພື່ອວິເຄາະ entropy ໂດຍໃຊ້ FearlessSIMD, ຮອງຮັບການສົ່ງຕໍ່ inherited_high_entropy ເພື່ອຫຼີກລ່ຽງການກວດຫາຊ້ຳ.
+3ms5iKBXokilHGQBEMckEg ຜົນປະໂຫຍດ ແລະ ການປ້ອງກັນຄວາມປອດໄພ: ວ່າອັດຕາການບີບອັດໜ້ອຍກວ່າປະມານ 3.125% ຫຼື ຂໍ້ມູນອິນພຸດມີຂະໜາດນ້ອຍ ຈະກັບຄືນໃຊ້ Raw ໂດຍອັດຕະໂນມັດ; ກວດສອບຂອບເຂດສູງສຸດຂອງການແກະລະຫັດ ແລະ ໜ້າຕ່າງການແກະລະຫັດຢ່າງເຂັ້ມງວດເພື່ອປ້ອງກັນ decompression bomb.
+d43qQInY_dId-WEfcYtS-g # ຕົວຢ່າງການໃຊ້ງານ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+KvB_BFQBwoUP6Z942F3iQg use tier_codec::{LocalTierCodec, TierProfile};
+53yoarXKcgMFjPUtlkeeYw fn main() {
+575Hx-RxkoQ4_sZ9CIywtg let mut codec = LocalTierCodec::new().unwrap();
+PTy_j1tuWh6_TPnQvcpcWw let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
+DKwqrUqlkt2dIuXZbR0Vkw let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
+FRFyWMkdcVT9cIB5R5eAww let dec = codec
+3OlgbOpWPVUgJ7QpkvcDMw .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+ph0UMSnNs0o9ZyFSG0Mw6A .unwrap();
+rMy9bFLLvoMfIDu6RQ8ALA assert_eq!(dec, input);
+j9puHgaNvpb1sY_XsgqlVw ```

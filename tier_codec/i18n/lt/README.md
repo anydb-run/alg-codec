@@ -1,14 +1,12 @@
 # tier_codec
 
-Sluoksniuota suspaudimo ir dekodavimo biblioteka, skirta vieno branduolio, be užraktų saugyklos varikliui, su integruota multimedijos skaitmeninių požymių apėjimo sistema, „FearlessSIMD" entropijos spartintąja atranka, apsauga nuo dekompresijos bombų ir laikotarpiais grindžiamu savanorišku procesoriaus laiko atidavimu.
+Vieno branduolio saugojimo variklio sluoksniuota kompresijos ir dekompresijos biblioteka. Atsižvelgiant į įvesties ypatybes ir saugojimo sluoksnį, pasirenkamas išsaugojimas be pakeitimų, LZ4 arba Zstd kompresija.
 
 ## Pagrindinės savybės
 
-- Branduolio vidinės būsenos pernaudojimas: LocalTierCodec aiškiai žymima kaip negalima perduoti tarp gijų, nuolat pernaudoja lz4_flex suspaudimo maišos lentelę ir gryno Rust mzstd kodavimo/dekodavimo įrankį.
+- `LocalTierCodec` galima naudoti tik tą giją, kurioje jis sukurtas. Su `with_local_tier_codec` pirmą kartą skolinantis krūvoje sukuriamas sulygiuotas koduotuvas ir dekoduotuvas, vėlesniems tos pačios gijos skolinimams jis naudojamas pakartotinai, o gijai pasibaigus išleidžiamas. Įterptinis skolinimas grąžina `CodecBusy`. Pradinio kadro dekodavimui koduotuvo ir dekoduotuvo inicijuoti nereikia.
 - Skaitmeniniai požymiai ir didelio entropijos spartintasis atranka: automatiškai atpažįsta jau suspaustų failų skaitmeninius požymius – JPEG, PNG, WebP, MP4, HEIC, GZIP, ZSTD ir kt. – bei juos tiesiogiai apeina; didelių įvesties blokų atveju imtinai renka statistinį pasiskirstymą naudodama FearlessSIMD, palaiko paveldėto didelio entropijos žymos inherited_high_entropy perdavimą, kad būtų išvengta pakartotinių bandymų.
 - Nauda ir saugumo apsaugos: kai suspaudimo rodiklis nesiekia maždaug 3,125 % arba įvestis per maža, automatiškai grįžtama prie Raw; griežtai tikrinami dekompresijos apribojimai ir dekodavimo langas, kad būtų užkirstas kelias dekompresijos bomboms.
-- Kooperatyvusis partinis tvarkymas: teikia Sans-I/O asinchroninę partinių operacijų sąsają ir pagal numatytą laiko limitą automatiškai sukelia korutinų funkcijų savanorišką atidavimą.
-- Panaikinamų senųjų mechanizmų sąrašas: ankstesnis lz4_frame vis dar atskirai naudojamas moduliuose worker/deploy, kv/format, sql/exec, sql/trigger; po to, kai kiekvienas iš jų savo grafiku perkels jį į tier_codec, jis bus visiškai panaikintas.
 
 ## Naudojimo demonstracija
 
@@ -19,7 +17,9 @@ fn main() {
   let mut codec = LocalTierCodec::new().unwrap();
   let input = b"example-structured-object-payload-for-tier-codec-".repeat(16);
   let enc = codec.encode(&input, TierProfile::Hot, false).unwrap();
-  let dec = codec.decode(enc.codec, &enc.payload, enc.raw_len).unwrap();
+  let dec = codec
+    .decode_ref(enc.codec, &enc.payload, enc.raw_len, None)
+    .unwrap();
   assert_eq!(dec, input);
 }
 ```

@@ -1,6 +1,8 @@
 # Binary Encoding and Decoding of Decimal Numbers
 
-Converts between PostgreSQL's binary numeric format and decimal coefficients. Only field contents are read or written; length prefixes are handled by the caller. Common integer coefficients are grouped directly on the stack, and decoding borrows the input, constructing a decimal string only when the value exceeds the integer range.
+Converts between PostgreSQL's binary numeric format and decimal coefficients. Only the field contents are read or written; the length prefix is handled by the caller. Common integer coefficients are grouped directly on the stack; decoding borrows from the input, and a decimal string is constructed only when the value exceeds the integer range.
+
+This package handles `NUMERIC`. Dates, times, and intervals are handled by [pg_temporal_wire](../../../pg_temporal_wire) in the same workspace. Database type conversions and protocol error mappings remain in `db/pg/proto`.
 
 ## Usage
 
@@ -17,6 +19,6 @@ fn main() {
 }
 ```
 
-Multiplying the coefficient by ten to the negative scale power yields the actual value. `write_i128` accepts a non-negative scale; `write_coefficient` accepts a decimal integer string with an optional sign and also supports negative scales. `Special::write` writes NaN or positive/negative infinity. Writes are appended to the existing buffer, and invalid parameters leave the original content intact.
+The actual value is obtained by multiplying the coefficient by ten raised to the negative of the scale. `write_i128` accepts a non-negative scale; `write_coefficient` accepts a decimal integer string with an optional sign and also supports negative scales. `Special::write` writes NaN or positive/negative infinity. Writes are appended to the existing buffer, and the original content is preserved when parameters are invalid.
 
-`Numeric::decode` validates the entire data segment and returns the integer coefficient and scale, precise decimal text, or special values. The displayed scale is at most 16383, the weight is a signed short integer, and the number of groups is an unsigned short integer. Extra bytes, invalid groups, and non-zero digits exceeding the display precision all trigger errors.
+`Numeric::decode` validates the entire data segment and returns the integer coefficient and scale, the exact decimal text, or a special value. The display scale is at most 16383; the weight is a signed short integer, and the group count is an unsigned short integer. Extra bytes, invalid groups, and non-zero digits beyond the display precision all produce an error.
