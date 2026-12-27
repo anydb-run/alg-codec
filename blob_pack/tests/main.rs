@@ -1,3 +1,5 @@
+use std::error::Error as StdError;
+
 use blob_pack::{
   CompactionPicker, CompactionPolicy, Error, PackBuilder, PackIndexRef, PackStat, PackTrailer,
   PackView, TRAILER_LEN, decode_needle_record,
@@ -291,7 +293,7 @@ fn needle_header_bitflip_is_checksum_mismatch_and_index_rejects_bad_layout() {
 
 #[test]
 fn df1_05_trailer_is_compact_and_validates_flags_version_and_single_entry()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn StdError>> {
   const { assert!(TRAILER_LEN <= 36) };
   assert_eq!(TRAILER_LEN, 34);
 
@@ -324,7 +326,7 @@ fn df1_05_trailer_is_compact_and_validates_flags_version_and_single_entry()
 
 #[test]
 fn df1_05_4096_small_objects_index_shrinks_over_40_percent_and_locate_batch_matches()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn StdError>> {
   for varied in [false, true] {
     let mut builder = PackBuilder::new(900 + u64::from(varied), 6)?;
     let count = 4096usize;

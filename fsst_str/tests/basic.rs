@@ -377,7 +377,7 @@ fn multibyte_utf8_and_switched_dictionaries_round_trip() {
 
     dec_utf8.decompress(&enc_utf8, &mut out).expect("utf8");
     assert_eq!(out, utf8_li[idx].as_bytes());
-    assert_eq!(core::str::from_utf8(&out).unwrap(), utf8_li[idx]);
+    assert_eq!(str::from_utf8(&out).unwrap(), utf8_li[idx]);
 
     dec_url.decompress(&enc_url, &mut out).expect("url");
     assert_eq!(out, url_li[idx].as_bytes());

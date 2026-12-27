@@ -3,6 +3,8 @@
 
 pub mod error;
 
+use std::io;
+
 use error::Error;
 use memchr::memchr;
 
@@ -175,7 +177,7 @@ pub const fn hex_digit(byte: u8) -> Option<u8> {
 }
 
 /// Stream lowercase hex without a prefix, allocating no heap buffer.
-pub fn write_hex_to<W: std::io::Write + ?Sized>(raw: &[u8], out: &mut W) -> std::io::Result<()> {
+pub fn write_hex_to<W: io::Write + ?Sized>(raw: &[u8], out: &mut W) -> io::Result<()> {
   let mut buf = [[0; 2]; 256];
   for chunk in raw.chunks(buf.len()) {
     let block = &mut buf[..chunk.len()];

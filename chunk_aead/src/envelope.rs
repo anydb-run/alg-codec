@@ -1,6 +1,6 @@
 //! Envelope data encryption key (DEK) primitives and HKDF key-wrapping abstractions.
 
-use core::ops::Deref;
+use core::{fmt, ops::Deref};
 
 use ring::hkdf::{HKDF_SHA256, Salt};
 use zeroize::{Zeroize, Zeroizing};
@@ -35,8 +35,8 @@ const ZERO_NONCE: [u8; CHUNK_NONCE_LEN] = [0u8; CHUNK_NONCE_LEN];
 #[derive(Clone, PartialEq, Eq)]
 pub struct Dek(Zeroizing<[u8; 32]>);
 
-impl core::fmt::Debug for Dek {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl fmt::Debug for Dek {
+  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     f.write_str("Dek([REDACTED])")
   }
 }

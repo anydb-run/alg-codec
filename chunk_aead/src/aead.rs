@@ -1,5 +1,7 @@
 //! Chunked AEAD primitives, container headers, and random-access range slicing.
 
+use core::fmt;
+
 use ring::{
   aead::{AES_256_GCM, Aad, Algorithm, CHACHA20_POLY1305, LessSafeKey, Nonce, Tag, UnboundKey},
   rand::{SecureRandom, SystemRandom},
@@ -87,8 +89,8 @@ pub struct AeadKey {
   inner: LessSafeKey,
 }
 
-impl core::fmt::Debug for AeadKey {
-  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl fmt::Debug for AeadKey {
+  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     f.debug_struct("AeadKey")
       .field("alg", &self.alg)
       .finish_non_exhaustive()

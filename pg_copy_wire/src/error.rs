@@ -1,9 +1,11 @@
 //! Error types for `pg_copy_wire`.
 
+use core::result;
+
 use thiserror::Error;
 
 /// Result alias using [`enum@Error`].
-pub type Result<T> = core::result::Result<T, Error>;
+pub type Result<T> = result::Result<T, Error>;
 
 /// Errors returned while decoding or encoding PostgreSQL `COPY` wire streams.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]

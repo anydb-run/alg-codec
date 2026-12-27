@@ -4,9 +4,12 @@ use proc_macro2::{Span, TokenStream};
 use quote::{format_ident, quote};
 use syn::{Lifetime, Member};
 
-use crate::shared::{
-  Body, DefaultMode, Field, Input, Variant, coder_struct, is_unit_enum, live, repr_u8_prim,
-  slot_layout,
+use crate::{
+  ext_enum,
+  shared::{
+    Body, DefaultMode, Field, Input, Variant, coder_struct, is_unit_enum, live, repr_u8_prim,
+    slot_layout,
+  },
 };
 
 pub(crate) struct Ctx<'a> {
@@ -653,7 +656,7 @@ pub fn derive(input: &Input) -> TokenStream {
       extensible,
     } => {
       if *extensible {
-        crate::ext_enum::part_decode(&cx, ident, variant_li)
+        ext_enum::part_decode(&cx, ident, variant_li)
       } else {
         part_enum(&cx, &self_ty, ident, variant_li, *repr_u8_unit)
       }

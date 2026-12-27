@@ -4,9 +4,12 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::Lifetime;
 
-use crate::shared::{
-  Body, Field, Input, Style, Variant, coder_struct, is_unit_enum, live, pattern, repr_u8_prim,
-  slots, unit_pattern,
+use crate::{
+  ext_enum,
+  shared::{
+    Body, Field, Input, Style, Variant, coder_struct, is_unit_enum, live, pattern, repr_u8_prim,
+    slots, unit_pattern,
+  },
 };
 
 /// Fully qualified `Encoder` trait path of a field column.
@@ -306,7 +309,7 @@ pub fn derive(input: &Input) -> TokenStream {
       extensible,
     } => {
       if *extensible {
-        crate::ext_enum::part_encode(&p, input, variant_li)
+        ext_enum::part_encode(&p, input, variant_li)
       } else {
         part_enum(&p, input, variant_li, *repr_u8_unit)
       }

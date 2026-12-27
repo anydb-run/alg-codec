@@ -1,4 +1,4 @@
-use std::thread;
+use std::{ptr, thread};
 
 use tier_codec::{
   CodecError, CodecKind, DEFAULT_SCRATCH_RETAIN_BYTES, DecodeDict, DefaultCodecPolicy,
@@ -162,19 +162,19 @@ fn encode_ref_zero_copy_bypass_and_roundtrip() {
   let tiny = b"short-payload";
   let r_tiny = codec.encode_ref(tiny, TierProfile::Hot, false).unwrap();
   assert_eq!(r_tiny.codec, CodecKind::Raw);
-  assert!(std::ptr::eq(r_tiny.payload.as_ptr(), tiny.as_ptr()));
+  assert!(ptr::eq(r_tiny.payload.as_ptr(), tiny.as_ptr()));
 
   let r_inh = codec.encode_ref(&sample, TierProfile::Cold, true).unwrap();
   assert_eq!(r_inh.codec, CodecKind::Raw);
   assert!(r_inh.high_entropy_hint);
-  assert!(std::ptr::eq(r_inh.payload.as_ptr(), sample.as_ptr()));
+  assert!(ptr::eq(r_inh.payload.as_ptr(), sample.as_ptr()));
 
   let mut png = b"\x89PNG\r\n\x1A\n".to_vec();
   png.extend_from_slice(&vec![b'Z'; 4096]);
   let r_magic = codec.encode_ref(&png, TierProfile::Warm, false).unwrap();
   assert_eq!(r_magic.codec, CodecKind::Raw);
   assert!(r_magic.high_entropy_hint);
-  assert!(std::ptr::eq(r_magic.payload.as_ptr(), png.as_ptr()));
+  assert!(ptr::eq(r_magic.payload.as_ptr(), png.as_ptr()));
 
   let rand_hi = lcg_random(8192);
   let r_hi = codec
@@ -182,7 +182,7 @@ fn encode_ref_zero_copy_bypass_and_roundtrip() {
     .unwrap();
   assert_eq!(r_hi.codec, CodecKind::Raw);
   assert!(r_hi.high_entropy_hint);
-  assert!(std::ptr::eq(r_hi.payload.as_ptr(), rand_hi.as_ptr()));
+  assert!(ptr::eq(r_hi.payload.as_ptr(), rand_hi.as_ptr()));
 
   let rand_small = lcg_random(2048);
   let r_ns = codec
@@ -190,7 +190,7 @@ fn encode_ref_zero_copy_bypass_and_roundtrip() {
     .unwrap();
   assert_eq!(r_ns.codec, CodecKind::Raw);
   assert!(!r_ns.high_entropy_hint);
-  assert!(std::ptr::eq(r_ns.payload.as_ptr(), rand_small.as_ptr()));
+  assert!(ptr::eq(r_ns.payload.as_ptr(), rand_small.as_ptr()));
 
   // Compressible tiers roundtrip cleanly via borrowed encode_ref + decode_ref.
   for (tier, want_codec) in [
@@ -334,7 +334,7 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
   let raw_ref = codec
     .decode_ref(CodecKind::Raw, &small, small.len(), None)
     .unwrap();
-  assert!(std::ptr::eq(raw_ref.as_ptr(), small.as_ptr()));
+  assert!(ptr::eq(raw_ref.as_ptr(), small.as_ptr()));
 
   // Enforce decompression bomb limit on decode_ref and decode_to_vec.
   let mut out_vec = Vec::new();
