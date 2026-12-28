@@ -63,6 +63,7 @@ impl Decompressor {
   }
 
   /// Scalar reference decoder kept for SIMD parity verification and benchmarking.
+  #[cfg(feature = "test-support")]
   #[doc(hidden)]
   pub fn decompress_scalar(&self, encoded: &[u8], out: &mut Vec<u8>) -> Result<(), Error> {
     out.clear();

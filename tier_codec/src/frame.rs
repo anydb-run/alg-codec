@@ -80,19 +80,15 @@ where
     raw_len: payload.len(),
     max_raw_bytes,
   })?;
-  if select_codec_or_bypass(payload, tier, false, policy).is_err() {
-    return finish_raw_crc_frame(magic, payload, crc);
-  }
+  let target = match select_codec_or_bypass(payload, tier, false, policy) {
+    Ok(target) => target,
+    Err(_) => return finish_raw_crc_frame(magic, payload, crc),
+  };
   with_local_tier_codec(|codec| {
-    let encoded = codec.encode_ref_with_policy(payload, tier, false, policy, None)?;
-    let max_stored = policy.max_stored_len(payload.len());
+    let encoded = codec.encode_selected_ref(payload, tier, target, policy, None)?;
     let net_stored = encoded.payload.len().saturating_add(4);
-    let fallback_raw = encoded.codec == CodecKind::Raw
-      || if policy.min_saving_bps() == 0 {
-        net_stored >= max_stored
-      } else {
-        net_stored > max_stored
-      };
+    let fallback_raw =
+      encoded.codec == CodecKind::Raw || !policy.accepts_compressed(payload.len(), net_stored);
     if fallback_raw {
       return finish_raw_crc_frame(magic, payload, crc);
     }

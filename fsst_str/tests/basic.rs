@@ -74,11 +74,14 @@ fn empty_sample_and_empty_string() {
   dec.decompress(&enc, &mut out).expect("escaped decode");
   assert_eq!(out, b"hello\xffworld");
 
-  let mut scalar = Vec::new();
-  dec
-    .decompress_scalar(&enc, &mut scalar)
-    .expect("scalar decode");
-  assert_eq!(scalar, out);
+  #[cfg(feature = "test-support")]
+  {
+    let mut scalar = Vec::new();
+    dec
+      .decompress_scalar(&enc, &mut scalar)
+      .expect("scalar decode");
+    assert_eq!(scalar, out);
+  }
 
   let raw = dec.to_bytes();
   let loaded = Decompressor::from_bytes(&raw).expect("empty table round-trip");
@@ -113,11 +116,14 @@ fn raw_binary_with_heavy_escape() {
   let enc_ff = comp.compress_vec(&all_ff);
   assert_eq!(dec.decompress_vec(&enc_ff).expect("all 0xFF"), all_ff);
 
-  let mut scalar = Vec::new();
-  dec
-    .decompress_scalar(&enc_ff, &mut scalar)
-    .expect("scalar all 0xFF");
-  assert_eq!(scalar, all_ff);
+  #[cfg(feature = "test-support")]
+  {
+    let mut scalar = Vec::new();
+    dec
+      .decompress_scalar(&enc_ff, &mut scalar)
+      .expect("scalar all 0xFF");
+    assert_eq!(scalar, all_ff);
+  }
 
   for len in 0..=140 {
     let data: Vec<u8> = (0..len)
@@ -128,11 +134,15 @@ fn raw_binary_with_heavy_escape() {
       .collect();
     let enc = comp.compress_vec(&data);
     let simd_out = dec.decompress_vec(&enc).expect("simd binary");
-    dec
-      .decompress_scalar(&enc, &mut scalar)
-      .expect("scalar binary");
     assert_eq!(simd_out, data);
-    assert_eq!(scalar, data);
+    #[cfg(feature = "test-support")]
+    {
+      let mut scalar = Vec::new();
+      dec
+        .decompress_scalar(&enc, &mut scalar)
+        .expect("scalar binary");
+      assert_eq!(scalar, data);
+    }
   }
 }
 
@@ -154,16 +164,20 @@ fn urls_sql_keys_and_paths_round_trip_and_ratio() {
     let mut enc_total = 0usize;
     let mut enc = Vec::new();
     let mut dec_simd = Vec::new();
+    #[cfg(feature = "test-support")]
     let mut dec_scalar = Vec::new();
 
     for item in item_li.iter().rev() {
       comp.compress(item.as_bytes(), &mut enc);
       dec.decompress(&enc, &mut dec_simd).expect("simd");
-      dec
-        .decompress_scalar(&enc, &mut dec_scalar)
-        .expect("scalar");
       assert_eq!(dec_simd, item.as_bytes(), "{label} simd mismatch");
-      assert_eq!(dec_scalar, item.as_bytes(), "{label} scalar mismatch");
+      #[cfg(feature = "test-support")]
+      {
+        dec
+          .decompress_scalar(&enc, &mut dec_scalar)
+          .expect("scalar");
+        assert_eq!(dec_scalar, item.as_bytes(), "{label} scalar mismatch");
+      }
       raw_total += item.len();
       enc_total += enc.len();
     }
@@ -235,11 +249,14 @@ fn corrupted_table_and_stream_return_error() {
     let mut stream = vec![0u8; len];
     stream[len - 1] = 0xFF;
     assert_eq!(dec.decompress_vec(&stream).unwrap_err(), Error::Truncated);
-    let mut scalar = Vec::new();
-    assert_eq!(
-      dec.decompress_scalar(&stream, &mut scalar).unwrap_err(),
-      Error::Truncated
-    );
+    #[cfg(feature = "test-support")]
+    {
+      let mut scalar = Vec::new();
+      assert_eq!(
+        dec.decompress_scalar(&stream, &mut scalar).unwrap_err(),
+        Error::Truncated
+      );
+    }
   }
 
   // Out-of-range symbol code inside SIMD 32-byte chunk, 16-byte chunk, and tail.
@@ -250,12 +267,38 @@ fn corrupted_table_and_stream_return_error() {
       dec.decompress_vec(&stream).unwrap_err(),
       Error::InvalidSymbolCode
     );
-    let mut scalar = Vec::new();
-    assert_eq!(
-      dec.decompress_scalar(&stream, &mut scalar).unwrap_err(),
-      Error::InvalidSymbolCode
-    );
+    #[cfg(feature = "test-support")]
+    {
+      let mut scalar = Vec::new();
+      assert_eq!(
+        dec.decompress_scalar(&stream, &mut scalar).unwrap_err(),
+        Error::InvalidSymbolCode
+      );
+    }
   }
+}
+
+/// Reconstructs the plaintext of a stream encoded with the two-symbol test table.
+fn decode_small_table(stream: &[u8]) -> Vec<u8> {
+  let mut out = Vec::new();
+  let mut idx = 0;
+  while idx < stream.len() {
+    match stream[idx] {
+      0xFF => {
+        out.push(stream[idx + 1]);
+        idx += 2;
+      }
+      0 => {
+        out.extend_from_slice(b"ab");
+        idx += 1;
+      }
+      _ => {
+        out.extend_from_slice(b"cde");
+        idx += 1;
+      }
+    }
+  }
+  out
 }
 
 #[test]
@@ -275,11 +318,16 @@ fn simd_cross_chunk_escape_boundary_parity() {
       stream[esc_pos + 1] = 0xAB;
 
       let simd_out = dec.decompress_vec(&stream).expect("simd escape");
-      let mut scalar_out = Vec::new();
-      dec
-        .decompress_scalar(&stream, &mut scalar_out)
-        .expect("scalar escape");
-      assert_eq!(simd_out, scalar_out, "len={total_len} esc_pos={esc_pos}");
+      let expected = decode_small_table(&stream);
+      assert_eq!(simd_out, expected, "len={total_len} esc_pos={esc_pos}");
+      #[cfg(feature = "test-support")]
+      {
+        let mut scalar_out = Vec::new();
+        dec
+          .decompress_scalar(&stream, &mut scalar_out)
+          .expect("scalar escape");
+        assert_eq!(scalar_out, expected, "len={total_len} esc_pos={esc_pos}");
+      }
     }
   }
 }

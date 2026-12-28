@@ -188,8 +188,31 @@ impl LocalTierCodec {
         });
       }
     };
+    self.encode_selected_ref(data, tier, target, policy, dict)
+  }
 
-    let max_stored = policy.max_stored_len(raw_len);
+  /// Compresses `data` with the pre-selected `target` codec under `policy`, bypassing codec
+  /// selection. A `CodecKind::Raw` target returns the caller slice untouched without
+  /// touching internal scratch state.
+  pub(crate) fn encode_selected_ref<'a, P: CodecPolicy>(
+    &'a mut self,
+    data: &'a [u8],
+    tier: TierProfile,
+    target: CodecKind,
+    policy: &P,
+    dict: Option<&PreparedDict>,
+  ) -> Result<EncodedRef<'a>, CodecError> {
+    let raw_len = data.len();
+    if target == CodecKind::Raw {
+      return Ok(EncodedRef {
+        codec: CodecKind::Raw,
+        payload: data,
+        raw_len,
+        high_entropy_hint: false,
+        dict_id: 0,
+      });
+    }
+
     let dict_id = dict.map_or(0, PreparedDict::dict_id);
     let bound = max_compressed_bound(target, raw_len);
     if bound <= self.scratch_retain_bytes {
@@ -219,12 +242,7 @@ impl LocalTierCodec {
       spec,
     )?;
 
-    let exceeded = if policy.min_saving_bps() == 0 {
-      written >= max_stored
-    } else {
-      written > max_stored
-    };
-    if exceeded {
+    if !policy.accepts_compressed(raw_len, written) {
       return Ok(EncodedRef {
         codec: CodecKind::Raw,
         payload: data,
@@ -307,7 +325,6 @@ impl LocalTierCodec {
       }
     };
 
-    let max_stored = policy.max_stored_len(raw_len);
     let dict_id = dict.map_or(0, PreparedDict::dict_id);
     let bound = max_compressed_bound(target, raw_len);
     let spec = CompressSpec {
@@ -340,12 +357,7 @@ impl LocalTierCodec {
       spec,
     )?;
 
-    let exceeded = if policy.min_saving_bps() == 0 {
-      written >= max_stored
-    } else {
-      written > max_stored
-    };
-    if exceeded {
+    if !policy.accepts_compressed(raw_len, written) {
       dst[..raw_len].copy_from_slice(data);
       if !used_direct {
         trim_scratch(&mut self.scratch, self.scratch_retain_bytes);

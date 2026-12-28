@@ -473,6 +473,12 @@ struct UnitFieldStruct {
   unit: (),
 }
 
+#[derive(Encode, Decode, Debug, PartialEq)]
+enum EmptyVariantEnum {
+  A(EmptyPayloadV1),
+  B(u8),
+}
+
 #[test]
 fn root_zero_payload_tuple_and_canonical_meta_guards() {
   // Top-level tuples with zero-payload first elements roundtrip unambiguously.
@@ -510,6 +516,49 @@ fn root_zero_payload_tuple_and_canonical_meta_guards() {
     decode::<Vec<EmptyPayloadV1>>(&encode(&vec![EmptyPayloadV1 { _r: 7 }; 2])),
     Ok(vec![EmptyPayloadV1 { _r: 0 }, EmptyPayloadV1 { _r: 0 }])
   );
+
+  // A zero-payload root that opened after payload bytes omits payload_len (single meta byte).
+  assert_eq!(encode(&(5u8, EmptyPayloadV1 { _r: 0 })), [5, 4, 1]);
+  let prefix_raw = encode(&prefix_prim);
+  assert_eq!(prefix_raw, [5, 4, 1]);
+  assert_eq!(
+    decode::<(u8, EmptyPayloadV1)>(&prefix_raw),
+    Ok((5u8, EmptyPayloadV1 { _r: 0 }))
+  );
+  // A forged explicit zero payload_len for a node opened after payload bytes is rejected.
+  assert_eq!(
+    decode::<(u8, EmptyPayloadV1)>(&[5, 6, 0, 2]),
+    Err(Error::Meta)
+  );
+
+  let vec_raw = encode(&vec![EmptyPayloadV1 { _r: 7 }; 2]);
+  assert_eq!(vec_raw, [2, 4, 1]);
+  assert_eq!(vec_raw.last(), Some(&1));
+  assert_eq!(
+    decode::<Vec<EmptyPayloadV1>>(&[2, 6, 0, 2]),
+    Err(Error::Meta)
+  );
+
+  let opt_raw = encode(&Some(EmptyPayloadV1 { _r: 7 }));
+  assert_eq!(opt_raw, [1, 4, 1]);
+  assert_eq!(opt_raw.last(), Some(&1));
+  assert_eq!(
+    decode::<Option<EmptyPayloadV1>>(&opt_raw),
+    Ok(Some(EmptyPayloadV1 { _r: 0 }))
+  );
+  assert_eq!(
+    decode::<Option<EmptyPayloadV1>>(&[1, 6, 0, 2]),
+    Err(Error::Meta)
+  );
+
+  let enum_raw = encode(&EmptyVariantEnum::A(EmptyPayloadV1 { _r: 7 }));
+  assert_eq!(enum_raw, [0, 4, 1]);
+  assert_eq!(enum_raw.last(), Some(&1));
+  assert_eq!(
+    decode::<EmptyVariantEnum>(&enum_raw),
+    Ok(EmptyVariantEnum::A(EmptyPayloadV1 { _r: 0 }))
+  );
+  assert_eq!(decode::<EmptyVariantEnum>(&[0, 6, 0, 2]), Err(Error::Meta));
 
   // Evolution on tuple first element with unknown trailing field leaves subsequent elements aligned.
   let v2_tuple = (EmptyPayloadV2 { _r: 9, added: 123 }, 42u32);

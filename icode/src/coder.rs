@@ -226,12 +226,17 @@ pub struct Out {
   meta: Vec<Node>,
   /// Encoded size of all closed nodes, including those in open subtrees.
   meta_len: usize,
+  /// Whether the first metadata node opened at payload offset 0.
+  root_at_start: bool,
 }
 
 impl Out {
   #[inline]
   pub fn node(&mut self, field_n: usize) -> usize {
     let i = self.meta.len();
+    if i == 0 {
+      self.root_at_start = self.buf.is_empty();
+    }
     self.meta.push(Node {
       payload: self.buf.len(),
       field_n,
@@ -253,6 +258,7 @@ impl Out {
     self.buf.clear();
     self.meta.clear();
     self.meta_len = 0;
+    self.root_at_start = false;
   }
 
   pub(crate) fn finish(&mut self) {
@@ -271,7 +277,7 @@ impl Out {
         0
       };
       (Some(false), self.meta_len - saved)
-    } else if root.payload == 0 {
+    } else if self.root_at_start && root.payload == 0 {
       (Some(true), self.meta_len + 1)
     } else {
       (None, self.meta_len)
@@ -410,7 +416,7 @@ impl<'a> In<'a> {
     };
     let len = match len_val {
       Some(0) => {
-        if !is_first_meta || (at_buf_start && self.buf.is_empty() && child == self.meta.len()) {
+        if !is_first_meta || !at_buf_start || (self.buf.is_empty() && child == self.meta.len()) {
           return Err(Error::Meta);
         }
         0

@@ -234,6 +234,14 @@ fn pgoutput_v1_round_trip() -> Result<()> {
     rel_id_li: vec![16_384, 16_385],
   };
   pg_round_trip(version, &truncate)?;
+
+  // Truncate relation lists can exceed the 1,024-field cap on tuples/columns.
+  let large_truncate = PgOutputMsg::Truncate {
+    stream_xid: None,
+    opt: 0x03,
+    rel_id_li: (10_000..12_000).collect(),
+  };
+  pg_round_trip(version, &large_truncate)?;
   Ok(())
 }
 

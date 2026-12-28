@@ -119,13 +119,37 @@ pub trait CodecPolicy {
   }
 
   /// Maximum encoded length allowed to retain compression over `Raw`.
+  ///
+  /// A `savings_shift` of at least `usize::BITS` is treated as a shift of `0`, which
+  /// leaves `max_stored_len` equal to `raw_len` instead of overflowing.
   fn max_stored_len(&self, raw_len: usize) -> usize {
     let bps = self.min_saving_bps();
     if bps == 0 {
-      raw_len.saturating_sub(raw_len >> self.savings_shift())
+      let shift = self.savings_shift();
+      let drop = if u32::from(shift) >= usize::BITS {
+        0
+      } else {
+        raw_len >> shift
+      };
+      raw_len.saturating_sub(drop)
     } else {
       let keep = 10_000_u128.saturating_sub(u128::from(bps));
       ((raw_len as u128 * keep) / 10_000) as usize
+    }
+  }
+
+  /// Reports whether a payload compressed to `stored_len` bytes is worth keeping
+  /// instead of falling back to `Raw`.
+  ///
+  /// When `min_saving_bps() == 0` the threshold is strict (`stored_len < max_stored_len`),
+  /// otherwise it is inclusive (`stored_len <= max_stored_len`).
+  #[inline]
+  fn accepts_compressed(&self, raw_len: usize, stored_len: usize) -> bool {
+    let max_stored = self.max_stored_len(raw_len);
+    if self.min_saving_bps() == 0 {
+      stored_len < max_stored
+    } else {
+      stored_len <= max_stored
     }
   }
 
