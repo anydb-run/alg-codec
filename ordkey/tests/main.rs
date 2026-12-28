@@ -2,12 +2,13 @@ use core::cmp::Ordering;
 use std::borrow::Cow;
 
 use ordkey::{
-  Error, KeyCursor, KeyEncoder, bytes_prefix_bounds, decode_bytes, decode_bytes_cow,
+  BytesFrame, Error, KeyCursor, KeyEncoder, bytes_prefix_bounds, decode_bytes, decode_bytes_cow,
   decode_bytes_desc, decode_bytes_desc_into, decode_bytes_into, decode_f64_arr,
   decode_f64_desc_arr, decode_i64_arr, decode_i64_desc_arr, encode_bytes, encode_bytes_desc,
-  encode_f64_arr, encode_f64_desc_arr, encode_i64_arr, encode_i64_desc_arr, first_byte,
-  first_byte_scalar, invert_copy, invert_copy_scalar, last_non_byte, last_non_byte_scalar,
-  next_key, prefix_end, prefix_end_in_place, prefix_end_into,
+  encode_bytes_prefix, encode_bytes_term, encode_f64_arr, encode_f64_desc_arr, encode_i64_arr,
+  encode_i64_desc_arr, encoded_bytes_len, encoded_bytes_prefix_len, first_byte, first_byte_scalar,
+  invert_copy, invert_copy_scalar, last_non_byte, last_non_byte_scalar, next_key, prefix_end,
+  prefix_end_in_place, prefix_end_into, scan_bytes_len,
 };
 
 struct Rng(u64);
@@ -393,4 +394,65 @@ fn zero_copy_cow_and_reusable_buffer_decode() {
     Ok(desc_only.len())
   );
   assert_eq!(desc_buf, b"abc\x00def");
+}
+
+#[test]
+fn bytes_frame_scan_len_and_match() {
+  let empty = [0x00_u8, 0x00];
+  let mut frame = BytesFrame::parse(&empty).unwrap();
+  assert_eq!(frame.decoded_len(), 0);
+  assert_eq!(frame.consumed(), 2);
+  assert_eq!(frame.as_plain_bytes(), Some(&[][..]));
+  assert!(frame.is_finished());
+  assert!(!frame.match_next(b"x"));
+  assert_eq!(scan_bytes_len(&empty), Ok((0, 2)));
+
+  let plain = b"0123456789abcdef0123456789abcdef_tail";
+  assert_eq!(encoded_bytes_prefix_len(plain), plain.len());
+  assert_eq!(encoded_bytes_len(plain), plain.len() + 2);
+  let mut plain_enc = Vec::new();
+  encode_bytes_prefix(&plain[..16], &mut plain_enc);
+  encode_bytes_prefix(&plain[16..], &mut plain_enc);
+  encode_bytes_term(&mut plain_enc);
+  plain_enc.extend_from_slice(b"extra");
+  let mut plain_frame = BytesFrame::parse(&plain_enc).unwrap();
+  assert_eq!(plain_frame.decoded_len(), plain.len());
+  assert_eq!(plain_frame.consumed(), plain.len() + 2);
+  assert_eq!(plain_frame.as_plain_bytes(), Some(&plain[..]));
+  assert!(!plain_frame.match_next(b"wrong"));
+  assert!(!plain_frame.match_next(b"0123\x00"));
+  assert!(plain_frame.match_next(&plain[..16]));
+  assert!(!plain_frame.is_finished());
+  assert!(plain_frame.match_next(&plain[16..]));
+  assert!(plain_frame.is_finished());
+
+  let escaped = b"\x00abc\x00\x00def0123456789abcdef0123456789\x00";
+  let mut prefix_enc = Vec::new();
+  encode_bytes_prefix(escaped, &mut prefix_enc);
+  assert_eq!(prefix_enc.len(), encoded_bytes_prefix_len(escaped));
+
+  let mut full_enc = Vec::new();
+  encode_bytes(escaped, &mut full_enc);
+  assert_eq!(full_enc.len(), encoded_bytes_len(escaped));
+  assert_eq!(
+    scan_bytes_len(&full_enc),
+    Ok((escaped.len(), full_enc.len()))
+  );
+
+  let mut esc_frame = BytesFrame::parse(&full_enc).unwrap();
+  assert_eq!(esc_frame.decoded_len(), escaped.len());
+  assert_eq!(esc_frame.consumed(), full_enc.len());
+  assert_eq!(esc_frame.as_plain_bytes(), None);
+  assert!(!esc_frame.match_next(b"\x00abd"));
+  assert!(esc_frame.match_next(b"\x00abc\x00"));
+  assert!(!esc_frame.is_finished());
+  assert!(esc_frame.match_next(&escaped[5..]));
+  assert!(esc_frame.is_finished());
+  assert!(!esc_frame.match_next(b"\x00"));
+
+  assert_eq!(BytesFrame::parse(b""), Err(Error::Truncated));
+  assert_eq!(BytesFrame::parse(b"abc"), Err(Error::Truncated));
+  assert_eq!(BytesFrame::parse(b"abc\x00"), Err(Error::Truncated));
+  assert_eq!(BytesFrame::parse(b"abc\x00\x01"), Err(Error::InvalidEscape));
+  assert_eq!(scan_bytes_len(b"abc\x00\x7f"), Err(Error::InvalidEscape));
 }
