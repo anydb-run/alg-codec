@@ -48,6 +48,6 @@ required-features = ["derive"]
 
 [dependencies]
 fearless_simd = "1.4.0"
-icode_derive = { version = "0.3.1", path = "derive", optional = true }
+icode_derive = { version = "0.4.0", path = "derive", optional = true }
 thiserror = "2"
 typeid = "1.0.3"
