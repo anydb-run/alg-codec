@@ -74,6 +74,7 @@ pub fn encoded_bytes_prefix_len(src: &[u8]) -> usize {
 }
 
 /// Returns the exact number of bytes produced by `encode_bytes(src, ...)`.
+#[inline]
 pub fn encoded_bytes_len(src: &[u8]) -> usize {
   encoded_bytes_prefix_len(src) + 2
 }

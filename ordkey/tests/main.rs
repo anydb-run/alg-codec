@@ -453,6 +453,63 @@ fn bytes_frame_scan_len_and_match() {
   assert_eq!(BytesFrame::parse(b""), Err(Error::Truncated));
   assert_eq!(BytesFrame::parse(b"abc"), Err(Error::Truncated));
   assert_eq!(BytesFrame::parse(b"abc\x00"), Err(Error::Truncated));
+  assert_eq!(BytesFrame::parse(b"\x00\xFF"), Err(Error::Truncated));
+  assert_eq!(BytesFrame::parse(b"\x00\xFF\x00"), Err(Error::Truncated));
   assert_eq!(BytesFrame::parse(b"abc\x00\x01"), Err(Error::InvalidEscape));
+  assert_eq!(
+    BytesFrame::parse(b"\x00\xFF\x00\x02"),
+    Err(Error::InvalidEscape)
+  );
   assert_eq!(scan_bytes_len(b"abc\x00\x7f"), Err(Error::InvalidEscape));
+}
+
+#[test]
+fn bytes_frame_simd_boundaries_and_cursor_rollback() {
+  // Partial mismatch in plain mode must not advance the frame cursor.
+  let mut plain_enc = Vec::new();
+  encode_bytes(b"abcd", &mut plain_enc);
+  let mut plain_frame = BytesFrame::parse(&plain_enc).unwrap();
+  assert!(plain_frame.match_next(&[]));
+  assert!(!plain_frame.match_next(b"abce"));
+  assert!(!plain_frame.match_next(b"abcde"));
+  assert!(plain_frame.match_next(b"abcd"));
+  assert!(plain_frame.is_finished());
+
+  // Partial mismatch in escaped mode must leave the frame cursor intact.
+  let mut esc_enc = Vec::new();
+  encode_bytes(b"\x00a\x00b", &mut esc_enc);
+  let mut esc_frame = BytesFrame::parse(&esc_enc).unwrap();
+  assert!(esc_frame.match_next(&[]));
+  assert!(!esc_frame.match_next(b"\x00x"));
+  assert!(!esc_frame.match_next(b"xa"));
+  assert!(!esc_frame.match_next(b"\x00a\x00b\x00"));
+  assert!(esc_frame.match_next(b"\x00a\x00"));
+  assert!(!esc_frame.match_next(b"\x00"));
+  assert!(esc_frame.match_next(b"b"));
+  assert!(esc_frame.is_finished());
+
+  // Check SIMD chunk boundaries (15..=65 bytes) with sparse and dense NUL escapes.
+  for len in [0_usize, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 70] {
+    let mut payload = vec![0x41_u8; len];
+    if len > 0 {
+      payload[0] = 0x00;
+      payload[len / 2] = 0x00;
+      payload[len - 1] = 0x00;
+    }
+    let mut prefix_enc = Vec::new();
+    encode_bytes_prefix(&payload, &mut prefix_enc);
+    assert_eq!(prefix_enc.len(), encoded_bytes_prefix_len(&payload));
+
+    let mut enc = Vec::new();
+    encode_bytes(&payload, &mut enc);
+    assert_eq!(enc.len(), encoded_bytes_len(&payload));
+    assert_eq!(scan_bytes_len(&enc), Ok((payload.len(), enc.len())));
+
+    let mut frame = BytesFrame::parse(&enc).unwrap();
+    assert_eq!(frame.decoded_len(), payload.len());
+    assert_eq!(frame.consumed(), enc.len());
+    assert_eq!(frame.as_plain_bytes().is_some(), len == 0);
+    assert!(frame.match_next(&payload));
+    assert!(frame.is_finished());
+  }
 }
