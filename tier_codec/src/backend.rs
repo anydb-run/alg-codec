@@ -170,10 +170,10 @@ pub(crate) fn compress_into_buf(
       compress_into_with_table(data, dst, lz4_table).map_err(|_| CodecError::OutputTooSmall)
     }
     CodecKind::MzstdFrame | CodecKind::MzstdSolidSubBlock => {
-      let comp = ensure_zstd_level(zstd_comp, cur_level, spec.zstd_level)?;
       if spec.target == CodecKind::MzstdSolidSubBlock && spec.dict.is_none() {
         return Err(CodecError::DictRequired(spec.missing_dict_id));
       }
+      let comp = ensure_zstd_level(zstd_comp, cur_level, spec.zstd_level)?;
       let res = match spec.dict {
         Some(d) => comp.compress_with_dictionary_to_slice(&d.inner, data, dst),
         None => comp.compress_to_slice(data, dst),

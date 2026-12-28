@@ -1,10 +1,11 @@
-use std::{ptr, thread};
+use std::ptr;
 
 use tier_codec::{
-  CodecError, CodecKind, DEFAULT_SCRATCH_RETAIN_BYTES, DecodeDict, DefaultCodecPolicy,
-  FRAME_FLAG_HAS_DICT_ID, LocalTierCodec, PreparedDict, TierProfile, pack_crc_frame, probe_entropy,
-  unpack_crc_frame, with_local_tier_codec,
+  CodecError, CodecKind, DecodeDict, DefaultCodecPolicy, LocalTierCodec, PreparedDict, TierProfile,
+  probe_entropy,
 };
+
+mod frame_tls;
 
 fn lcg_random(len: usize) -> Vec<u8> {
   let mut x = 0x9E37_79B9_7F4A_7C15_u64;
@@ -353,6 +354,16 @@ fn decode_ref_and_decode_to_vec_reuse_and_limits() {
     })
   ));
 
+  // A failed LZ4 decode clears `out` instead of retaining unvalidated bytes.
+  out_vec.reserve(64);
+  out_vec.extend_from_slice(b"stale");
+  assert!(
+    codec
+      .decode_to_vec(CodecKind::Lz4Fast, &[0xFF_u8; 16], 64, &mut out_vec, None)
+      .is_err()
+  );
+  assert!(out_vec.is_empty());
+
   // Grow -> shrink -> grow reuse on decode_ref.
   let enc_small_lz4 = codec.encode(&small, TierProfile::Hot, false).unwrap();
   let enc_large_zstd = codec.encode(&large, TierProfile::Warm, false).unwrap();
@@ -579,204 +590,4 @@ fn lazy_init_bounded_scratch_retention_and_shrink() {
     codec.decode_ref(enc_c, &saved, small.len(), None).unwrap(),
     small.as_slice()
   );
-}
-
-fn test_crc32(data: &[u8]) -> u32 {
-  let mut crc = !0_u32;
-  for &byte in data {
-    crc ^= u32::from(byte);
-    for _ in 0..8 {
-      let mask = (crc & 1).wrapping_neg();
-      crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
-    }
-  }
-  !crc
-}
-
-#[test]
-fn thread_local_codec_reuse_and_teardown() {
-  thread::scope(|scope| {
-    for limit in [1024, 2048, 4096, 8192] {
-      scope.spawn(move || {
-        with_local_tier_codec(|codec| {
-          assert_eq!(codec.scratch_retain_bytes(), DEFAULT_SCRATCH_RETAIN_BYTES);
-          codec.set_scratch_retain_bytes(limit);
-          Ok(())
-        })
-        .unwrap();
-
-        let payload = vec![b'x'; limit];
-        let policy = DefaultCodecPolicy::new();
-        let frame = pack_crc_frame(&[], TierProfile::Hot, &payload, &policy, test_crc32).unwrap();
-        assert_eq!(frame[0], CodecKind::Lz4Fast.tag());
-        assert_eq!(
-          unpack_crc_frame(&[], &frame, limit, test_crc32).unwrap(),
-          payload
-        );
-        let retained = with_local_tier_codec(|codec| Ok(codec.scratch_retain_bytes())).unwrap();
-        assert_eq!(retained, limit);
-      });
-    }
-  });
-}
-
-#[test]
-fn crc_frame_roundtrip_and_corruption_guards() {
-  // Re-entrant `with_local_tier_codec` fails explicitly with `CodecBusy` instead of silently allocating.
-  let nested = with_local_tier_codec(|_outer| with_local_tier_codec(|_inner| Ok(())));
-  assert_eq!(nested, Err(CodecError::CodecBusy));
-
-  let policy = DefaultCodecPolicy {
-    max_frame_raw_bytes: 64 * 1024,
-    ..DefaultCodecPolicy::new()
-  };
-  let compressible = b"framed-lz4-payload-0123456789abcdef-".repeat(64);
-  for magic in [&b""[..], &b"TCF1"[..]] {
-    for payload in [&b""[..], &b"short"[..], compressible.as_slice()] {
-      let frame = pack_crc_frame(magic, TierProfile::Hot, payload, &policy, test_crc32).unwrap();
-      assert!(frame.starts_with(magic));
-      let decoded = unpack_crc_frame(magic, &frame, 64 * 1024, test_crc32).unwrap();
-      assert_eq!(decoded, payload);
-
-      // Truncated frame or wrong magic fails with CorruptInput.
-      assert!(matches!(
-        unpack_crc_frame(magic, &frame[..frame.len() - 1], 64 * 1024, test_crc32),
-        Err(CodecError::CorruptInput)
-      ));
-      if !magic.is_empty() {
-        let mut bad_magic = frame.clone();
-        bad_magic[0] ^= 0x01;
-        assert!(matches!(
-          unpack_crc_frame(magic, &bad_magic, 64 * 1024, test_crc32),
-          Err(CodecError::CorruptInput)
-        ));
-      }
-
-      // Corrupted header, payload, or CRC trailer fails verification.
-      for idx in [magic.len(), magic.len() + 1, frame.len() - 1] {
-        let mut tampered = frame.clone();
-        tampered[idx] ^= 0x01;
-        assert!(matches!(
-          unpack_crc_frame(magic, &tampered, 64 * 1024, test_crc32),
-          Err(CodecError::CorruptInput)
-        ));
-      }
-    }
-  }
-
-  // Raw frame omits 4-byte raw_len (saving 4B per uncompressed frame) and never touches TLS codec.
-  let small_policy = DefaultCodecPolicy {
-    max_frame_raw_bytes: 1024,
-    ..DefaultCodecPolicy::new()
-  };
-  let small_frame = pack_crc_frame(
-    b"TCF1",
-    TierProfile::Hot,
-    b"abcd",
-    &small_policy,
-    test_crc32,
-  )
-  .unwrap();
-  assert_eq!(small_frame.len(), 4 + 1 + 4 + 4);
-  assert_eq!(&small_frame[..4], b"TCF1");
-  assert_eq!(small_frame[4], CodecKind::Raw.tag());
-  assert_eq!(&small_frame[5..9], b"abcd");
-
-  // Calling Raw pack/unpack inside an active `with_local_tier_codec` borrow succeeds, proving TLS is untouched.
-  with_local_tier_codec(|_active| {
-    let raw_again = pack_crc_frame(
-      b"TCF1",
-      TierProfile::Hot,
-      b"abcd",
-      &small_policy,
-      test_crc32,
-    )?;
-    assert_eq!(raw_again, small_frame);
-    let dec_raw = unpack_crc_frame(b"TCF1", &raw_again, 1024, test_crc32)?;
-    assert_eq!(dec_raw, b"abcd");
-    Ok(())
-  })
-  .unwrap();
-
-  // Explicit `min_saving_bps` policy falls back to Raw directly when net savings fall short.
-  let strict_policy = DefaultCodecPolicy::new().with_min_saving_bps(9_900);
-  let strict_frame = pack_crc_frame(
-    b"TCF1",
-    TierProfile::Hot,
-    &compressible,
-    &strict_policy,
-    test_crc32,
-  )
-  .unwrap();
-  assert_eq!(strict_frame[4], CodecKind::Raw.tag());
-  assert_eq!(strict_frame.len(), 4 + 1 + compressible.len() + 4);
-  assert_eq!(
-    unpack_crc_frame(b"TCF1", &strict_frame, 64 * 1024, test_crc32).unwrap(),
-    compressible
-  );
-
-  // `RawLenExceeded` checks on unpack and pack.
-  assert!(matches!(
-    unpack_crc_frame(b"TCF1", &small_frame, 3, test_crc32),
-    Err(CodecError::RawLenExceeded {
-      raw_len: 4,
-      max_raw_bytes: 3
-    })
-  ));
-  let tiny_cap_policy = DefaultCodecPolicy {
-    max_frame_raw_bytes: 3,
-    ..DefaultCodecPolicy::new()
-  };
-  assert!(matches!(
-    pack_crc_frame(
-      b"TCF1",
-      TierProfile::Hot,
-      b"abcd",
-      &tiny_cap_policy,
-      test_crc32
-    ),
-    Err(CodecError::RawLenExceeded {
-      raw_len: 4,
-      max_raw_bytes: 3
-    })
-  ));
-
-  // Compressed frame with reserved `FRAME_FLAG_HAS_DICT_ID` reports `DictRequired(dict_id)`;
-  // Raw frame with `FRAME_FLAG_HAS_DICT_ID` is rejected as `CorruptInput`.
-  let mut raw_dict_flag = small_frame.clone();
-  raw_dict_flag[4] = CodecKind::Raw.tag() | FRAME_FLAG_HAS_DICT_ID;
-  let rdf_crc = test_crc32(&raw_dict_flag[..raw_dict_flag.len() - 4]);
-  let rdf_end = raw_dict_flag.len() - 4;
-  raw_dict_flag[rdf_end..].copy_from_slice(&rdf_crc.to_le_bytes());
-  assert!(matches!(
-    unpack_crc_frame(b"TCF1", &raw_dict_flag, 1024, test_crc32),
-    Err(CodecError::CorruptInput)
-  ));
-
-  let mut dict_frame = vec![
-    b'T',
-    b'C',
-    b'F',
-    b'1',
-    CodecKind::MzstdSolidSubBlock.tag() | FRAME_FLAG_HAS_DICT_ID,
-  ];
-  dict_frame.extend_from_slice(&128_u32.to_le_bytes());
-  dict_frame.extend_from_slice(&42_u32.to_le_bytes());
-  let dict_crc = test_crc32(&dict_frame);
-  dict_frame.extend_from_slice(&dict_crc.to_le_bytes());
-  assert!(matches!(
-    unpack_crc_frame(b"TCF1", &dict_frame, 1024, test_crc32),
-    Err(CodecError::DictRequired(42))
-  ));
-
-  // Unknown tag / unrecognized flags bit returns `UnknownCodecTag`.
-  let mut bad_tag = small_frame;
-  bad_tag[4] = 0xFE;
-  let bad_tag_crc = test_crc32(&bad_tag[..bad_tag.len() - 4]);
-  let b_end = bad_tag.len() - 4;
-  bad_tag[b_end..].copy_from_slice(&bad_tag_crc.to_le_bytes());
-  assert!(matches!(
-    unpack_crc_frame(b"TCF1", &bad_tag, 1024, test_crc32),
-    Err(CodecError::UnknownCodecTag(0xFE))
-  ));
 }

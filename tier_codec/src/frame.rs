@@ -188,6 +188,18 @@ where
   }
   let payload = &raw[header_len..body_end];
   let mut out = Vec::new();
-  with_local_tier_codec(|codec| codec.decode_to_vec(kind, payload, raw_len, &mut out, None))?;
+  with_local_tier_codec(|codec| {
+    let prev_max = codec.max_frame_raw_bytes();
+    let prev_win = codec.max_window_log();
+    let changed = max_raw_bytes > 0 && max_raw_bytes != prev_max;
+    if changed {
+      codec.set_limits(max_raw_bytes, prev_win)?;
+    }
+    let res = codec.decode_to_vec(kind, payload, raw_len, &mut out, None);
+    if changed {
+      let _ = codec.set_limits(prev_max, prev_win);
+    }
+    res
+  })?;
   Ok(out)
 }

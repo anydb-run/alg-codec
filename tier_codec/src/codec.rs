@@ -243,6 +243,7 @@ impl LocalTierCodec {
     )?;
 
     if !policy.accepts_compressed(raw_len, written) {
+      trim_scratch(&mut self.scratch, self.scratch_retain_bytes);
       return Ok(EncodedRef {
         codec: CodecKind::Raw,
         payload: data,
@@ -472,7 +473,13 @@ impl LocalTierCodec {
         } else {
           out.truncate(raw_len);
         }
-        decode_lz4_or_raw(codec, src, raw_len, out)
+        match decode_lz4_or_raw(codec, src, raw_len, out) {
+          Ok(()) => Ok(()),
+          Err(err) => {
+            out.clear();
+            Err(err)
+          }
+        }
       }
       CodecKind::MzstdFrame | CodecKind::MzstdSolidSubBlock => {
         let dec = get_or_init_decomp(
