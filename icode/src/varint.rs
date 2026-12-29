@@ -15,7 +15,7 @@ pub const fn varint_len(v: u64) -> usize {
   ((v | 1).ilog2() as usize) / 7 + 1
 }
 
-/// Maps signed `i64` onto unsigned `u64` via TiKV/Protobuf zigzag encoding.
+/// Maps signed `i64` onto unsigned `u64` via Protobuf zigzag encoding.
 #[inline]
 pub const fn zigzag_encode(v: i64) -> u64 {
   ((v as u64) << 1) ^ ((v >> 63) as u64)

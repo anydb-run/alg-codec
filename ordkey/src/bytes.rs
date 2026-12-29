@@ -18,7 +18,7 @@ use alloc::{borrow::Cow, vec::Vec};
 
 use crate::{
   error::Error,
-  simd::{first_byte, first_zero, invert_copy},
+  simd::{first_byte, first_zero, invert_copy_scalar},
   sink::KeySink,
 };
 
@@ -30,13 +30,15 @@ pub(crate) const DESC_ESC_BYTE: u8 = 0xFF;
 pub(crate) const DESC_ESC_DATA: u8 = 0x00;
 pub(crate) const DESC_ESC_TERM: u8 = 0xFF;
 
-const INV_CHUNK: usize = 64;
+const INV_CHUNK: usize = 256;
 
 #[inline]
 fn extend_inverted(mut run: &[u8], buf: &mut [u8; INV_CHUNK], out: &mut impl KeySink) {
   while !run.is_empty() {
     let take = run.len().min(INV_CHUNK);
-    invert_copy(&run[..take], &mut buf[..take]);
+    // Use the scalar complement directly to avoid Level::new() and dispatch!
+    // overhead for every chunk of a descending key.
+    invert_copy_scalar(&run[..take], &mut buf[..take]);
     out.extend_from_slice(&buf[..take]);
     run = &run[take..];
   }

@@ -143,15 +143,13 @@ macro_rules! bench_set {
     let de = time(|| {
       black_box(buf.decode::<$ty>(black_box(&bytes)).ok());
     });
-    #[allow(unused_mut, unused_assignments)]
-    let mut borrow = None;
-    $(
+    let borrow = None$(.or_else(|| {
       let bdata = $bty::from(&data);
       assert_eq!(bitcode::encode(&bdata), bytes);
-      borrow = Some(time(|| {
+      Some(time(|| {
         black_box(buf.decode::<$bty>(black_box(&bytes)).ok());
-      }));
-    )?
+      }))
+    }))?;
     li.push(row("bitcode 0.6.9", &bytes, ser, de, borrow));
 
     let mut buf = icode::Buffer::new();
@@ -163,16 +161,14 @@ macro_rules! bench_set {
     let de = time(|| {
       black_box(buf.decode::<$ty>(black_box(&bytes)).ok());
     });
-    #[allow(unused_mut, unused_assignments)]
-    let mut borrow = None;
-    $(
+    let borrow = None$(.or_else(|| {
       let bdata = $bty::from(&data);
       assert_eq!(icode::encode(&bdata), bytes, "borrowed encodes like owned");
       assert!(buf.decode::<$bty>(&bytes).is_ok_and(|v| v == bdata));
-      borrow = Some(time(|| {
+      Some(time(|| {
         black_box(buf.decode::<$bty>(black_box(&bytes)).ok());
-      }));
-    )?
+      }))
+    }))?;
     li.push(row("icode", &bytes, ser, de, borrow));
     print($set, &li);
   }};

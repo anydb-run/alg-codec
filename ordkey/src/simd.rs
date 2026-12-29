@@ -68,8 +68,19 @@ fn first_byte_impl<S: Simd>(simd: S, src: &[u8], needle: u8) -> Option<usize> {
 #[inline(always)]
 fn invert_copy_impl<S: Simd>(simd: S, src: &[u8], dst: &mut [u8]) {
   let all_ones32 = u8x32::splat(simd, u8::MAX);
-  let (src32, src_rem) = src.as_chunks::<32>();
-  let (dst32, dst_rem) = dst.as_chunks_mut::<32>();
+  let (src64, src_rem64) = src.as_chunks::<64>();
+  let (dst64, dst_rem64) = dst.as_chunks_mut::<64>();
+  for (s, d) in src64.iter().zip(dst64.iter_mut()) {
+    if let ([s0, s1], [d0, d1]) = (s.as_chunks::<32>().0, d.as_chunks_mut::<32>().0) {
+      let v0 = u8x32::load_array_ref(simd, s0) ^ all_ones32;
+      v0.store_array(d0);
+      let v1 = u8x32::load_array_ref(simd, s1) ^ all_ones32;
+      v1.store_array(d1);
+    }
+  }
+
+  let (src32, src_rem) = src_rem64.as_chunks::<32>();
+  let (dst32, dst_rem) = dst_rem64.as_chunks_mut::<32>();
   for (s, d) in src32.iter().zip(dst32.iter_mut()) {
     let v = u8x32::load_array_ref(simd, s) ^ all_ones32;
     v.store_array(d);
@@ -162,7 +173,10 @@ pub fn first_zero(src: &[u8]) -> Option<usize> {
 #[inline]
 pub fn invert_copy(src: &[u8], dst: &mut [u8]) {
   debug_assert_eq!(src.len(), dst.len());
-  if src.len() < 16 {
+  // Small buffers up to 256 bytes stay on the inline auto-vectorized scalar
+  // path because LLVM vectorizes the short loop well enough and skipping the
+  // runtime dispatch check avoids the per-call Level selection overhead.
+  if src.len() <= 256 {
     invert_copy_scalar(src, dst);
     return;
   }

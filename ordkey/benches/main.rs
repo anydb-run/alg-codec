@@ -47,6 +47,21 @@ fn main() {
   }
   let scalar_inv = t3.elapsed();
 
+  let payload_4k = vec![b'x'; 4096];
+  let mut dst_4k = vec![0u8; 4096];
+  let rounds_4k = 50_000;
+  let t3b = Instant::now();
+  for _ in 0..rounds_4k {
+    invert_copy(black_box(&payload_4k), black_box(&mut dst_4k));
+  }
+  let simd_inv_4k = t3b.elapsed();
+
+  let t3c = Instant::now();
+  for _ in 0..rounds_4k {
+    invert_copy_scalar(black_box(&payload_4k), black_box(&mut dst_4k));
+  }
+  let scalar_inv_4k = t3c.elapsed();
+
   let mut out = Vec::with_capacity(260);
   let t4 = Instant::now();
   for _ in 0..rounds {
@@ -58,5 +73,6 @@ fn main() {
   println!("first_byte(256B): simd={simd_scan:?} scalar={scalar_scan:?}");
   println!("last_non_byte(256B): simd={simd_last:?} scalar={scalar_last:?}");
   println!("invert_copy(256B): simd={simd_inv:?} scalar={scalar_inv:?}");
+  println!("invert_copy(4096B): simd={simd_inv_4k:?} scalar={scalar_inv_4k:?}");
   println!("encode_bytes(256B): {enc:?}");
 }

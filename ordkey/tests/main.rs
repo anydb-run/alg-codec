@@ -513,3 +513,46 @@ fn bytes_frame_simd_boundaries_and_cursor_rollback() {
     assert!(frame.is_finished());
   }
 }
+
+#[test]
+fn invert_copy_large_simd_boundaries_match_scalar() {
+  let lens = [
+    255_usize, 256, 257, 271, 272, 273, 288, 303, 304, 319, 320, 321, 511, 512, 513, 1024, 4095,
+    4096, 4129,
+  ];
+  for &len in &lens {
+    let data: Vec<u8> = (0..len).map(|i| ((i * 37 + 11) % 256) as u8).collect();
+    let mut simd_out = vec![0u8; len];
+    let mut scalar_out = vec![0u8; len];
+    invert_copy(&data, &mut simd_out);
+    invert_copy_scalar(&data, &mut scalar_out);
+    assert_eq!(simd_out, scalar_out, "len={len}");
+  }
+
+  for &len in &[64_usize, 255, 256, 257, 512, 1024] {
+    let plain: Vec<u8> = (0..len).map(|i| ((i * 29 + 3) % 251 + 1) as u8).collect();
+    let mut enc = Vec::new();
+    encode_bytes_desc(&plain, &mut enc);
+    let decoded = decode_bytes_desc(&enc);
+    assert!(decoded.is_ok(), "len={len}");
+    if let Ok((decoded_plain, consumed)) = decoded {
+      assert_eq!(decoded_plain, plain);
+      assert_eq!(consumed, enc.len());
+    }
+
+    let mut with_nul = plain.clone();
+    if len >= 3 {
+      with_nul[0] = 0x00;
+      with_nul[len / 2] = 0x00;
+      with_nul[len - 1] = 0x00;
+    }
+    let mut enc_nul = Vec::new();
+    encode_bytes_desc(&with_nul, &mut enc_nul);
+    let decoded_nul = decode_bytes_desc(&enc_nul);
+    assert!(decoded_nul.is_ok(), "len={len}");
+    if let Ok((decoded_bytes, consumed_nul)) = decoded_nul {
+      assert_eq!(decoded_bytes, with_nul);
+      assert_eq!(consumed_nul, enc_nul.len());
+    }
+  }
+}
